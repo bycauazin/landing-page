@@ -15,7 +15,35 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "Cauã | Soluções digitais para negócios",
   description: "Desenvolvimento web, automação e dados para transformar ideias e problemas de negócio em soluções digitais.",
+  openGraph: {
+    title: "Cauã | Soluções digitais para negócios",
+    description: "Desenvolvimento web, automação e dados para transformar ideias e problemas de negócio em soluções digitais.",
+    url: "https://bycauazin.web.app/",
+    siteName: "Cauã | bycauazin",
+    images: [
+      {
+        url: "https://bycauazin.web.app/foto-perfil.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Cauã | Soluções digitais",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Cauã | Soluções digitais para negócios",
+    description: "Desenvolvimento web, automação e dados para transformar ideias e problemas de negócio em soluções digitais.",
+    images: ["https://bycauazin.web.app/foto-perfil.jpg"],
+  },
+  icons: {
+    icon: "/foto-perfil.jpg",
+    shortcut: "/foto-perfil.jpg",
+    apple: "/foto-perfil.jpg",
+  },
 };
+
+export const metadataBase = new URL("https://bycauazin.web.app");
 
 export default function RootLayout({ children }) {
   return (
