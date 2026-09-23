@@ -7,17 +7,11 @@ import TechnologyIcon from "./technology-icon";
 import styles from "../page.module.css";
 
 function TechnologyGroup({ technologyIds }) {
-  const visibleTechnologyIds = technologyIds.slice(0, 4);
-  const remainingCount = technologyIds.length - visibleTechnologyIds.length;
-
   return (
-    <div className={styles.technologyGroup} data-count={visibleTechnologyIds.length} aria-label={`Tecnologias utilizadas: ${technologyIds.map((id) => technologies[id].label).join(", ")}`}>
-      {visibleTechnologyIds.map((technologyId) => {
-        return (
-          <TechnologyIcon className={styles.technologyIcon} technology={technologyId} size="lg" key={technologyId} />
-        );
-      })}
-      {remainingCount > 0 && <span className={styles.remainingTechnologies} aria-hidden="true">+{remainingCount}</span>}
+    <div className={styles.technologyGroup} data-count={technologyIds.length} aria-label={`Tecnologias utilizadas: ${technologyIds.map((id) => technologies[id].label).join(", ")}`}>
+      {technologyIds.map((technologyId) => (
+        <TechnologyIcon className={styles.technologyIcon} technology={technologyId} size="lg" key={technologyId} />
+      ))}
     </div>
   );
 }
@@ -44,7 +38,7 @@ export default function ProjectExplorer({ featuredOnly = false, showFilters = tr
     ? projects
       .filter((project) => project.featured)
       .sort((a, b) => a.featuredOrder - b.featuredOrder)
-      .slice(0, 4)
+      .slice(0, 5)
     : activeTechnology === "todos"
       ? projects
       : projects.filter((project) => project.technologies.includes(activeTechnology));
@@ -140,7 +134,7 @@ export default function ProjectExplorer({ featuredOnly = false, showFilters = tr
             )}
             <div className={styles.caseList}>
               {section.projects.map((project) => (
-                <Link className={styles.caseItem} href={`/projetos/${project.slug}`} aria-label={`${project.title}. Ver página do projeto.`} key={project.slug}>
+                <Link className={styles.caseItem} data-motion-project={featuredOnly ? "" : undefined} href={`/projetos/${project.slug}`} aria-label={`${project.title}. Ver página do projeto.`} key={project.slug}>
                   <span className={styles.caseIndex}>{String(projects.indexOf(project) + 1).padStart(2, "0")}</span>
                   <TechnologyGroup technologyIds={project.technologies} />
                   <div className={styles.caseContent}>
