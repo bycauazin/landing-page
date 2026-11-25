@@ -1,7 +1,9 @@
 import Link from "next/link";
+import CaseHeader from "./case-header";
+import { Icon, SectionIcon } from "./case-icons";
+import { ReadingGuide, Pipeline } from "./case-shared";
 import CaseFloatingActions from "./case-floating-actions";
 import styles from "./access-expiration-case.module.css";
-import BrandLogo from "../../components/brand-logo";
 
 const relationCards = [
   ["Empresa", "StudentCompany", "Validade do vínculo com uma empresa"],
@@ -11,13 +13,13 @@ const relationCards = [
 ];
 
 const expirationFlow = [
-  ["01", "Identificar", "Localizar relações com prazo vencido que ainda estão ativas."],
-  ["02", "Aplicar regras", "Desativar o vínculo correto e tratar regras específicas, como o Tier Open."],
-  ["03", "Registrar", "Gravar o tipo de relação, o alvo e a ação executada no histórico."],
-  ["04", "Sincronizar", "Preparar e aplicar no Moodle as mudanças externas necessárias."],
+  ["search", "Identificar", "Localizar relações com prazo vencido que ainda estão ativas."],
+  ["sliders", "Aplicar regras", "Desativar o vínculo correto e tratar regras específicas, como o Tier Open."],
+  ["history", "Registrar", "Gravar o tipo de relação, o alvo e a ação executada no histórico."],
+  ["refresh", "Sincronizar", "Preparar e aplicar no Moodle as mudanças externas necessárias."],
 ];
 
-const architecture = ["Endpoint autenticado", "Validação", "Controller", "ExpirationService", "ExpirationDao", "PostgreSQL", "Plano Moodle", "Moodle"];
+const architecture = [{ icon: "lock", label: "Endpoint autenticado" }, { icon: "check", label: "Validação" }, { icon: "server", label: "Controller" }, { icon: "sliders", label: "ExpirationService" }, { icon: "layers", label: "ExpirationDao" }, { icon: "data", label: "PostgreSQL" }, { icon: "list", label: "Plano Moodle" }, { icon: "learning", label: "Moodle" }];
 
 const detectionCode = [
   "async function findToExpire({ Model }, options = {}) {",
@@ -104,32 +106,17 @@ function CodeEditor({ filename, label, lines }) {
 function SectionHeading({ number, eyebrow, title, id }) {
   return (
     <div className={styles.sectionHeading}>
-      <span>{number}</span>
+      <span><SectionIcon label={eyebrow} /></span>
       <div><p>{eyebrow}</p><h2 id={id}>{title}</h2></div>
     </div>
   );
 }
 
-function ArrowFlow({ items, label }) {
-  return (
-    <div className={styles.arrowFlow} aria-label={label}>
-      {items.map((item, index) => (
-        <div className={styles.arrowFlowItem} key={item}>
-          <span>{item}</span>
-          {index < items.length - 1 && <b aria-hidden="true">→</b>}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function AccessExpirationCase() {
   return (
     <div className={styles.page} id="top">
-      <header className={styles.header}>
-        <Link className={styles.brand} href="/#projetos" aria-label="Voltar ao início"><BrandLogo /> bycauazin</Link>
-        <Link className={styles.backLink} href="/projetos">← Todos os projetos</Link>
-      </header>
+      <CaseHeader styles={styles} />
 
       <main>
         <section className={styles.hero} aria-labelledby="case-title">
@@ -143,7 +130,7 @@ export default function AccessExpirationCase() {
               <div className={styles.visualLabel}>Expiração por vínculo</div>
               <div className={styles.studentNode}><span>Aluno</span><small>cadastro preservado</small></div>
               <div className={styles.relationOrbit}>
-                {relationCards.map(([label], index) => <span key={label}><b>{String(index + 1).padStart(2, "0")}</b><strong>{label}</strong><i>expiresAt</i></span>)}
+                {relationCards.map(([label]) => <span key={label}><strong>{label}</strong><i>expiresAt</i></span>)}
               </div>
               <div className={styles.visualRule}><i aria-hidden="true" />Cada relação tem seu próprio prazo</div>
             </div>
@@ -152,6 +139,16 @@ export default function AccessExpirationCase() {
             {["JavaScript", "Node.js", "React.js", "Sequelize", "PostgreSQL", "Moodle"].map((tag) => <span key={tag}>{tag}</span>)}
           </div>
         </section>
+
+        <ReadingGuide
+          className={styles.section}
+          highlight={{ icon: "shield", value: "Por vínculo", text: "cada acesso vence na sua data, com histórico e simulação antes de aplicar", href: "#result-title" }}
+          minutes={6}
+          plain={["Numa plataforma de cursos, um aluno pode ter vários acessos ao mesmo tempo (empresa, turma, nível, módulos), e cada um vence numa data diferente. Desligar o aluno inteiro quando só um deles vence seria um erro.", "Criei uma automação que confere o que venceu, desliga só aquele acesso, guarda o histórico e avisa a plataforma de aulas. Antes de aplicar, dá para simular e ver o que ela faria."]}
+          plainLink={{ label: "Ver o resultado", href: "#result-title" }}
+          technical={["Node.js + Sequelize + PostgreSQL, com a data de expiração em cada relação (não no aluno)", "Modo preview: o mesmo fluxo planeja sem gravar nada", "Transaction no banco local e reexecução segura (sem duplicar vínculos)", "Sincronização com cohorts do Moodle pela API de Web Services"]}
+          technicalLink={{ label: "Ir para o fluxo de expiração", href: "#flow-title" }}
+        />
 
         <div className={styles.leadStatement}>
           <span>Decisão central</span>
@@ -166,7 +163,7 @@ export default function AccessExpirationCase() {
             ["04", "Tier Open", "open-title"],
             ["05", "Arquitetura", "architecture-title"],
             ["06", "Resultado", "result-title"],
-          ].map(([number, label, target]) => <a href={`#${target}`} key={number}><span>{number}</span><strong>{label}</strong><b aria-hidden="true">↓</b></a>)}
+          ].map(([number, label, target]) => <a href={`#${target}`} key={number}><span><Icon label={label} /></span><strong>{label}</strong><b aria-hidden="true"><Icon name="down" /></b></a>)}
         </nav>
 
         <section className={styles.section} aria-labelledby="problem-title">
@@ -186,7 +183,7 @@ export default function AccessExpirationCase() {
         <section className={styles.section} aria-labelledby="flow-title">
           <SectionHeading number="02" eyebrow="Como funciona" title="Da data vencida à ação correta" id="flow-title" />
           <ol className={styles.processGrid}>
-            {expirationFlow.map(([number, title, text]) => <li key={number}><span>{number}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}
+            {expirationFlow.map(([icon, title, text]) => <li key={title}><span><Icon name={icon} /></span><div><h3>{title}</h3><p>{text}</p></div></li>)}
           </ol>
           <div className={styles.codeNarrative}>
             <div className={styles.codeCopy}><span>Regra no banco</span><h3>Vencido e ainda ativo</h3><p>O DAO recebe um model Sequelize e procura relações cuja data já chegou. O filtro também considera vínculos em que o estado ativo ainda está nulo, preservando o comportamento atual da aplicação.</p><p>A atualização posterior altera apenas <code>isActive</code>; a data original permanece no vínculo para rastreabilidade.</p></div>
@@ -211,7 +208,7 @@ export default function AccessExpirationCase() {
           <SectionHeading number="04" eyebrow="Regra de negócio" title="Do Tier expirado para o nível Open" id="open-title" />
           <div className={styles.twoColumns}>
             <div className={styles.prose}><p>Quando um vínculo de Tier expira, a relação anterior fica inativa e mantém sua data de expiração. Em seguida, o sistema localiza o Tier Open pelo nome e garante que o aluno tenha esse vínculo ativo.</p><p>Se o vínculo Open já existe, ele é reativado e fica sem prazo de expiração. Se ainda não existe, é criado. As duas mudanças deixam registros próprios no histórico: expiração e movimentação para Open.</p></div>
-            <div className={styles.openFlow}><span>Tier anterior<small>isActive: false</small></span><b>→</b><span>Histórico<small>EXPIRE + MOVE_TO_OPEN</small></span><b>→</b><span>Tier Open<small>reutilizar ou criar</small></span></div>
+            <Pipeline vertical steps={[{ icon: "history", label: "Tier anterior", note: "isActive: false" }, { icon: "file", label: "Histórico", note: "EXPIRE + MOVE_TO_OPEN" }, { icon: "refresh", label: "Tier Open", note: "reutilizar ou criar" }]} />
           </div>
           <div className={styles.codeNarrative}>
             <div className={styles.codeCopy}><span>Execução recorrente</span><h3>Sem duplicar o vínculo Open</h3><p>A rotina procura primeiro pela combinação aluno + Tier. Reexecutar o processo não cria uma nova relação quando ela já existe: o registro é reutilizado e colocado no estado esperado.</p></div>
@@ -221,7 +218,7 @@ export default function AccessExpirationCase() {
 
         <section className={styles.section} aria-labelledby="architecture-title">
           <SectionHeading number="05" eyebrow="Arquitetura" title="Responsabilidades separadas, fluxo rastreável" id="architecture-title" />
-          <ArrowFlow items={architecture} label="Fluxo do endpoint até o Moodle" />
+          <Pipeline steps={architecture} label="Fluxo do endpoint até o Moodle" />
           <div className={styles.architectureGrid}>
             <article><span>Entrada</span><h3>Endpoint, autorização e validação</h3><p>Uma rota autenticada valida o parâmetro de preview antes de entregar a operação ao controller.</p></article>
             <article><span>Orquestração</span><h3>Controller + transaction</h3><p>O controller abre a transaction Sequelize, inicia o service e monta a resposta com plano e execução.</p></article>
@@ -232,10 +229,10 @@ export default function AccessExpirationCase() {
 
           <div className={styles.challengeHeader}><span>Desafios técnicos</span><h3>Detalhes que impedem uma automação ingênua</h3></div>
           <div className={styles.challengeGrid}>
-            <article><b>01</b><h4>Relações independentes</h4><p>Não existe apenas “aluno expirado”; cada tipo de vínculo precisa ser avaliado separadamente.</p></article>
-            <article><b>02</b><h4>Chaves reais do model</h4><p>O DAO lê as chaves primárias configuradas no Sequelize, sem assumir que toda associação é identificada apenas por um campo chamado <code>id</code>.</p></article>
-            <article><b>03</b><h4>Reexecução segura</h4><p>O Open existente é reutilizado, e as ações Moodle são deduplicadas antes da aplicação.</p></article>
-            <article><b>04</b><h4>Histórico preservado</h4><p>Cada expiração registra relação, alvo, ação e contexto; a data original não é apagada.</p></article>
+            <article><b><Icon name="link" /></b><h4>Relações independentes</h4><p>Não existe apenas “aluno expirado”; cada tipo de vínculo precisa ser avaliado separadamente.</p></article>
+            <article><b><Icon name="key" /></b><h4>Chaves reais do model</h4><p>O DAO lê as chaves primárias configuradas no Sequelize, sem assumir que toda associação é identificada apenas por um campo chamado <code>id</code>.</p></article>
+            <article><b><Icon name="refresh" /></b><h4>Reexecução segura</h4><p>O Open existente é reutilizado, e as ações Moodle são deduplicadas antes da aplicação.</p></article>
+            <article><b><Icon name="history" /></b><h4>Histórico preservado</h4><p>Cada expiração registra relação, alvo, ação e contexto; a data original não é apagada.</p></article>
           </div>
         </section>
 
@@ -243,18 +240,18 @@ export default function AccessExpirationCase() {
           <SectionHeading number="06" eyebrow="Integração Moodle" title="Do estado local para o cohort Open" id="moodle-title" />
           <div className={styles.twoColumns}>
             <div className={styles.prose}><p>Para Tiers expirados, o service cria um plano de sincronização, resolve o usuário correspondente no Moodle e localiza o cohort Open. As ações são validadas e deduplicadas antes do envio.</p><p>Na implementação atual, esse fluxo adiciona o aluno ao cohort Open. A remoção do cohort anterior não faz parte deste plano e, por isso, não é representada como comportamento do case.</p></div>
-            <div className={styles.syncCard}><span>Plano atual</span><div>Tier expirado</div><b>↓</b><div>Resolver usuário e cohort</div><b>↓</b><div>ADD_TO_COHORT</div><b>↓</b><div>Moodle</div></div>
+            <div className={styles.syncCard}><span>Plano atual</span><Pipeline vertical steps={[{ icon: "history", label: "Tier expirado" }, { icon: "search", label: "Resolver usuário e cohort" }, { icon: "plus", label: "ADD_TO_COHORT" }, { icon: "learning", label: "Moodle" }]} /></div>
           </div>
         </section>
 
         <section className={`${styles.section} ${styles.resultSection}`} aria-labelledby="result-title">
           <SectionHeading number="07" eyebrow="Participação e resultado" title="Regra operacional transformada em processo controlado" id="result-title" />
           <div className={styles.roleResultGrid}>
-            <article><span>Minha participação</span><p>Atuei na análise da regra de negócio, na modelagem da expiração por relação e na implementação backend com Node.js e Sequelize. O trabalho incluiu a separação entre Service e DAO, o modo preview, o tratamento do Tier Open, o histórico, as transactions e a integração com cohorts do Moodle. Também implementei a interface de cadastro em React.js — nesta tela o usuário, ao cadastrar um aluno ou empresa, informa a data de expiração do vínculo.</p></article>
-            <article><span>Resultado</span><p>A expiração passou a considerar o prazo de cada vínculo individualmente, com um fluxo mais previsível e auditável. A automação reduz o tratamento manual, preserva o histórico e permite validar o impacto antes de aplicar mudanças.</p></article>
+            <article><span>Minha participação</span><p>Análise da regra, modelagem e backend em Node.js e Sequelize, com preview, histórico e integração com o Moodle. Também fiz a tela de cadastro em React, onde se informa a data de expiração de cada vínculo.</p></article>
+            <article><span>Resultado</span><p>Cada acesso vence na sua própria data, com histórico guardado e simulação antes de aplicar. Menos trabalho manual.</p></article>
           </div>
           <div className={styles.outcomeGrid}>
-            {["Menos tratamento manual", "Regras aplicadas por relação", "Histórico preservado", "Preview antes da aplicação", "Integração local → Moodle", "Processo auditável"].map((item) => <span key={item}>{item}</span>)}
+            {["Menos tratamento manual", "Regras aplicadas por relação", "Histórico preservado", "Preview antes da aplicação", "Integração com o Moodle", "Processo auditável"].map((item) => <span key={item}>{item}</span>)}
           </div>
 
           <div className={styles.learningBlock}>
@@ -273,7 +270,7 @@ export default function AccessExpirationCase() {
         { href: "#architecture-title", label: "Arquitetura" }, { href: "#moodle-title", label: "Integração Moodle" },
         { href: "#result-title", label: "Resultado" },
       ]} />
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><Link href="/projetos">Ver todos os projetos ↑</Link></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
     </div>
   );
 }

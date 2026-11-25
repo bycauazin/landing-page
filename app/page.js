@@ -17,6 +17,7 @@ import HeroCircuitField from "./components/hero-circuit-field";
 import SnapCursor from "./components/snap-cursor";
 import HeroOutline from "./components/hero-outline";
 import MobileMenu from "./components/mobile-menu";
+import { useLightMode } from "./components/use-theme";
 
 const mobileLinks = [
   { href: "#projetos", label: "Projetos" },
@@ -51,7 +52,7 @@ const heroBackgroundMobile = "/hero/codigo-monitor-desfocado-mobile.jpg";
 const { props: heroBackgroundProps } = getImageProps({ src: heroBackground, alt: "", fill: true, sizes: "100vw" });
 
 export default function Home() {
-  const [lightMode, setLightMode] = useState(false);
+  const [lightMode, toggleTheme] = useLightMode();
   const [showAllTech, setShowAllTech] = useState(false);
 
   return (
@@ -65,7 +66,7 @@ export default function Home() {
       <header className={styles.header}>
         <a className={styles.brand} href="#inicio" aria-label="Voltar ao inicio"><BrandLogo className={styles.brandMark} size={42} /><span>bycauazin</span></a>
         <nav className={styles.nav} aria-label="Navegação principal"><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a></nav>
-        <div className={styles.headerActions}><button className={styles.themeToggle} type="button" onClick={() => setLightMode(!lightMode)} aria-label={lightMode ? "Ativar tema escuro" : "Ativar tema claro"} title={lightMode ? "Ativar tema escuro" : "Ativar tema claro"}><span aria-hidden="true">{lightMode ? "☾" : "☼"}</span></button><a className={styles.headerCta} href="#contato">Vamos conversar <span aria-hidden="true">↗</span></a><MobileMenu links={mobileLinks} /></div>
+        <div className={styles.headerActions}><button className={styles.themeToggle} type="button" onClick={toggleTheme} aria-label={lightMode ? "Ativar tema escuro" : "Ativar tema claro"} title={lightMode ? "Ativar tema escuro" : "Ativar tema claro"}><span aria-hidden="true">{lightMode ? "☾" : "☼"}</span></button><a className={styles.headerCta} href="#contato">Vamos conversar <span aria-hidden="true">↗</span></a><MobileMenu links={mobileLinks} /></div>
       </header>
 
       <main>
@@ -75,7 +76,7 @@ export default function Home() {
             <img {...heroBackgroundProps} alt="" className={styles.heroBackground} fetchPriority="high" />
           </picture>
           <span className={styles.heroShade} aria-hidden="true" />
-          <HeroCircuitField className={styles.heroField} />
+          <HeroCircuitField className={styles.heroField} light={lightMode} />
           <HeroOutline />
           <div className={styles.heroCopy}><p className={styles.eyebrow}><span /> Cauã · desenvolvedor</p><RevealText as="h1" id="hero-title" label="Transformo ideias e problemas de negócio em soluções digitais." lines={["Transformo ideias e", "problemas de negócio em", <em key="solution">soluções digitais.</em>]} /><p className={styles.heroText}>Desenvolvimento web, automação e dados para deixar negócios mais simples, conectados e eficientes.</p><div className={styles.heroActions}><a className={styles.buttonPrimary} href="#contato">Falar sobre um projeto <span aria-hidden="true">↗</span></a><a className={styles.textLink} href="#projetos">Ver projetos <span aria-hidden="true">↓</span></a></div></div>
           <div className={styles.heroVisual} aria-label="Foto de perfil de Cauã"><div className={styles.visualGrid} aria-hidden="true" /><div className={styles.heroCircuit} aria-hidden="true"><span /><span /><span /></div><div className={styles.avatarFrame}><Image className={styles.profileImage} src="/foto-perfil.jpg" alt="Cauã usando fones de ouvido" fill preload sizes="(max-width: 760px) 300px, 360px" /></div></div>
@@ -99,7 +100,7 @@ export default function Home() {
 
         <section className={styles.socialsSection} data-circuit-sweep="-70" aria-labelledby="socials-title"><div className={styles.socialsHeading} data-motion-socials-heading=""><RevealText id="socials-title" label="Onde me encontrar" lines={["Onde me", <em key="find">encontrar</em>]} /><p className={styles.socialsSubtitle}>Minhas redes sociais, ideias e conexões.</p></div><div className={styles.socialLinks}><a className={styles.socialLink} data-motion-social-link="" href="https://github.com/bycauazin" target="_blank" rel="noreferrer"><SocialIcon className={styles.socialIcon} social="github" /><span>GitHub</span><span className={styles.socialArrow} aria-hidden="true">↗</span></a><a className={styles.socialLink} data-motion-social-link="" href="https://www.instagram.com/bycauazin/" target="_blank" rel="noreferrer"><SocialIcon className={styles.socialIcon} social="instagram" /><span>Instagram</span><span className={styles.socialArrow} aria-hidden="true">↗</span></a><a className={styles.socialLink} data-motion-social-link="" href="https://www.linkedin.com/in/caua-santana-dev/" target="_blank" rel="noreferrer"><SocialIcon className={styles.socialIcon} social="linkedin" /><span>LinkedIn</span><span className={styles.socialArrow} aria-hidden="true">↗</span></a></div></section>
 
-        <section className={styles.contactSection} id="contato" data-circuit-sweep="-60" data-motion-contact="" aria-labelledby="contact-title"><span className={styles.contactAura} aria-hidden="true" /><p className={styles.kicker}>Tem um desafio?</p><RevealText id="contact-title" label="Vamos transformar isso em próximo passo." lines={["Vamos transformar isso em", <em key="next">próximo passo.</em>]} /><p>Me conte o que você precisa. A primeira conversa é o começo para entender e desenvolver a solução.</p><a className={styles.contactButton} href="https://wa.me/5521988120757" target="_blank" rel="noreferrer"><WhatsAppIcon size={21} /> Chamar no WhatsApp <span aria-hidden="true">↗</span></a></section>
+        <section className={styles.contactSection} id="contato" data-motion-contact="" aria-labelledby="contact-title"><span className={styles.contactAura} aria-hidden="true" /><p className={styles.kicker}>Tem um desafio?</p><RevealText id="contact-title" label="Vamos transformar isso em próximo passo." lines={["Vamos transformar isso em", <em key="next">próximo passo.</em>]} /><p>Me conte o que você precisa. A primeira conversa é o começo para entender e desenvolver a solução.</p><a className={styles.contactButton} href="https://wa.me/5521988120757" target="_blank" rel="noreferrer"><WhatsAppIcon size={21} /> Chamar no WhatsApp <span aria-hidden="true">↗</span></a></section>
       </main>
 
       <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><div className={styles.socials} aria-label="Redes sociais"><a href="https://github.com/bycauazin" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/caua-santana-dev/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.instagram.com/bycauazin/" target="_blank" rel="noreferrer">Instagram</a></div><span>feito com Next.js</span></footer>
