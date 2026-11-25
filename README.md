@@ -36,7 +36,7 @@ Cada projeto possui uma página individual preparada para documentar:
 - links para GitHub e demonstrações;
 - imagens, fluxos e trechos de código.
 
-Nos trabalhos profissionais, a documentação prioriza a explicação do processo e preserva dados, regras e códigos confidenciais.
+Nos estudos de caso profissionais, a documentação apresenta o problema, a solução, minha contribuição e o resultado. As demonstrações usam dados fictícios e os contextos são descritos de forma genérica.
 
 ## Tecnologias
 
@@ -63,6 +63,8 @@ app/
 ```
 
 O tema claro/escuro vale no site inteiro e fica guardado no navegador. Os estudos de caso têm uma barra lateral de ícones (uma parada por seção), começam com "O projeto em um minuto" (em poucas palavras + parte técnica) e usam ícones no lugar de números.
+
+A home apresenta [aulas particulares](app/README.md#aulas-particulares) logo depois dos projetos em destaque.
 
 ## Executando localmente
 
