@@ -10,10 +10,10 @@
 /* Circuito vivo atrás da página inteira (fixo na tela, abaixo de todo o conteúdo) */
 .pageField { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 900ms ease; }
 .pageField[data-ready] { opacity: 1; }
-/* Tema claro: fundo neutro quase branco, azul-gelo só como toque, laranja mais fechado (não estoura no claro) */
+/* Tema claro: fundo azul-gelo claro (#e3edf3), cartões brancos, laranja mais fechado (não estoura no claro) */
 .light {
-  --light-bg: #f4f6f8;
-  --light-bg-rgb: 244 246 248;
+  --light-bg: #e3edf3;
+  --light-bg-rgb: 227 237 243;
   --accent-rgb: 207 74 44;
   --ink: var(--light-bg);
   --surface: #fff;
@@ -51,11 +51,11 @@
   --base-rgb: var(--light-bg-rgb);
 }
 /* Página clara: barra de rolagem e fundo do navegador (ao puxar além do fim) acompanham o tema */
-:global(html):has(.light) { color-scheme: light; background: #f4f6f8; scrollbar-color: rgb(var(--midnight-ink-rgb) / 0.3) #f4f6f8; }
-:global(body):has(.light) { background: #f4f6f8; }
+:global(html):has(.light) { color-scheme: light; background: #e3edf3; scrollbar-color: rgb(var(--midnight-ink-rgb) / 0.3) #e3edf3; }
+:global(body):has(.light) { background: #e3edf3; }
 .header { position: absolute; z-index: 6; top: 12px; right: 0; left: 0; display: flex; align-items: center; justify-content: space-between; height: 92px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--paper); font-size: 15px; font-weight: 650; }
-.brandMark { display: block; width: 42px; height: 42px; flex: none; }
+.brandMark { display: block; flex: none; }
 .nav { display: flex; gap: 2px; padding: 5px; border: 1px solid var(--line); border-radius: 999px; background: rgb(var(--midnight-ink-rgb) / 0.72); }
 .nav a { padding: 9px 18px; border-radius: 999px; font-size: 14px; }
 .nav a, .socials a { color: var(--muted); transition: color 180ms ease, background 180ms ease; }
@@ -199,8 +199,8 @@
 .instagramBadge:hover { border-color: rgb(253 89 73 / 0.6); background: rgb(214 36 159 / 0.14); }
 .instagramLogo { display: block; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; overflow: hidden; }
 
-/* Make small header/brand icons circular */
-.brandMark { border-radius: 50%; overflow: hidden; }
+/* Logo do cabeçalho: adesivo sem fundo (components/brand-logo.js); o tamanho vem do componente */
+.brandMark { overflow: visible; }
 .brand img { border-radius: 0; }
 .socialMedia { position: relative; aspect-ratio: 9 / 16; overflow: hidden; background: #000; }
 .socialMedia::after { position: absolute; z-index: 1; pointer-events: none; right: 0; bottom: 0; left: 0; height: 70px; background: linear-gradient(transparent, #111216); content: ""; }
@@ -303,7 +303,7 @@
 
 /* Celulares pequenos: o nome ao lado do logo cede espaço ao menu e ao botão de contato */
 @media (max-width: 420px) {
-  .brand > span { display: none; }
+  .brand > span, .brand > b { display: none; }
 }
 
 .page :global(.motion-mask-line) { display: block; overflow: hidden; padding: .055em 0; margin: -.055em 0; perspective: 900px; }
