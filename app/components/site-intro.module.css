@@ -68,19 +68,19 @@
   flex-direction: column;
   align-items: center;
   gap: 22px;
-  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.6s ease;
+  transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease;
 }
 
 .markWrap {
   position: relative;
   transform: translateY(calc(0.625em + 30px));
   font-size: clamp(30px, 7vw, 54px);
-  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .mark {
   display: block;
-  animation: markIn 0.85s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+  animation: markIn 0.65s cubic-bezier(0.2, 1.25, 0.35, 1) both;
 }
 
 .word {
@@ -170,7 +170,7 @@
   background: var(--blue);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  animation: progress 3s cubic-bezier(0.5, 0, 0.2, 1) both;
+  animation: progress 2.3s cubic-bezier(0.5, 0, 0.2, 1) both;
 }
 
 /* Fases (data-phase): logo → type → done → lift. */
@@ -190,12 +190,12 @@
 
 .intro[data-phase="lift"] {
   transform: translateY(calc(-100% - 16vh));
-  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1);
   pointer-events: none;
 }
 
 .intro[data-phase="lift"]::after {
-  animation: curve 0.9s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation: curve 0.72s cubic-bezier(0.76, 0, 0.24, 1) both;
 }
 
 .intro[data-phase="lift"] .stack {

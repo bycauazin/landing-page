@@ -13,20 +13,20 @@ import styles from "./site-intro.module.css";
 // Se a letra de uma posição muda (B → b), ela gira. Uma posição nova entra digitada.
 const word = (text) => text.split("").map((ch, i) => [["b", "y", "c", "a1", "u", "a2", "z", "i", "n"][i], ch]);
 const FRAMES = [
-  [760, [["b", "B"]]],
-  [940, [["b", "B"], ["c", "C"]]],
-  [1440, [["b", "b"], ["c", "C"]]],
-  [1540, [["b", "b"], ["c", "c"]]],
-  [1700, word("byc")],
-  ...["byca", "bycau", "bycaua", "bycauaz", "bycauazi", "bycauazin"].map((text, i) => [1830 + i * 62, word(text)]),
+  [570, [["b", "B"]]],
+  [705, [["b", "B"], ["c", "C"]]],
+  [1080, [["b", "b"], ["c", "C"]]],
+  [1155, [["b", "b"], ["c", "c"]]],
+  [1275, word("byc")],
+  ...["byca", "bycau", "bycaua", "bycauaz", "bycauazi", "bycauazin"].map((text, i) => [1370 + i * 46, word(text)]),
   // Fecha como a marca: <bycauazin/>
-  [2230, [["lt", "<"], ...word("bycauazin")]],
-  [2330, [["lt", "<"], ...word("bycauazin"), ["end", "/>"]]],
+  [1670, [["lt", "<"], ...word("bycauazin")]],
+  [1750, [["lt", "<"], ...word("bycauazin"), ["end", "/>"]]],
 ];
-const TYPE_AT = 620;     // a logo sobe e a linha de digitação aparece
-const DONE_AT = 2400;    // marca completa: entra a legenda
-const LIFT_AT = 3380;    // a cortina começa a subir (espera o load da página, se ainda não terminou)
-const LIFT_MS = 900;     // igual à transição de .intro[data-phase="lift"]
+const TYPE_AT = 465;     // a logo sobe e a linha de digitação aparece
+const DONE_AT = 1800;    // marca completa: entra a legenda
+const LIFT_AT = 2540;    // a cortina começa a subir (espera o load da página, se ainda não terminou)
+const LIFT_MS = 720;     // igual à transição de .intro[data-phase="lift"]
 
 export default function SiteIntro() {
   const [phase, setPhase] = useState("logo");
