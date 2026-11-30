@@ -57,7 +57,7 @@ export default function PrivateLessons() {
           <ul className={styles.topics}>
             {topics.map(({ technology, label }) => (
               <li className={styles.topic} key={technology}>
-                <TechnologyIcon technology={technology} size="sm" decorative />
+                <TechnologyIcon technology={technology} decorative />
                 <span>{label}</span>
               </li>
             ))}

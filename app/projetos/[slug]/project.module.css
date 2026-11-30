@@ -288,6 +288,9 @@
 /* ---------- topo com foto de capa (CACAU, nuCorre, portfólio) ---------- */
 .heroWithShot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 56px; align-items: center; }
 .heroWithShot h1 { font-size: clamp(46px, 6.4vw, 88px); }
+.titleTagline { display: block; margin-top: .18em; color: var(--muted); font-size: .42em; letter-spacing: -.03em; line-height: 1.1; }
+/* Os dois-pontos só existem para leitor de tela e título da aba: visualmente o nome e a linha menor já se separam. */
+.titleColon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .heroShot { position: relative; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 30px 70px rgb(0 0 0 / .32); transform: perspective(1400px) rotateY(-6deg) rotateX(2deg); transition: transform 500ms cubic-bezier(.2, .8, .2, 1); }
 .heroShot:hover { transform: perspective(1400px) rotateY(0) rotateX(0); }
 .heroShot img { display: block; width: 100%; height: auto; }

@@ -58,7 +58,8 @@ export const metadataBase = new URL("https://bycauazin.web.app");
 export default function RootLayout({ children }) {
   return (
     // suppressHydrationWarning: o script do <head> pode trocar o data-theme antes do React hidratar.
-    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable}`} suppressHydrationWarning>
+    // data-scroll-behavior="smooth": no Next 16, faz a troca de página ignorar a rolagem suave (vai direto ao topo).
+    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />

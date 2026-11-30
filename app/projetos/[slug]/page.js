@@ -21,6 +21,16 @@ import styles from "./project.module.css";
 // Recurso: { icon, title, text } (ou só um texto, que ganha o ícone pelas palavras).
 const asFeature = (f) => (typeof f === "string" ? { icon: iconFor(f), title: f, text: "" } : f);
 
+// Título "Nome: o que é" (ex.: "Cacau: controle financeiro"): o nome fica grande e o resto vira uma linha menor.
+function ProjectTitle({ title }) {
+  const [name, tagline] = title.split(/:\s+(.+)/);
+  return (
+    <h1 id="project-title">
+      {tagline ? <>{name}<span className={styles.titleTagline}><span className={styles.titleColon}>: </span>{tagline}</span></> : title}
+    </h1>
+  );
+}
+
 // Título de seção: ícone no lugar do antigo número "01", "02".
 function SectionTitle({ icon, id, title, intro }) {
   return (
@@ -60,7 +70,7 @@ function ProductBrand({ brand, title }) {
   return (
     <div className={styles.productBrand}>
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG pequeno com ?v=, sem otimização */}
-      <img className={`${styles.productLogo} ${styles.productLogoDark}`} src={brand.logo} alt={`Logo do ${title}`} height={44} />
+      <img className={`${styles.productLogo} ${styles.productLogoDark}`} src={brand.logo} alt={`Logo do ${title.split(":")[0]}`} height={44} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={`${styles.productLogo} ${styles.productLogoLight}`} src={brand.logoLight ?? brand.logo} alt="" height={44} />
       {brand.colors && (
@@ -109,7 +119,7 @@ function ProjectUnderDevelopment({ project }) {
           )}
 
           <div className={styles.developmentText}>
-            <h1 id="project-title">{project.title}</h1>
+            <ProjectTitle title={project.title} />
             <p className={styles.projectGroup}>{project.group}</p>
             <p className={styles.summary}>{project.description}</p>
             <div className={styles.tags}>{project.technologies.map((technologyId) => <TechnologyIcon className={styles.techTag} technology={technologyId} size="sm" showLabel key={technologyId} />)}</div>
@@ -254,7 +264,7 @@ async function ProjectContent({ params }) {
               <p>{categoryLabels[project.category]}</p>
               <span>{statusLabels[project.status]}</span>
             </div>
-            <h1 id="project-title">{project.title}</h1>
+            <ProjectTitle title={project.title} />
             <p className={styles.projectGroup}>{project.group} · {project.type}</p>
             {project.brand && <ProductBrand brand={project.brand} title={project.title} />}
             <p className={styles.summary}>{project.description}</p>

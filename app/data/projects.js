@@ -35,7 +35,7 @@ export const projects = [
   {
     id: "cacau",
     slug: "cacau",
-    title: "CACAU App",
+    title: "Cacau: controle financeiro",
     group: "Projeto autoral",
     type: "Aplicativo web",
     status: "no-ar",
@@ -43,9 +43,8 @@ export const projects = [
     technologies: ["javascript", "react", "nodejs", "postgresql"],
     featured: true,
     featuredOrder: 1,
-    description: "Controle financeiro pessoal: contas fixas, cartões, empréstimos, reserva e relatórios num lugar só. Para anotar um gasto, basta mandar uma mensagem no Telegram.",
-    // Endereço antigo, que já mostra o Cacau. Trocar por https://cacaubc.vercel.app quando o domínio novo estiver ativo na Vercel.
-    liveUrl: "https://financebycauazin.vercel.app",
+    description: "Contas fixas, cartões, empréstimos, reserva e relatórios num lugar só. Para anotar um gasto, basta mandar uma mensagem no Telegram.",
+    liveUrl: "https://cacau.bycauazin.com.br",
     image: "/project-images/cacau-app.jpg",
     // Logo do próprio app (fita bycauazin nas cores dele) e a paleta. Ao trocar um SVG, suba o ?v=.
     brand: {
@@ -80,7 +79,7 @@ export const projects = [
     guide: {
       plain: [
         "Eu controlava o dinheiro numa planilha e achava que estava tudo sob controle. Não estava: os gastos avulsos do dia a dia (o lanche, o Uber, a compra rápida) quase nunca entravam, e muita coisa ficava de fora.",
-        "O CACAU tira esse atrito. Para anotar um gasto, basta mandar uma mensagem no Telegram. As contas fixas entram sozinhas, cada parcela cai na fatura certa e os relatórios mostram para onde o dinheiro foi de verdade.",
+        "O Cacau tira esse atrito. Para anotar um gasto, basta mandar uma mensagem no Telegram. As contas fixas entram sozinhas, cada parcela cai na fatura certa e os relatórios mostram para onde o dinheiro foi de verdade.",
       ],
       technical: [
         "React + Vite + Tailwind; API Express em camadas",
@@ -285,7 +284,7 @@ export const projects = [
   {
     id: "nucorre",
     slug: "nucorre",
-    title: "nuCorre App",
+    title: "nuCorre: controle de rotina",
     group: "Projeto autoral",
     type: "Aplicativo web",
     status: "no-ar",
@@ -293,8 +292,8 @@ export const projects = [
     technologies: ["javascript", "react", "nodejs", "postgresql"],
     featured: true,
     featuredOrder: 2,
-    description: "Controle de rotina no formato da planilha da semana. Cada dia vira uma lista em ordem de horário, com um check para cada coisa feita. Tem relatórios, controle de água e um bot no Telegram.",
-    liveUrl: "https://nucorrebc.vercel.app",
+    description: "No formato da planilha da semana: cada dia vira uma lista em ordem de horário, com um check para cada coisa feita. Tem relatórios, controle de água e um bot no Telegram.",
+    liveUrl: "https://nucorre.bycauazin.com.br",
     image: "/project-images/nucorre-app.jpg",
     // Logo do próprio app (fita bycauazin nas cores dele) e a paleta "Cream Routine". Ao trocar um SVG, suba o ?v=.
     brand: {

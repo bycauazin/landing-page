@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./case-motion.module.css";
@@ -28,6 +28,11 @@ const isHeading = (el) => el.matches("h1, h2") || Boolean(el.querySelector(":sco
 // Animações genéricas das páginas de projeto. Funciona com qualquer estudo de caso
 // porque se baseia na estrutura (main > section) e não nas classes de cada página.
 export default function CaseMotion() {
+  // Ao abrir um projeto, a página começa no topo (sem rolagem suave), a menos que o link aponte para uma seção (#).
+  useLayoutEffect(() => {
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+
   useEffect(() => {
     const main = document.querySelector("main");
     if (!main) return undefined;
