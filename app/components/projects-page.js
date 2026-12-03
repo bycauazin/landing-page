@@ -56,7 +56,7 @@ export default function ProjectsPage() {
 
       <footer className={homeStyles.footer}>
         <span>© {new Date().getFullYear()} Cauã · bycauãzin</span>
-        <div className={homeStyles.socials} aria-label="Redes sociais"><a href="https://github.com/bycauazin" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/caua-santana-dev/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.instagram.com/bycauazin/" target="_blank" rel="noreferrer">Instagram</a></div>
+        <div className={homeStyles.socials} aria-label="Redes sociais"><a href="https://github.com/bycauazin" target="_blank" rel="noreferrer">GitHub</a><a href="https://www.linkedin.com/in/caua-costa-santana/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://www.instagram.com/bycauazin/" target="_blank" rel="noreferrer">Instagram</a></div>
         <span>feito com Next.js</span>
       </footer>
     </div>

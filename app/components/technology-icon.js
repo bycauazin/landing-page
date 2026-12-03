@@ -15,7 +15,7 @@ export default function TechnologyIcon({ technology, size = "md", showLabel = fa
           <svg
             className={styles.graphic}
             viewBox="0 0 24 24"
-            style={{ color: technology === "nextjs" ? "var(--paper)" : `#${simpleIcon.hex}` }}
+            style={{ color: ["nextjs", "express", "prisma"].includes(technology) ? "var(--paper)" : `#${simpleIcon.hex}` }}
           >
             <path fill="currentColor" d={simpleIcon.path} />
           </svg>

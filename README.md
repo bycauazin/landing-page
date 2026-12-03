@@ -2,7 +2,7 @@
 
 Desenvolvedor que transforma problemas de negócio em soluções digitais com desenvolvimento web, automação e dados.
 
-[Acessar o portfólio](https://bycauazin.web.app) · [Ver os projetos](https://bycauazin.web.app/projetos/)
+[Acessar o portfólio](https://bycauazin.com.br) · [Ver os projetos](https://bycauazin.com.br/projetos/)
 
 ## Objetivo
 
@@ -168,9 +168,9 @@ Outras opções para avaliar no futuro:
 
 Se você tem um projeto, uma oportunidade ou quer conversar sobre tecnologia:
 
-- [Portfólio](https://bycauazin.web.app)
+- [Portfólio](https://bycauazin.com.br)
 - [GitHub](https://github.com/bycauazin)
-- [LinkedIn](https://www.linkedin.com/in/caua-santana-dev/)
+- [LinkedIn](https://www.linkedin.com/in/caua-costa-santana/)
 - [WhatsApp](https://wa.me/5521988120757)
 - **E-mail:** adicionar endereço profissional
 

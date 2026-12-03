@@ -90,6 +90,10 @@
   text-wrap: balance;
 }
 
+/* Título "Nome: o que é": o resto vira uma linha menor; os ":" ficam só para leitor de tela. */
+.titleTagline { display: block; margin-top: .2em; color: var(--muted); font-size: .42em; letter-spacing: -.03em; line-height: 1.1; }
+.titleColon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .heroSummary {
   max-width: 700px;
   margin-top: 18px;

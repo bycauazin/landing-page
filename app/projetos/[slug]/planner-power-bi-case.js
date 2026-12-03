@@ -79,7 +79,7 @@ export default function PlannerPowerBICase() {
 
           <div className={styles.heroGrid}>
             <div>
-              <h1 id="case-title">Automação de dados do Planner para Power BI</h1>
+              <h1 id="case-title">Automação de tarefas<span className={styles.titleTagline}><span className={styles.titleColon}>: </span>das planilhas ao painel de gestão</span></h1>
               <p className={styles.heroSummary}>
                 Começou com planilhas Excel preenchidas à mão todo dia. Virou uma coleta automática, um dashboard no Power BI, um painel web dentro do Moodle e, por fim, uma coleta em Node.js que lembra a história de cada tarefa.
               </p>
