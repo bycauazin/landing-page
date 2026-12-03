@@ -46,7 +46,7 @@ export const projects = [
     description: "Contas fixas, cartões, empréstimos, reserva e relatórios num lugar só. Para anotar um gasto, basta mandar uma mensagem no Telegram.",
     liveUrl: "https://cacau.bycauazin.com.br",
     image: "/project-images/cacau-app.jpg",
-    // Logo do próprio app (fita bycauazin nas cores dele) e a paleta. Ao trocar um SVG, suba o ?v=.
+    // Logo do próprio app (fita bycauãzin nas cores dele) e a paleta. Ao trocar um SVG, suba o ?v=.
     brand: {
       logo: "/project-images/cacau/logo-sticker.svg?v=1",
       logoLight: "/project-images/cacau/logo-sticker-light.svg?v=1",
@@ -295,7 +295,7 @@ export const projects = [
     description: "No formato da planilha da semana: cada dia vira uma lista em ordem de horário, com um check para cada coisa feita. Tem relatórios, controle de água e um bot no Telegram.",
     liveUrl: "https://nucorre.bycauazin.com.br",
     image: "/project-images/nucorre-app.jpg",
-    // Logo do próprio app (fita bycauazin nas cores dele) e a paleta "Cream Routine". Ao trocar um SVG, suba o ?v=.
+    // Logo do próprio app (fita bycauãzin nas cores dele) e a paleta "Cream Routine". Ao trocar um SVG, suba o ?v=.
     brand: {
       logo: "/project-images/nucorre/logo-sticker.svg?v=1",
       logoLight: "/project-images/nucorre/logo-sticker-light.svg?v=1",
@@ -356,7 +356,7 @@ export const projects = [
   {
     id: "portfolio-bycauazin",
     slug: "portfolio-bycauazin",
-    title: "Portfólio bycauazin",
+    title: "Portfólio bycauãzin",
     group: "Projeto autoral",
     type: "Site",
     status: "no-ar",

@@ -142,7 +142,7 @@ export default function FolderCreationCase() {
         { href: "#folder-custom", label: "Cursos personalizados" }, { href: "#folder-interface", label: "Interface" },
         { href: "#folder-result", label: "Resultado" },
       ]} />
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauãzin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
     </div>
   );
 }

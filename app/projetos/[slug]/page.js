@@ -85,7 +85,7 @@ function ProductBrand({ brand, title }) {
 function Footer() {
   return (
     <footer className={styles.footer}>
-      <span>© {new Date().getFullYear()} Cauã · bycauazin</span>
+      <span>© {new Date().getFullYear()} Cauã · bycauãzin</span>
       <Link href="/projetos">Voltar aos projetos ↑</Link>
     </footer>
   );

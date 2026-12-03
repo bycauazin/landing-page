@@ -1,6 +1,6 @@
 import styles from "./brand-logo.module.css";
 
-// Logo do bycauazin no estilo adesivo (fita em espiral com contorno grosso), sem fundo.
+// Logo do bycauãzin no estilo adesivo (fita em espiral com contorno grosso), sem fundo.
 // Tema escuro: contorno claro e fita escura (/logo-sticker.svg).
 // Tema claro: contorno escuro e fita clara (/logo-sticker-light.svg). O CSS mostra uma das duas pelo data-theme.
 // Sem <span> em volta: os cabeçalhos escondem "span" dentro do link da marca no celular.

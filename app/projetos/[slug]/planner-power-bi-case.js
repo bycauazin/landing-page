@@ -175,7 +175,7 @@ export default function PlannerPowerBICase() {
         { href: "#result-title", label: "Resultado" },
       ]} />
       <footer className={styles.footer}>
-        <span>© {new Date().getFullYear()} Cauã · bycauazin</span>
+        <span>© {new Date().getFullYear()} Cauã · bycauãzin</span>
         <Link href="/projetos">Ver todos os projetos</Link>
       </footer>
     </div>

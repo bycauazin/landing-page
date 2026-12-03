@@ -225,7 +225,7 @@ export default function ExportacaoDiariaCase() {
         { href: "#workbook-title", label: "Geração do workbook" }, { href: "#merge-title", label: "Consolidação" },
         { href: "#architecture-title", label: "Arquitetura e operação" }, { href: "#result-title", label: "Resultado" },
       ]} />
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauãzin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
     </div>
   );
 }

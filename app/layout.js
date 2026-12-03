@@ -10,7 +10,7 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// Fonte da marca (BC e <bycauazin/>), escolhida em 2026-11-25.
+// Fonte da marca (BC e <bycauãzin/>), escolhida em 2026-11-25.
 const brandFont = Major_Mono_Display({
   variable: "--font-brand",
   weight: "400",
@@ -22,29 +22,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const ogImage = {
+  url: "https://bycauazin.com.br/og-image.png", // gerada por brand/make-og-image.mjs
+  width: 1200,
+  height: 630,
+  alt: "bycauãzin, desenvolvedor full-stack e instrutor: sistemas web, automação e dados",
+};
+
 export const metadata = {
+  metadataBase: new URL("https://bycauazin.com.br"),
   title: "Cauã | Soluções digitais para negócios",
   description: "Desenvolvimento web, automação e dados para transformar ideias e problemas de negócio em soluções digitais.",
   openGraph: {
     title: "Cauã | Soluções digitais para negócios",
     description: "Desenvolvimento web, automação e dados para transformar ideias e problemas de negócio em soluções digitais.",
-    url: "https://bycauazin.web.app/",
-    siteName: "Cauã | bycauazin",
-    images: [
-      {
-        url: "https://bycauazin.web.app/foto-perfil.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Cauã | Soluções digitais",
-      },
-    ],
+    url: "https://bycauazin.com.br",
+    siteName: "Cauã | bycauãzin",
+    images: [ogImage],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Cauã | Soluções digitais para negócios",
     description: "Desenvolvimento web, automação e dados para transformar ideias e problemas de negócio em soluções digitais.",
-    images: ["https://bycauazin.web.app/foto-perfil.jpg"],
+    images: [ogImage],
   },
   icons: {
     icon: { url: "/logo-favicon.svg?v=3", type: "image/svg+xml" },
@@ -52,8 +53,6 @@ export const metadata = {
     apple: "/apple-touch-icon.png?v=2",
   },
 };
-
-export const metadataBase = new URL("https://bycauazin.web.app");
 
 export default function RootLayout({ children }) {
   return (

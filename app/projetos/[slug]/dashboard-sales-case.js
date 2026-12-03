@@ -138,7 +138,7 @@ export default function DashboardSalesCase() {
         { href: "#metrics-title", label: "Indicadores" }, { href: "#dashboard-title", label: "Experiência visual" },
         { href: "#decisions-title", label: "Filtros e decisões" }, { href: "#result-title", label: "Resultado" },
       ]} />
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauãzin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
     </div>
   );
 }

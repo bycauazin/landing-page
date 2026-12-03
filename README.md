@@ -137,7 +137,7 @@ portfolioType: "projeto"  // solução com escopo próprio
 portfolioType: "solucao" // melhoria em um sistema existente
 ```
 
-Imagens públicas devem ser armazenadas em `public/`. Antes de publicar materiais profissionais, remova dados pessoais, credenciais, URLs internas e informações da empresa.
+Imagens públicas devem ser armazenadas em [public/](public/README.md). Antes de publicar materiais profissionais, remova dados pessoais, credenciais, URLs internas e informações da empresa.
 
 ## Qualidade e publicação
 

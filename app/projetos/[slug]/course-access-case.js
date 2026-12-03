@@ -139,7 +139,7 @@ export default function CourseAccessCase() {
         { href: "#interface-title", label: "Interface" }, { href: "#challenge-title", label: "Desafio técnico" },
         { href: "#result-title", label: "Resultado" },
       ]} />
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauazin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} Cauã · bycauãzin</span><Link href="/projetos">Ver todos os projetos</Link></footer>
     </div>
   );
 }
