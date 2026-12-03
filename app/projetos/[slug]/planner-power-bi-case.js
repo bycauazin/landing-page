@@ -6,9 +6,15 @@ import { LeadQuote, Pipeline, ReadingGuide } from "./case-shared";
 import CaseFloatingActions from "./case-floating-actions";
 import styles from "./planner-power-bi-case.module.css";
 
-const oldProcess = [{ icon: "list", label: "Planner com tarefas e prazos" }, { icon: "user", label: "Alguém copia para a planilha" }, { icon: "file", label: "Planilha alimenta o painel" }, { icon: "alert", label: "Dados desatualizados" }];
+// Demonstração com dados fictícios, publicada em public/demos/ (abre direto na visão Conformidade).
+const demoUrl = "/demos/gestao-de-tarefas.html#conformidade";
 
-const solutionFlow = [{ icon: "list", label: "Planner", note: "Onde as tarefas vivem" }, { icon: "plug", label: "Microsoft Graph", note: "Lê planos e tarefas" }, { icon: "flow", label: "Power Automate", note: "Roda todo dia" }, { icon: "folder", label: "SharePoint", note: "Guarda os JSON" }, { icon: "screen", label: "Painel", note: "Mostra os indicadores" }];
+const oldProcess = [{ icon: "list", label: "Tarefas do dia" }, { icon: "user", label: "Anotadas à mão" }, { icon: "file", label: "Planilhas Excel" }, { icon: "alert", label: "Visão atrasada" }];
+
+// A história do projeto, na ordem em que aconteceu.
+const evolution = [{ icon: "file", label: "Planilhas à mão" }, { icon: "flow", label: "Power Automate" }, { icon: "chart", label: "Power BI" }, { icon: "screen", label: "Painel web" }, { icon: "history", label: "Coleta com histórico" }];
+
+const solutionFlow = [{ icon: "list", label: "Planner", note: "Onde as tarefas vivem" }, { icon: "plug", label: "Microsoft Graph", note: "Lê planos e tarefas" }, { icon: "flow", label: "Power Automate", note: "Roda todo dia" }, { icon: "folder", label: "SharePoint", note: "Guarda os JSON" }, { icon: "chart", label: "Power BI", note: "Mostra os indicadores" }];
 
 // Sete passos: o último (o painel recebendo os dados) ocupa a linha toda, em destaque.
 const automationSequence = [
@@ -18,17 +24,34 @@ const automationSequence = [
   ["user", "Responsáveis", "Liga cada tarefa às pessoas responsáveis."],
   ["layers", "Organização", "Status, prazo, atraso e plano no mesmo formato."],
   ["folder", "JSON no SharePoint", "Os arquivos ficam numa pasta, prontos para o painel."],
-  ["chart", "O painel atualizado", "Os indicadores leem essa base e se atualizam sem ninguém copiar nada."],
+  ["chart", "O dashboard atualizado", "O Power BI lê essa base e os indicadores se atualizam sem ninguém anotar nada."],
 ];
 
 // Telas da demonstração do painel (dados fictícios gerados no navegador).
 const dashboardScreens = [
-  { src: "/project-images/planner/conformidade-graficos.jpg", label: "Conformidade", icon: "chart", caption: "Tarefas sem prazo, sem responsável e em atraso, por plano e por pessoa." },
-  { src: "/project-images/planner/conformidade-lista.jpg", label: "Listagens", icon: "list", caption: "A lista de cada problema, com filtros e busca pelo nome da tarefa." },
-  { src: "/project-images/planner/acompanhamento-individual.jpg", label: "Individual", icon: "user", caption: "O andamento de cada pessoa: não iniciadas, em andamento, concluídas e atrasos." },
+  { src: "/project-images/planner/conformidade-graficos.jpg?v=2", label: "Conformidade", icon: "chart", caption: "Tarefas sem prazo, sem responsável e em atraso, por plano e por pessoa." },
+  { src: "/project-images/planner/conformidade-lista.jpg?v=2", label: "Listagens", icon: "list", caption: "A lista de cada problema, com filtros e busca pelo nome da tarefa." },
+  { src: "/project-images/planner/acompanhamento-individual.jpg?v=2", label: "Individual", icon: "user", caption: "O andamento de cada pessoa: não iniciadas, em andamento, concluídas e atrasos." },
 ];
 
-const capabilityTags = ["Microsoft Planner", "Microsoft Graph", "Power Automate", "SharePoint", "JSON", "HTML/CSS/JavaScript", "Dashboard web"];
+// Por dentro do painel web.
+const panelDetails = [
+  ["filter", "Filtros em cascata", "Como os segmentadores do Power BI: cada lista mostra só o que combina com os outros filtros. Clicar numa barra filtra o painel inteiro."],
+  ["layers", "Cada parte por conta própria", "Filtros, indicadores e tabela carregam separados. Se uma parte falha, ela avisa e oferece tentar de novo; as outras continuam na tela."],
+  ["refresh", "Cliques rápidos sem bagunça", "Cada requisição pode ser cancelada, e respostas atrasadas de filtros antigos são descartadas. O painel não mistura dados."],
+  ["shield", "Texto da tarefa não vira código", "A tela é montada sem innerHTML. O que vem das tarefas é tratado sempre como texto."],
+  ["eye", "Dá para usar no teclado", "Abas navegáveis pelas setas, status anunciados para leitores de tela e o gráfico mensal com os valores também em lista."],
+  ["check", "Testes automatizados", "O front-end do painel tem uma bateria de testes em Jest: filtros, paginação, falhas por região, acessibilidade e a conversa com o Moodle."],
+];
+
+// A coleta nova, em Node.js, guarda o histórico de cada tarefa.
+const historyFeatures = [
+  ["calendar", "Prazos replanejados", "Mostra as tarefas cujo prazo foi mudado depois de definido."],
+  ["clock", "Paradas há mais de 30 dias", "Encontra as tarefas em aberto que não andam há mais de um mês."],
+  ["history", "Linha do tempo de cada tarefa", "As mudanças de cada tarefa, em ordem, para entender como ela chegou aonde está."],
+];
+
+const capabilityTags = ["Microsoft Planner", "Microsoft Graph", "Power Automate", "SharePoint", "Power BI", "HTML/CSS/JavaScript", "Node.js", "Moodle (iframe)"];
 
 function SectionHeading({ eyebrow, title, id }) {
   return (
@@ -58,12 +81,13 @@ export default function PlannerPowerBICase() {
             <div>
               <h1 id="case-title">Automação de dados do Planner para Power BI</h1>
               <p className={styles.heroSummary}>
-                As tarefas do Planner chegam sozinhas a um painel de gestão. Primeiro a coleta automática; depois, o próprio painel, que migrei do Power BI para uma página web.
+                Começou com planilhas Excel preenchidas à mão todo dia. Virou uma coleta automática, um dashboard no Power BI, um painel web dentro do Moodle e, por fim, uma coleta em Node.js que lembra a história de cada tarefa.
               </p>
+              <a className={styles.liveLink} href={demoUrl} target="_blank" rel="noreferrer">Abrir o painel de demonstração <span aria-hidden="true">↗</span></a>
             </div>
 
             <aside className={styles.heroAside}>
-              <Pipeline vertical label="Como os dados chegam ao painel" steps={[{ icon: "list", label: "Planner" }, { icon: "flow", label: "Power Automate" }, { icon: "folder", label: "SharePoint" }, { icon: "screen", label: "Painel web" }]} />
+              <Pipeline vertical label="Como o projeto evoluiu" steps={evolution} />
             </aside>
           </div>
 
@@ -78,13 +102,13 @@ export default function PlannerPowerBICase() {
           className={styles.section}
           highlight={{ icon: "refresh", value: "Zero", text: "planilhas atualizadas à mão: o painel recebe os dados sozinho", href: "#result-title" }}
           minutes={4}
-          plain={["Os gestores acompanhavam as tarefas das equipes num painel, mas alguém precisava copiar os dados do Planner para uma planilha antes. Se esquecesse, o painel mostrava informação velha.", "Montei uma automação que busca as tarefas sozinha. Depois, refiz o próprio painel como uma página web, com filtros, listas de pendências e o andamento de cada pessoa."]}
+          plain={["As tarefas das equipes eram anotadas à mão em planilhas Excel, todo dia. Dava trabalho, e saber o que estava atrasado dependia de alguém ter preenchido tudo certinho.", "Automatizei a coleta, montei o dashboard no Power BI e depois refiz o painel como uma página web, dentro do Moodle. A versão mais nova da coleta, em Node.js, guarda o histórico: mostra prazos replanejados e tarefas paradas há mais de 30 dias."]}
           plainLink={{ label: "Ver o painel", href: "#dashboard-title" }}
-          technical={["Power Automate + Microsoft Graph lendo planos, buckets e tarefas", "JSON numa biblioteca do SharePoint como camada intermediária", "Painel migrado do Power BI para HTML/CSS/JavaScript, embutido num site por iframe", "A primeira versão (consulta direta) não se sustentou em produção"]}
+          technical={["Power Automate + Microsoft Graph lendo planos, buckets e tarefas", "JSON numa biblioteca do SharePoint como camada intermediária", "Painel em HTML, CSS e JavaScript puro, embutido no Moodle por iframe", "API em Node.js/Express com filtros em cascata, paginação e busca no servidor", "Coleta nova em Node.js com histórico de cada tarefa"]}
           technicalLink={{ label: "Ir para a solução", href: "#architecture-title" }}
         />
 
-        <LeadQuote text="Automatizei a coleta de tarefas e migrei o painel para a web. A atualização deixou de depender de uma planilha manual." />
+        <LeadQuote text="Da planilha anotada à mão a um painel que lembra a história de cada tarefa, um passo de cada vez." />
 
         <nav className={styles.caseNav} aria-label="Etapas do estudo de caso">
           {[
@@ -92,6 +116,7 @@ export default function PlannerPowerBICase() {
             ["Primeira abordagem", "approach-title"],
             ["Solução", "architecture-title"],
             ["Painel", "dashboard-title"],
+            ["Histórico", "history-title"],
             ["Resultado", "result-title"],
           ].map(([label, target]) => (
             <a href={`#${target}`} key={target}><span><Icon label={label} /></span><strong>{label}</strong><b aria-hidden="true"><Icon name="down" /></b></a>
@@ -99,17 +124,17 @@ export default function PlannerPowerBICase() {
         </nav>
 
         <section className={styles.section} aria-labelledby="problem-title">
-          <SectionHeading eyebrow="O problema" title="Uma planilha no meio do caminho" id="problem-title" />
+          <SectionHeading eyebrow="O problema" title="Planilhas preenchidas à mão, todo dia" id="problem-title" />
           <div className={styles.mainCopy}>
-            <p>As equipes registravam tarefas, prazos e responsáveis no Microsoft Planner, e os gestores acompanhavam tudo num painel. Só que o painel lia uma planilha, e essa planilha era preenchida à mão a partir do Planner.</p>
-            <p>Resultado: trabalho repetido todo dia e um painel que podia não bater com a realidade, com tarefas faltando ou status antigos.</p>
+            <p>No começo, o acompanhamento das tarefas era anotado à mão em planilhas Excel, todos os dias: o que cada um tinha, o prazo, o que andou.</p>
+            <p>Resultado: trabalho repetido todo dia e uma visão que podia não bater com a realidade. Se alguém esquecia de preencher, a tarefa atrasada simplesmente não aparecia.</p>
           </div>
           <Flow label="Como era" items={oldProcess} />
         </section>
 
         <section className={styles.section} aria-labelledby="approach-title">
           <SectionHeading eyebrow="Primeira abordagem" title="Quando a primeira solução não funciona em produção" id="approach-title" />
-          <div className={styles.solutionIntro}>
+          <div className={`${styles.solutionIntro} ${styles.approach}`}>
             <p>A primeira ideia foi o Power BI consultar os dados direto. Funcionou no desenvolvimento, mas não conseguia se atualizar sozinho no Power BI Online, que era justamente o que se precisava.</p>
             <div className={styles.noteBox}>
               <strong>A lição</strong>
@@ -121,7 +146,7 @@ export default function PlannerPowerBICase() {
         <section className={styles.section} aria-labelledby="architecture-title">
           <SectionHeading eyebrow="A solução" title="Uma coleta que roda sozinha todo dia" id="architecture-title" />
           <div className={styles.solutionIntro}>
-            <p>Reorganizei a arquitetura: o Power Automate usa o Microsoft Graph para ler o Planner e guarda o resultado em arquivos JSON no SharePoint. O painel lê esses arquivos, e coleta e visualização ficam separadas.</p>
+            <p>Com as tarefas no Microsoft Planner, o Power Automate passou a usar o Microsoft Graph para ler planos e tarefas e guardar o resultado em arquivos JSON no SharePoint. O dashboard no Power BI lê esses arquivos, e coleta e visualização ficam separadas.</p>
           </div>
           <Flow label="Como ficou" items={solutionFlow} accent />
           <ol className={styles.operationGrid} aria-label="Etapas do processo automatizado">
@@ -140,13 +165,43 @@ export default function PlannerPowerBICase() {
         <section className={styles.section} aria-labelledby="dashboard-title">
           <SectionHeading eyebrow="O painel" title="Do Power BI para uma página web" id="dashboard-title" />
           <div className={styles.mainCopy}>
-            <p>O painel original era em Power BI. Migrei a visualização para uma página em HTML, CSS e JavaScript e redesenhei as telas para que pudessem ser incorporadas via iframe.</p>
-            <p>São duas visões. Em <strong>Conformidade</strong>, o que precisa de atenção: tarefas sem prazo, sem responsável e em atraso. Em <strong>Individual</strong>, o andamento de cada pessoa. Clicar num indicador ou numa barra filtra o painel inteiro.</p>
+            <p>Depois do dashboard em Power BI, migrei a visualização para uma página em HTML, CSS e JavaScript puro, sem framework e sem bibliotecas, que entra no Moodle por iframe e avisa a altura certa para a página não ficar cortada.</p>
+            <p>São duas visões. Em <strong>Conformidade</strong>, o que precisa de atenção: tarefas sem prazo, sem responsável e em atraso. Em <strong>Individual</strong>, o andamento de cada pessoa. Uma API em Node.js/Express entrega os filtros, os indicadores e a tabela, com paginação, ordenação e busca feitas no servidor.</p>
           </div>
+          <ul className={styles.operationGrid} aria-label="Como o painel funciona por dentro">
+            {panelDetails.map(([icon, title, description]) => (
+              <li key={title}>
+                <span><Icon name={icon} /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
           <div className={styles.galleryBlock}>
             <CaseGallery screens={dashboardScreens} host="Gestão de Tarefas" />
             <p className={styles.galleryNote}>Telas da versão de demonstração, com dados fictícios gerados no navegador.</p>
+            <p className={styles.demoCta}><a className={styles.liveLink} href={demoUrl} target="_blank" rel="noreferrer">Abrir o painel de demonstração <span aria-hidden="true">↗</span></a></p>
           </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="history-title">
+          <SectionHeading eyebrow="Histórico" title="Agora o painel lembra o passado" id="history-title" />
+          <div className={styles.mainCopy}>
+            <p>A exportação diária mostra como as tarefas estão hoje, mas não conta como chegaram lá. A nova versão da coleta, em Node.js, guarda o histórico de cada tarefa e responde perguntas que antes ficavam sem resposta.</p>
+          </div>
+          <ol className={styles.operationGrid} aria-label="O que o histórico mostra">
+            {historyFeatures.map(([icon, title, description]) => (
+              <li key={title}>
+                <span><Icon name={icon} /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className={styles.section} aria-labelledby="result-title">
@@ -154,17 +209,18 @@ export default function PlannerPowerBICase() {
           <div className={styles.resultPanel}>
             <div>
               <p className={styles.kicker}>O que mudou</p>
-              <h3>De planilha copiada à mão para coleta automática</h3>
-              <p>Ninguém mais copia tarefas para planilha. O painel mostra o que está no Planner, e os gestores enxergam atrasos e pendências na hora.</p>
+              <h3>De planilha anotada à mão para um painel com histórico</h3>
+              <p>Ninguém mais anota tarefa em planilha. O painel mostra o que está no Planner, os gestores enxergam atrasos e pendências sem sair do Moodle, e o histórico mostra o que foi replanejado ou ficou parado.</p>
             </div>
             <ul>
-              <li>Fim da planilha atualizada à mão</li>
+              <li>Fim das planilhas preenchidas à mão</li>
               <li>Dados atualizados todo dia, sozinhos</li>
-              <li>Painel web incorporável</li>
+              <li>Painel web dentro do Moodle</li>
+              <li>Histórico de prazos e tarefas paradas</li>
             </ul>
           </div>
           <ul className={styles.roleLine}>
-            <li><Icon name="user" /><span><strong>Minha parte:</strong> a arquitetura, a automação e o painel web, da migração ao design.</span></li>
+            <li><Icon name="user" /><span><strong>Minha parte:</strong> a arquitetura, a automação, o painel web e a coleta com histórico.</span></li>
           </ul>
         </section>
       </main>
@@ -172,7 +228,7 @@ export default function PlannerPowerBICase() {
       <CaseFloatingActions sections={[
         { href: "#problem-title", label: "Problema" }, { href: "#approach-title", label: "Primeira abordagem" },
         { href: "#architecture-title", label: "Solução" }, { href: "#dashboard-title", label: "Painel" },
-        { href: "#result-title", label: "Resultado" },
+        { href: "#history-title", label: "Histórico" }, { href: "#result-title", label: "Resultado" },
       ]} />
       <footer className={styles.footer}>
         <span>© {new Date().getFullYear()} Cauã · bycauãzin</span>

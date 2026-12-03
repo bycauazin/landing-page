@@ -905,3 +905,14 @@
 .roleLine li { display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 14px; }
 .roleLine svg { width: 17px; height: 17px; color: var(--blue); }
 .roleLine strong { color: var(--paper); font-weight: 650; }
+
+/* Link para a demonstração (mesmo estilo do liveLink das páginas geradas, project.module.css). */
+.liveLink { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; padding: 14px 20px; border-radius: 999px; color: var(--on-accent); background: var(--blue); font-family: var(--font-ui); font-size: 14px; font-weight: 650; text-decoration: none; transition: transform 180ms ease; }
+.liveLink:hover { color: var(--on-accent); transform: translateY(-2px); }
+.demoCta { margin: 8px 0 0; text-align: center; }
+.demoCta .liveLink { margin-top: 18px; }
+
+/* Primeira abordagem: texto curto em cima e a lição como faixa logo abaixo (sem coluna vazia ao lado). */
+.approach { grid-template-columns: 1fr; gap: 0; max-width: 900px; }
+.approach .noteBox { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 18px; margin-top: 22px; padding: 18px 22px; border-left: 3px solid var(--blue); }
+@media (max-width: 760px) { .approach .noteBox { grid-template-columns: 1fr; gap: 6px; } }

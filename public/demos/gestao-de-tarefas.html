@@ -1,0 +1,2430 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gestão de Tarefas</title>
+    <meta name="description" content="Painel de demonstração do Gestão de Tarefas, com dados fictícios: acompanhamento individual e conformidade do Microsoft Planner." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Gestão de Tarefas · painel de demonstração" />
+    <meta property="og:description" content="Filtros, indicadores e gráficos do painel de tarefas do Planner. Todos os dados são fictícios." />
+    <meta property="og:url" content="https://bycauazin.com.br/demos/gestao-de-tarefas.html" />
+    <meta property="og:image" content="https://bycauazin.com.br/demos/og-gestao-de-tarefas.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Visão Conformidade do painel Gestão de Tarefas: tarefas sem prazo, sem responsável e em atraso por plano e por pessoa, com dados fictícios." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://bycauazin.com.br/demos/og-gestao-de-tarefas.png" />
+    <style>
+        /* Visual identity of hour_compensations_iframe.html (Compensações de
+           Horas): system font stack, light background with white bordered
+           cards, mustard as the primary color. This :root is the ONLY place
+           defining colors and fonts; the rest of the sheet and the script
+           reference tokens. The first block repeats the reference tokens. */
+        :root {
+            color-scheme: light;
+            --primary: #d79a00; --primary-soft: rgba(215,154,0,.18); --success: #1f8a4d; --success-soft: rgba(31,138,77,.16);
+            --info: #1f6fb2; --info-soft: rgba(31,111,178,.16); --danger: #b3261e; --text: #3f3f3f; --muted: #8a8a8a;
+            --border: #d9d6cf; --line: #ebe8e1; --surface: #fff; --bg: #f6f5f3; --weekend: #f1efea; --dark: #1a1d24;
+            --radius: 10px; --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            /* Colors the reference writes inline, named here. */
+            --on-primary: #000; --on-dark: #fff; --danger-soft: rgba(179,38,30,.12); --danger-text: #8c1d17;
+            --warning-text: #7a5600; --info-text: #174f80; --success-text: #176638;
+            --shadow-panel: 0 8px 24px rgba(0,0,0,.12);
+            /* Chart series kept from before (progress and priority bars). */
+            --graphite: #3f3f3f; --gray-2: #7a7a7a; --muted-foreground: #a3a3a3;
+            /* Side padding of the page, also used to fit the task detail. */
+            --gutter: clamp(12px, 2vw, 24px);
+        }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        html, body { overflow-x: hidden; }
+        html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
+        .wrap { width: 100%; max-width: 2000px; margin: 0 auto; padding: 14px var(--gutter); display: grid; gap: 12px; }
+        .wrap > * { min-width: 0; }
+        h1, h2, h3, h4 { margin: 0; color: var(--text); }
+        p { margin: 0; }
+        .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .titles { min-width: 0; text-align: left; }
+        .page-header h1 { font-size: 20px; }
+        .data-status { font-size: 12px; color: var(--muted); }
+        .dashboard-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+        /* Cards (reference .card / .card-h / .card-b) */
+        .card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+        .card-h { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+        .card-b { padding: 12px 16px 14px; }
+        .card-title { font-size: 14px; font-weight: 700; }
+        .card-h .title-line { flex: 1; }
+
+        /* Buttons and controls (reference .btn); class-less buttons built by
+           the script get the same look. */
+        button { min-height: 34px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: inherit; color: inherit; cursor: pointer; }
+        button:hover { background: var(--weekend); }
+        button:disabled { opacity: .55; cursor: default; }
+        button:disabled:hover { background: var(--surface); }
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+        .ghost { border-color: transparent; background: transparent; }
+        .link { min-height: 0; padding: 4px 6px; border-color: transparent; background: transparent; font-size: 12px; }
+        .link:hover { background: var(--weekend); }
+        select, input[type="search"], input[type="date"] { width: 100%; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: var(--surface); color: var(--text); }
+
+        /* View tabs: top level (reference .tabs). */
+        .tabs { display: inline-flex; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); justify-self: start; }
+        .tabs button { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 0; background: var(--surface); }
+        .tabs button + button { border-left: 1px solid var(--border); }
+        .tabs button:hover { background: var(--weekend); }
+        .tabs button[aria-selected="true"] { background: var(--dark); color: var(--on-dark); font-weight: 600; }
+
+        /* Filters card */
+        .filter-panel { min-width: 0; }
+        .filter-panel .toolbar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px 12px; margin: 0; }
+        /* Labels and controls line up even when a control is taller. */
+        .filter-panel .toolbar { align-items: end; }
+        /* Individual view: one compact row of 7 dropdowns (Plano,
+           Responsável, Rótulo, Progresso, Tipo de Usuário, Em Atraso,
+           Concluída após o Prazo). Compliance: two rows of 5 + 4 fields
+           (Listagem de Conformidade first, then Plano, Responsável, Criado
+           por, Rótulo, Progresso, Tipo de Usuário and the two dates). */
+        #filterControls[data-view="compliance"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        /* The compliance list is a filter of the task list: it sits first in
+           the filter bar, highlighted, so it is always in sight. */
+        .field-list label { color: var(--warning-text); }
+        .field-list select { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+        /* Notebooks (Moodle with its side drawer open leaves ~1000-1200px). */
+        @media (max-width: 1199px) {
+            .filter-panel .toolbar, #filterControls[data-view="compliance"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .filter-panel .toolbar, #filterControls[data-view="compliance"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 380px) {
+            .filter-panel .toolbar, #filterControls[data-view="compliance"] { grid-template-columns: minmax(0, 1fr); }
+        }
+        .toolbar { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin: 0; }
+        .field { display: flex; flex: 1 1 160px; min-width: 0; flex-direction: column; gap: 5px; }
+        .field label, .task-search label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+        /* Searchable checkbox dropdowns (reference .ms-btn / .ms-panel / .ms-opt). */
+        .ms { position: relative; }
+        .ms summary { list-style: none; position: relative; min-height: 36px; padding: 7px 30px 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ms summary::-webkit-details-marker { display: none; }
+        .ms summary::after { content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); opacity: .6; }
+        .ms[open] summary { border-color: var(--primary); }
+        .ms summary[data-active="true"] { border-color: var(--primary); background: var(--primary-soft); }
+        /* data-align="right" when the panel would cross the right edge. */
+        .ms-panel[data-align="right"] { left: auto; right: 0; }
+        .ms-panel { position: absolute; z-index: 20; top: 100%; left: 0; width: 100%; min-width: min(220px, calc(100vw - 24px)); max-width: calc(100vw - 24px); padding: 8px; margin-top: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-panel); }
+        .ms-panel input[type="search"] { min-height: 32px; }
+        .ms-panel .link { margin-top: 6px; }
+        .ms-list { max-height: 240px; overflow: auto; margin-top: 4px; }
+        .filter-panel .ms-opt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text); cursor: pointer; }
+        .ms-opt:hover { background: var(--weekend); }
+        .ms-opt input { accent-color: var(--primary); }
+        .ms-empty { padding: 8px; color: var(--muted); }
+        /* Selected filters as removable chips under the filter bar: each
+           names its filter and value; the button removes just that choice. */
+        .active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+        .active-filters-title { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+        button.filter-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; padding: 2px 6px 2px 10px; border-color: var(--primary); border-radius: 999px; background: var(--primary-soft); font-size: 12px; }
+        button.filter-chip:hover { border-color: var(--warning-text); background: var(--primary-soft); }
+        .filter-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .filter-chip-x { font-size: 15px; line-height: 1; color: var(--warning-text); }
+
+        /* One screen per view, under the shared filters: the KPIs (and, in
+           compliance, the charts) and then the task table. No section tabs;
+           a short hint and the loading pill replace a "KPIs" heading. */
+        #dashboardArea { min-width: 0; }
+        .section-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; }
+        .section-hint { margin: 0; font-size: 12px; color: var(--muted); }
+        .analytics-section { margin-bottom: 12px; min-width: 0; }
+        .section-desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+        .section-heading { justify-content: space-between; }
+
+        /* KPIs (reference .kpi): value on top, then the label; what the card
+           counts is its tooltip (and read by screen readers). The pressed
+           card gets the primary ring. The DOM keeps label first, so screen
+           readers read the label before the number. */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; margin: 0; }
+        /* Whole rows only: 6 / 3 / 2 individual cards per row, never "5 + 1". */
+        .kpi-grid[data-kpi-view="individual"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .kpi-grid[data-kpi-view="compliance"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        @media (max-width: 1199px) { .kpi-grid[data-kpi-view="individual"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .kpi-card { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; min-width: 0; min-height: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); text-align: left; cursor: pointer; }
+        .kpi-card:hover { border-color: var(--primary); background: var(--surface); }
+        .kpi-card[aria-pressed="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--primary-soft); }
+        .kpi-label { order: 1; font-size: 13px; font-weight: 600; }
+        .kpi-value { order: 0; font-size: 22px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        /* Featured card: when the cards do not fill the last row (a prime
+           count such as 3, 5 or 7 never fills 2 or 6 columns), the first card
+           widens to close the gap and is highlighted, so no cell stays empty.
+           N columns and C cards: span N - (C mod N) + 1, counted with
+           :nth-last-child, so it follows the number of cards without script.
+           Columns: individual 6 (>= 1200px) / 3; compliance 3; phones 2. */
+        @media (min-width: 1200px) {
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(6n+1) { grid-column: span 6; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(6n+2) { grid-column: span 5; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(6n+3) { grid-column: span 4; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(6n+4) { grid-column: span 3; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(6n+5) { grid-column: span 2; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:not(:nth-last-child(6n)) { border-left: 4px solid var(--primary); }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:not(:nth-last-child(6n)) .kpi-value { font-size: 26px; }
+        }
+        @media (min-width: 641px) and (max-width: 1199px) {
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(3n+1) { grid-column: span 3; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:nth-last-child(3n+2) { grid-column: span 2; }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:not(:nth-last-child(3n)) { border-left: 4px solid var(--primary); }
+            .kpi-grid[data-kpi-view="individual"] > .kpi-card:first-child:not(:nth-last-child(3n)) .kpi-value { font-size: 26px; }
+        }
+        @media (min-width: 641px) {
+            .kpi-grid[data-kpi-view="compliance"] > .kpi-card:first-child:nth-last-child(3n+1) { grid-column: span 3; }
+            .kpi-grid[data-kpi-view="compliance"] > .kpi-card:first-child:nth-last-child(3n+2) { grid-column: span 2; }
+            .kpi-grid[data-kpi-view="compliance"] > .kpi-card:first-child:not(:nth-last-child(3n)) { border-left: 4px solid var(--primary); }
+            .kpi-grid[data-kpi-view="compliance"] > .kpi-card:first-child:not(:nth-last-child(3n)) .kpi-value { font-size: 26px; }
+        }
+        @media (max-width: 640px) {
+            .kpi-grid[data-kpi-view] > .kpi-card:first-child:nth-last-child(odd) { grid-column: 1 / -1; border-left: 4px solid var(--primary); }
+            .kpi-grid[data-kpi-view] > .kpi-card:first-child:nth-last-child(odd) .kpi-value { font-size: 24px; }
+        }
+
+        /* Charts: each figure is a card; its caption is the card header. Two
+           columns from 900px: overdue by plan beside progress, then the two
+           person charts; the monthly chart takes the full width below. */
+        .analytics-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        @media (min-width: 900px) { .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .analytics-card { min-width: 0; margin: 0; padding: 0 14px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+        .analytics-card[aria-hidden="true"] { padding-top: 14px; }
+        .analytics-card figcaption { margin: 0 -14px 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; }
+        /* Progress: a low strip across the grid, title on the left and the
+           three statuses side by side, so it leaves no empty card body. The
+           last chart, alone on its row, takes the full width too. */
+        .chart-strip { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px 20px; padding: 8px 14px; }
+        .chart-strip figcaption { flex: none; margin: 0; padding: 0; border: 0; white-space: nowrap; }
+        .chart-strip .bar-chart { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 24px; }
+        .analytics-grid > .analytics-card:last-child:nth-child(even) { grid-column: 1 / -1; }
+        @media (max-width: 900px) { .chart-strip { flex-direction: column; align-items: stretch; } .chart-strip .bar-chart { grid-template-columns: minmax(0, 1fr); } }
+        .chart-subtitle { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+        .bar-chart { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        .bar-row { display: grid; grid-template-columns: minmax(90px, 36%) minmax(0, 1fr) minmax(70px, auto); gap: 8px; align-items: center; font-size: 13px; }
+        .bar-row span { min-width: 0; overflow-wrap: anywhere; }
+        .bar-row strong { font-weight: 600; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+        /* Long plan/person names: two lines at most, full name in the tooltip. */
+        .bar-label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        /* Stacked segments: the empty track is the "rest" of the scale. */
+        .track { display: flex; height: 12px; min-width: 60px; border-radius: 4px; background: var(--weekend); overflow: hidden; }
+        .bar { display: block; flex: 0 0 auto; height: 100%; background: var(--primary); }
+        /* Clickable rows filter the dashboard; once one is selected the others fade. */
+        button.bar-row { width: calc(100% + 8px); min-height: 0; margin: 0 -4px; padding: 3px 4px; border: 0; border-radius: 4px; background: none; text-align: left; }
+        button.bar-row:hover { background: var(--bg); }
+        button.bar-row[aria-pressed="true"] { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+        .bar-chart[data-has-selection="true"] .bar-row[aria-pressed="false"] { opacity: .45; }
+        .legend { display: flex; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+        .legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+        .legend-dot { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--primary); }
+        .chart-controls { display: flex; align-items: center; justify-content: flex-end; gap: 6px 10px; flex-wrap: wrap; margin: 10px 0 6px; }
+        .chart-count { font-size: 12px; color: var(--muted); }
+        .chart-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+        .chart-pager button { min-height: 30px; padding: 4px 10px; font-size: 12px; color: var(--text); }
+        .chart-empty { margin: 0; padding: 8px 0; font-size: 12px; color: var(--muted); }
+        /* Empty chart: icon, title and why it is empty, in place of zeroed bars. */
+        .chart-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 140px; padding: 20px 16px; border: 1px dashed var(--border); border-radius: 8px; background: var(--bg); text-align: center; color: var(--muted); }
+        .chart-empty-state svg { width: 32px; height: 32px; margin-bottom: 4px; color: var(--muted-foreground); }
+        .chart-empty-state strong { font-size: 13px; font-weight: 600; color: var(--text); }
+        .chart-empty-state span { max-width: 380px; font-size: 12px; }
+        /* In the low progress strip: one line, across the three columns. */
+        .chart-strip .chart-empty-state { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; min-height: 0; padding: 8px 12px; gap: 4px 10px; }
+        .chart-strip .chart-empty-state svg { width: 20px; height: 20px; margin: 0; }
+        /* Monthly line chart (Power BI "Performance em Execução de Tarefas"):
+           full width; scrolls inside its card on narrow screens so the labels
+           keep a readable size. */
+        #trendContent { margin-top: 12px; }
+        .trend-scroll { position: relative; overflow-x: auto; }
+        .trend-hit { fill: transparent; cursor: crosshair; }
+        .trend-hit:focus { outline: none; }
+        .trend-guide { stroke: var(--text); stroke-width: 1; }
+        .trend-point[data-active="true"] { fill: var(--primary); }
+        /* Month tooltip (Power BI hover): month, rate and counts. */
+        .trend-tooltip { position: absolute; z-index: 5; min-width: 170px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-panel); font-size: 12px; pointer-events: none; transform: translate(-50%, calc(-100% - 12px)); white-space: nowrap; }
+        .trend-tooltip[data-below="true"] { transform: translate(-50%, 12px); }
+        .trend-tooltip strong { display: block; margin-bottom: 4px; font-size: 13px; }
+        .trend-tooltip span { display: flex; align-items: center; gap: 6px; }
+        .trend-svg { display: block; width: 100%; min-width: 560px; height: auto; font-family: var(--font); }
+        .trend-grid { stroke: var(--line); stroke-width: 1; }
+        .trend-line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+        .trend-point { fill: var(--surface); stroke: var(--primary); stroke-width: 2; }
+        .trend-value { fill: var(--text); font-size: 10.5px; text-anchor: middle; }
+        .trend-axis { fill: var(--muted); font-size: 10.5px; }
+
+        /* Task list card (reference table and .pager). */
+        /* Title and search share one row; the actions wrap below on narrow screens. */
+        #tasksArea .section-heading { align-items: flex-end; flex-wrap: wrap; }
+        #tasksArea .section-desc { margin-bottom: 0; }
+        .heading-actions { display: flex; align-items: flex-end; justify-content: flex-end; flex-wrap: wrap; gap: 10px; flex: 1 1 360px; min-width: 0; }
+        .task-search { width: min(100%, 320px); }
+        .task-search label { display: block; margin-bottom: 5px; }
+        .task-count { margin-top: 2px; font-size: 12px; font-weight: 600; }
+        .table-scroll { width: 100%; overflow-x: auto; }
+        .task-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 13px; }
+        /* break-word (not anywhere): the auto layout sizes each column by its
+           longest word, so dates and names never split letter by letter. */
+        .task-table th, .task-table td { text-align: left; padding: 8px 12px; vertical-align: middle; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+        .task-table td.cell-nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        /* Compact expand column; its header text is for screen readers only. */
+        .task-table th:first-child, .task-table td:first-child { width: 44px; padding-left: 6px; padding-right: 6px; text-align: center; }
+        .task-table th { background: var(--weekend); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; user-select: none; }
+        .task-table tbody tr:last-child td { border-bottom: 0; }
+        .sort-button { width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: inherit; }
+        .sort-button:hover { background: none; color: var(--text); }
+        th[aria-sort="ascending"] .sort-button::after { content: " ▲"; }
+        th[aria-sort="descending"] .sort-button::after { content: " ▼"; }
+        /* The whole row opens the detail; the chevron button stays for the
+           keyboard and screen readers and turns down when open. */
+        .task-row { cursor: pointer; }
+        .task-row:hover td { background: var(--bg); }
+        .task-row[data-expanded="true"] td { background: var(--weekend); border-bottom-color: transparent; }
+        .task-expand { width: 28px; height: 28px; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; font-size: 20px; line-height: 1; transition: transform .15s ease; }
+        .task-expand:hover { border-color: var(--border); background: var(--surface); }
+        .task-expand[aria-expanded="true"] { transform: rotate(90deg); }
+        /* Expanded row: a white panel on the row's tint. */
+        .task-table .task-detail-row td { width: auto; padding: 4px 16px 16px; text-align: left; vertical-align: top; background: var(--weekend); }
+        /* The panel stays in view while the wide table scrolls sideways: it
+           sticks to the left edge and is never wider than the visible frame
+           (page gutters, card borders and the cell padding). */
+        .task-detail { position: sticky; left: 16px; width: min(100%, calc(100vw - 2 * var(--gutter) - 34px)); display: grid; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 14px; }
+        .task-detail-head { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+        .task-detail-title { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+        .task-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+        .task-key-date { font-size: 13px; font-weight: 600; }
+        .task-key-date[data-state="overdue"] { color: var(--danger-text); }
+        .task-key-date[data-state="none"] { font-weight: 400; color: var(--muted); }
+        .task-detail-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        /* Description | grouped fields side by side from ~900px. */
+        @media (min-width: 900px) { .task-detail-body { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 24px; } }
+        .detail-heading { margin-bottom: 6px; font-size: 13px; font-weight: 700; }
+        .task-description { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; background: var(--bg); line-height: 1.6; max-height: calc(1.6em * 12 + 20px); overflow-y: auto; }
+        .task-description[data-empty="true"] { border-left-color: var(--border); color: var(--muted); }
+        .detail-groups { display: grid; gap: 14px; align-content: start; }
+        /* No description: one column, the groups three across from ~900px. */
+        @media (min-width: 900px) {
+            .task-detail-body[data-described="false"] { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            .task-detail-body[data-described="false"] .detail-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+        }
+        .detail-group dl { display: grid; gap: 6px; margin: 0; }
+        .detail-group dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+        .detail-group dt { font-size: 12px; color: var(--muted); }
+        .detail-group dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+        .detail-empty { color: var(--muted); }
+        .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+        .chip { display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 12px; }
+        .chip[data-kind="label"] { border-color: transparent; background: var(--weekend); }
+        /* Badges (reference .badge): the text always names the status, color
+           never carries meaning alone. */
+        .status-badge, .badge { display: inline-flex; align-items: center; padding: 1px 8px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .status-badge { border-color: var(--border); background: var(--weekend); }
+        .status-badge[data-progress="Em andamento"] { border-color: transparent; background: var(--info-soft); color: var(--info-text); }
+        .status-badge[data-progress="Concluído"] { border-color: transparent; background: var(--success-soft); color: var(--success-text); }
+        .badge-neutral { border-color: var(--border); color: var(--muted); }
+        .badge-danger { background: var(--danger-soft); color: var(--danger-text); }
+        .badge-warning { background: var(--primary-soft); color: var(--warning-text); }
+        /* Numbered pager: first, last and the neighbours of the current page. */
+        .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); }
+        .pager-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--muted); }
+        .pager-info select { width: auto; min-height: 30px; padding: 4px 8px; }
+        .pager .pages { display: flex; flex-wrap: wrap; gap: 4px; }
+        #pageNumbers { display: contents; }
+        .pager .pages button { min-height: 30px; min-width: 30px; padding: 0 10px; }
+        .pager .pages button[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+        .pager .gap { align-self: center; padding: 0 2px; color: var(--muted); }
+
+        /* Messages (reference .state / .state.err) */
+        .error-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; background: var(--danger-soft); color: var(--danger-text); font-size: 13px; }
+        .error-box button { min-height: 30px; padding: 4px 12px; }
+        .card > .error-box { margin: 12px 16px 0; }
+        .empty-box { margin: 0; padding: 32px 16px; text-align: center; color: var(--muted); }
+        footer { font-size: 12px; color: var(--muted); }
+        h1, h2, p, strong, label, button { overflow-wrap: break-word; }
+        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+        /* Loading states. The skeleton covers only the first load; later updates
+           keep the data on screen and dim it after a short delay, so fast
+           responses never flash. */
+        .title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 24px; }
+        .update-pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 999px; background: var(--weekend); font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+        .spinner { width: 16px; height: 16px; flex-shrink: 0; border: 2px solid var(--line); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        .update-pill .spinner { width: 10px; height: 10px; }
+        .skeleton { display: block; border-radius: 4px; background: linear-gradient(90deg, var(--weekend) 25%, var(--bg) 50%, var(--weekend) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+        .skeleton-label { width: 60%; height: 12px; }
+        .skeleton-value { width: 40%; height: 28px; margin-top: 10px; }
+        .skeleton-input { height: 36px; margin-top: 4px; }
+        .skeleton-bar { height: 12px; margin: 12px 0; }
+        .skeleton-line { height: 14px; }
+        .skeleton-card { cursor: default; }
+        .skeleton-card:hover { border-color: var(--border); }
+        #filterControls, .kpi-grid, .analytics-grid, #trendContent, .table-scroll { transition: opacity .15s ease; }
+        [aria-busy="true"] #filterControls:not([data-skeleton="true"]),
+        [aria-busy="true"] .kpi-grid:not([data-skeleton="true"]),
+        [aria-busy="true"] .analytics-grid:not([data-skeleton="true"]),
+        [aria-busy="true"] #trendContent,
+        [aria-busy="true"] #emptyArea,
+        [aria-busy="true"] .table-scroll { opacity: .55; pointer-events: none; transition-delay: .15s; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            .spinner, .skeleton { animation: none; }
+            #filterControls, .kpi-grid, .analytics-grid, #trendContent, .table-scroll, .task-expand { transition: none; }
+        }
+
+        @media (max-width: 640px) {
+            .card-h, .card-b { padding: 12px; }
+            .page-header h1 { font-size: 19px; }
+            .tabs button { padding: 6px 10px; font-size: 13px; }
+            .section-heading { flex-direction: column; align-items: stretch; gap: 10px; }
+            /* The desktop rule (#tasksArea, more specific) would push the
+               stacked title and search to the right. */
+            #tasksArea .section-heading { align-items: stretch; }
+            .toolbar { gap: 10px; }
+            .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+            /* Two KPI cards per row instead of six stacked cards. */
+            .kpi-grid, .kpi-grid[data-kpi-view] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .kpi-card { padding: 8px 10px; }
+            .kpi-value { font-size: 20px; }
+            .trend-svg { min-width: 480px; }
+            .bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+            .bar-row > span:first-child { grid-column: 1 / -1; font-weight: 600; }
+            .heading-actions { flex-direction: column; align-items: stretch; flex-basis: auto; }
+            .task-search { width: 100%; }
+            .pager { flex-direction: column; align-items: stretch; padding: 10px 12px; }
+            /* Detail on phones: each label above its value. */
+            .task-detail { padding: 12px; }
+            .detail-group dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+        }
+        @media (max-width: 380px) {
+            .toolbar { flex-direction: column; align-items: stretch; }
+            /* Stacked, the field's 160px flex-basis would become its height
+               and leave a gap under the Listagem de Conformidade. */
+            .toolbar .field { flex-basis: auto; }
+            .analytics-card { padding: 0 12px 12px; }
+            .analytics-card figcaption { margin: 0 -12px 10px; padding: 10px 12px; }
+            .kpi-value { font-size: 19px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <header class="page-header">
+            <div class="titles">
+                <h1>Gestão de Tarefas</h1>
+            </div>
+            <p id="updatedAt" class="data-status" role="status">Carregando dados…</p>
+        </header>
+        <div class="tabs" role="tablist" aria-label="Visão do painel">
+            <button id="viewTabIndividual" type="button" role="tab" data-view="individual" aria-selected="true" aria-controls="viewPanel" tabindex="0">Acompanhamento Individual</button>
+            <button id="viewTabCompliance" type="button" role="tab" data-view="compliance" aria-selected="false" aria-controls="viewPanel" tabindex="-1">Conformidade Planner</button>
+        </div>
+        <!-- One panel for both views: its filters and sections change with the selected view. -->
+        <div id="viewPanel" class="dashboard-layout" role="tabpanel" aria-labelledby="viewTabIndividual">
+
+        <section id="filtersArea" class="card filter-panel" aria-labelledby="filtersTitle" aria-busy="true">
+            <div class="card-h">
+                <div class="title-line"><h2 id="filtersTitle" class="card-title">Filtros</h2><span id="loadingArea" class="update-pill" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><span id="loadingText">Carregando…</span></span></div>
+                <button id="clearFilters" class="ghost" type="button">Limpar Filtros</button>
+            </div>
+            <div class="card-b">
+                <div class="toolbar" id="filterControls" data-skeleton="true" data-view="individual">
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                    <div class="field" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-input"></span></div>
+                </div>
+                <div id="activeFilters" class="active-filters" role="group" aria-label="Filtros aplicados" hidden></div>
+            </div>
+        </section>
+        <div id="errorArea" class="error-box" role="alert" hidden>
+            <span id="errorMessage">Não foi possível carregar os dados.</span>
+            <button id="retryButton" type="button">Tentar Novamente</button>
+        </div>
+        <div id="dashboardArea">
+            <!-- One screen, no section tabs. Both views: indicators (and, in Conformidade Planner, the charts)
+                 above, the task table below. The indicators never move below the table. -->
+            <div id="sectionBar" class="section-bar">
+                <p id="sectionHint" class="section-hint">Clique em um indicador para filtrar o painel; clique de novo para remover o filtro.</p>
+                <span id="analyticsLoading" class="update-pill" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span><span id="analyticsLoadingText">Carregando…</span></span>
+            </div>
+            <div id="indicatorsPanel">
+            <div id="analyticsError" class="error-box" role="alert" hidden><span id="analyticsErrorMessage">Não foi possível carregar os indicadores. Tente novamente em alguns instantes.</span><button id="analyticsRetry" type="button">Tentar Novamente</button></div>
+            <section id="kpisArea" class="analytics-section" aria-label="Indicadores" aria-busy="true">
+                <div class="kpi-grid" id="kpiContent" data-skeleton="true">
+                    <div class="kpi-card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div>
+                    <div class="kpi-card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div>
+                    <div class="kpi-card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div>
+                    <div class="kpi-card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div>
+                    <div class="kpi-card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div>
+                    <div class="kpi-card skeleton-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-value"></span></div>
+                </div>
+            </section>
+            <!-- Charts exist only in Conformidade Planner; the individual view shows its KPIs alone. -->
+            <section id="chartsArea" class="analytics-section" aria-label="Gráficos" aria-busy="true" hidden>
+                <div class="analytics-grid" id="chartContent" data-skeleton="true">
+                    <div class="analytics-card" aria-hidden="true"><span class="skeleton skeleton-label"></span><span class="skeleton skeleton-bar"></span><span class="skeleton skeleton-bar"></span><span class="skeleton skeleton-bar"></span></div>
+                </div>
+                <div id="trendContent" hidden></div>
+            </section>
+            </div>
+            <div id="tasksPanel">
+            <section id="tasksArea" class="card" aria-labelledby="tasksTitle" aria-busy="true">
+                <div class="card-h section-heading"><div><div class="title-line"><h2 id="tasksTitle" class="card-title">Tarefas</h2><span id="tasksLoading" class="update-pill" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span><span id="tasksLoadingText">Carregando…</span></span></div><p id="tasksDesc" class="section-desc"></p><p id="taskCount" class="task-count"></p></div><div class="heading-actions"><div class="task-search"><label for="taskSearch">Buscar pelo Nome da Tarefa</label><input id="taskSearch" type="search" maxlength="300" placeholder="Digite o nome da tarefa…" /></div></div></div>
+                <div id="tasksError" class="error-box" role="alert" hidden><span id="tasksErrorMessage">Não foi possível carregar as tarefas. Tente novamente em alguns instantes.</span><button id="tasksRetry" type="button">Tentar Novamente</button></div>
+                <p id="emptyArea" class="empty-box" role="status" hidden>Nenhuma tarefa encontrada para os filtros e a listagem selecionados.</p>
+                <div class="table-scroll">
+                    <table id="taskTable" class="task-table">
+                        <caption class="visually-hidden">Listagem de tarefas do Planner</caption>
+                        <thead><tr id="taskHeaders"></tr></thead>
+                        <tbody id="taskContent" data-skeleton="true">
+                            <tr aria-hidden="true"><td colspan="11"><span class="skeleton skeleton-line"></span></td></tr>
+                            <tr aria-hidden="true"><td colspan="11"><span class="skeleton skeleton-line"></span></td></tr>
+                            <tr aria-hidden="true"><td colspan="11"><span class="skeleton skeleton-line"></span></td></tr>
+                            <tr aria-hidden="true"><td colspan="11"><span class="skeleton skeleton-line"></span></td></tr>
+                            <tr aria-hidden="true"><td colspan="11"><span class="skeleton skeleton-line"></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <nav class="pager" aria-label="Paginação das tarefas"><div class="pager-info"><span id="pageInfo" role="status">Carregando…</span><label for="pageSize">Tarefas por Página</label><select id="pageSize"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div><div class="pages"><button id="previousPage" type="button" aria-label="Página anterior" disabled>‹</button><span id="pageNumbers"></span><button id="nextPage" type="button" aria-label="Próxima página" disabled>›</button></div></nav>
+            </section>
+            </div>
+        </div>
+        </div>
+        <noscript><p>Ative o JavaScript para carregar os dados de Gestão de Tarefas.</p></noscript>
+        <footer><p id="sourceNote">Dados do Planner</p></footer>
+    </main>
+    <script>
+        // Demo only: answers /api/task-management/iframe/* with fictional data,
+        // applying the same filters the real API receives. Nothing leaves the browser.
+        (function () {
+            "use strict";
+            function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+            var rnd = mulberry32(20261128);
+            function pick(list) { return list[Math.floor(rnd() * list.length)]; }
+            function weighted(list) { var total = list.reduce(function (s, x) { return s + x.w; }, 0), r = rnd() * total; for (var i = 0; i < list.length; i++) { r -= list[i].w; if (r <= 0) return list[i]; } return list[list.length - 1]; }
+            var DAY = 86400000;
+            var TODAY = Math.floor(Date.UTC(2026, 10, 28) / DAY);
+            function iso(day, hour) { return new Date(day * DAY + (hour || 13) * 3600000).toISOString(); }
+            function dayOf(value) { return value ? Math.floor(Date.parse(value) / DAY) : null; }
+
+            var PEOPLE = [
+                { id: "u01", name: "Ana Paula Ribeiro", userType: "internal", late: .5, w: 10 },
+                { id: "u02", name: "Bruno Carvalho", userType: "internal", late: 1.3, w: 9 },
+                { id: "u03", name: "Camila Duarte", userType: "internal", late: .7, w: 9 },
+                { id: "u04", name: "Diego Nogueira", userType: "internal", late: 1.6, w: 8 },
+                { id: "u05", name: "Eduarda Fontes", userType: "internal", late: .45, w: 8 },
+                { id: "u06", name: "Felipe Andrade", userType: "internal", late: 1.1, w: 8 },
+                { id: "u07", name: "Gabriela Moura", userType: "internal", late: .85, w: 8 },
+                { id: "u08", name: "Henrique Salles", userType: "internal", late: 1.4, w: 7 },
+                { id: "u09", name: "Isabela Prado", userType: "internal", late: .6, w: 7 },
+                { id: "u10", name: "João Vitor Lima", userType: "internal", late: 1.2, w: 7 },
+                { id: "u11", name: "Larissa Teixeira", userType: "external", late: .95, w: 5 },
+                { id: "u12", name: "Marcelo Tavares", userType: "external", late: 1.5, w: 5 },
+                { id: "u13", name: "Natália Campos", userType: "internal", late: .75, w: 6 },
+                { id: "u14", name: "Rafael Monteiro", userType: "internal", late: 1.05, w: 6 }
+            ];
+            var CREATORS = [PEOPLE[0], PEOPLE[2], PEOPLE[6], PEOPLE[8], PEOPLE[12], { id: "u15", name: "Coordenação de Projetos", userType: "internal" }];
+            var PLANS = [
+                { id: "p01", name: "Implantação de Clientes", late: .9, w: 11, titles: ["Agendar reunião de kickoff", "Configurar acesso ao portal do cliente", "Enviar kit de boas-vindas", "Validar cadastro e contratos", "Apresentar cronograma de implantação", "Levantar requisitos iniciais"] },
+                { id: "p02", name: "Treinamentos Corporativos", late: .7, w: 12, titles: ["Montar turma de capacitação", "Revisar material didático", "Emitir certificados da turma", "Reservar sala de treinamento", "Publicar avaliação de reação", "Atualizar trilha de aprendizagem"] },
+                { id: "p03", name: "Suporte Técnico N2", late: 1.35, w: 11, titles: ["Responder chamados críticos", "Atualizar base de conhecimento", "Revisar SLA de atendimento", "Investigar falha de ativação de licença", "Documentar procedimento de instalação", "Encerrar chamados pendentes"] },
+                { id: "p04", name: "Marketing e Eventos", late: 1.15, w: 8, titles: ["Publicar campanha do mês", "Criar página do evento", "Revisar calendário editorial", "Produzir vídeo de case", "Analisar métricas de e-mail", "Confirmar palestrantes do webinar"] },
+                { id: "p05", name: "Projetos BIM — Fase 2", late: 1.5, w: 9, titles: ["Compatibilizar modelos de disciplinas", "Revisar famílias do template", "Entregar pranchas executivas", "Rodar detecção de conflitos", "Preparar relatório de coordenação", "Ajustar parâmetros compartilhados"] },
+                { id: "p06", name: "Comercial Sudeste", late: .85, w: 8, titles: ["Enviar proposta revisada", "Retornar contato com leads", "Atualizar funil no CRM", "Preparar demonstração técnica", "Renovar contratos do trimestre", "Negociar condições de pagamento"] },
+                { id: "p07", name: "Comercial Sul", late: 1.0, w: 6, titles: ["Visitar cliente estratégico", "Enviar proposta de renovação", "Atualizar previsão de vendas", "Preparar demonstração técnica"] },
+                { id: "p08", name: "Financeiro", late: .55, w: 6, titles: ["Conciliar notas fiscais", "Fechar relatório mensal", "Aprovar reembolsos", "Revisar centro de custos", "Emitir boletos de renovação"] },
+                { id: "p09", name: "Infraestrutura de TI", late: 1.25, w: 6, titles: ["Renovar certificados SSL", "Atualizar servidores de licença", "Revisar rotina de backups", "Migrar caixas de e-mail", "Auditar acessos de usuários"] },
+                { id: "p10", name: "Produto e Conteúdo", late: 1.1, w: 7, titles: ["Gravar videoaula do módulo 3", "Revisar exercícios práticos", "Publicar atualização do curso", "Traduzir material de apoio", "Atualizar FAQ do aluno"] },
+                { id: "p11", name: "RH e Onboarding", late: .65, w: 5, titles: ["Preparar integração de novos colaboradores", "Agendar avaliações de desempenho", "Atualizar política de férias", "Organizar pesquisa de clima"] }
+            ];
+            var LABELS = [
+                { id: "l1", name: "Cliente" }, { id: "l2", name: "Interno" }, { id: "l3", name: "Prioridade da diretoria" },
+                { id: "l4", name: "Bloqueado" }, { id: "l5", name: "Em revisão" }, { id: "l6", name: "Documentação" }
+            ];
+            var CONTEXTS = ["Construtora Horizonte", "Escritório Arco Norte", "Turma 14", "Turma 15", "Turma 16", "Cliente Vértice", "Grupo Atlas", "Studio Plano Alto", "Engenharia Prisma", "Lote 3", "Sprint 22", "Sprint 23", "Unidade Campinas", "Unidade Curitiba", "Contrato 2026/118", "Revisão anual"];
+            var BUCKETS = ["A fazer", "Em execução", "Revisão", "Concluído"];
+            var PRIORITIES = [{ v: 1, w: 18, late: 1.1 }, { v: 3, w: 46, late: 1 }, { v: 5, w: 26, late: 1.1 }, { v: null, w: 10, late: 1.2 }];
+            var DESCRIPTIONS = [
+                "Alinhar com o responsável do cliente antes de seguir para a próxima etapa.",
+                "Usar o modelo padrão da pasta compartilhada e anexar a versão final na tarefa.",
+                "Depende da aprovação da coordenação. Registrar a decisão nos comentários.",
+                "Checklist:\n1. Revisar conteúdo\n2. Validar com a equipe\n3. Publicar e avisar os envolvidos"
+            ];
+
+            var TASKS = [];
+            for (var i = 0; i < 1100; i++) {
+                var age = Math.floor(420 * Math.pow(rnd(), 1.1));
+                var created = TODAY - age;
+                var plan = weighted(PLANS), prio = weighted(PRIORITIES);
+                var assignees = [];
+                if (rnd() > .07) {
+                    var owner = weighted(PEOPLE); assignees.push(owner);
+                    if (rnd() < .22) { var other = weighted(PEOPLE); if (other !== owner) assignees.push(other); }
+                }
+                var lead = assignees[0] || { late: 1.2 };
+                var dur = 3 + Math.floor(rnd() * rnd() * 40);
+                var due = rnd() < .06 ? null : created + dur;
+                var lateProb = Math.min(.8, .2 * plan.late * lead.late * prio.late * (1.25 - .5 * (1 - age / 420)));
+                var completed = null;
+                var since = due === null ? TODAY - created - 30 : TODAY - due;
+                var chance = due === null ? (age > 60 ? .6 : .2) : since > 120 ? .9 : since > 45 ? .66 : since > 0 ? .38 - lateProb * .3 : ((TODAY - created) / dur) * .25;
+                if (rnd() < chance) {
+                    var late = due !== null && rnd() < lateProb;
+                    var c = due === null ? created + Math.floor(rnd() * 30) : late ? due + 1 + Math.floor(rnd() * rnd() * 22) : due - Math.floor(rnd() * dur * .7);
+                    completed = Math.max(created, Math.min(TODAY, c));
+                }
+                var progress = completed !== null ? "Concluído" : rnd() < .58 ? "Em andamento" : "Não iniciado";
+                var labels = [];
+                if (rnd() < .55) labels.push(pick(LABELS));
+                if (rnd() < .15) { var extra = pick(LABELS); if (labels.indexOf(extra) === -1) labels.push(extra); }
+                var task = {
+                    id: "t" + (i + 1),
+                    title: pick(plan.titles) + " — " + pick(CONTEXTS),
+                    planId: plan.id, planName: plan.name,
+                    bucketName: completed !== null ? "Concluído" : progress === "Em andamento" ? pick(BUCKETS.slice(1, 3)) : "A fazer",
+                    labels: labels.map(function (l) { return { id: l.id, name: l.name }; }),
+                    assignees: assignees.map(function (p) { return { id: p.id, name: p.name, userType: p.userType }; }),
+                    createdBy: (function (p) { return { id: p.id, name: p.name }; })(pick(CREATORS)),
+                    createdDateTime: iso(created, 9 + Math.floor(rnd() * 9)),
+                    dueDateTime: due === null ? null : iso(due, 15),
+                    completedDateTime: completed === null ? null : iso(completed, 10 + Math.floor(rnd() * 8)),
+                    progress: progress,
+                    priority: prio.v,
+                    description: rnd() < .45 ? pick(DESCRIPTIONS) : ""
+                };
+                task.isOverdue = completed === null && due !== null && due < TODAY;
+                task.completedLate = completed !== null && due !== null && completed > due;
+                TASKS.push(task);
+            }
+
+            function norm(value) { return String(value || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR"); }
+            function yesNo(values, flag) { if (!values.length || values.length === 2) return true; return values[0] === "Sim" ? flag : !flag; }
+            function matches(task, q, skip) {
+                skip = skip || {};
+                function has(key) { return !skip[key] && q[key] && q[key].length; }
+                if (has("planId") && q.planId.indexOf(task.planId) === -1) return false;
+                if (has("assigneeId") && !task.assignees.some(function (a) { return q.assigneeId.indexOf(a.id) !== -1; })) return false;
+                if (has("labelId") && !task.labels.some(function (l) { return q.labelId.indexOf(l.id) !== -1; })) return false;
+                if (has("creatorId") && q.creatorId.indexOf(task.createdBy.id) === -1) return false;
+                if (has("progress") && q.progress.indexOf(task.progress) === -1) return false;
+                if (has("userType") && !task.assignees.some(function (a) { return q.userType.indexOf(a.userType) !== -1; })) return false;
+                if (has("late") && !yesNo(q.late, task.isOverdue)) return false;
+                if (has("completedLate") && !yesNo(q.completedLate, task.completedLate)) return false;
+                var createdDay = task.createdDateTime.slice(0, 10);
+                if (!skip.dates && q.startDate && createdDay < q.startDate[0]) return false;
+                if (!skip.dates && q.endDate && createdDay > q.endDate[0]) return false;
+                return true;
+            }
+            function inList(task, listType) {
+                if (listType === "withoutDueDate") return !task.dueDateTime;
+                if (listType === "unassigned") return !task.assignees.length;
+                if (listType === "overdue") return task.isOverdue;
+                return true;
+            }
+            function parse(params) {
+                var q = {};
+                params.forEach(function (value, key) { (q[key] = q[key] || []).push(value); });
+                return q;
+            }
+            var SNAPSHOT = { version: "demo-2026-11-28", loadedAt: "2026-11-28T12:05:00.000Z", lastObservedFileModifiedAt: "2026-11-28T11:58:00.000Z", timeZone: "America/Sao_Paulo", warningCount: 0 };
+            function sortByLabel(a, b) { return a.label.localeCompare(b.label, "pt-BR"); }
+            function uniq(list, keyOf, labelOf) {
+                var seen = {}, out = [];
+                list.forEach(function (item) { var k = keyOf(item); if (k && !seen[k]) { seen[k] = true; out.push({ value: k, label: labelOf(item) }); } });
+                return out.sort(sortByLabel);
+            }
+            function filters(q) {
+                var view = (q.view || ["individual"])[0];
+                function scope(key) { return TASKS.filter(function (t) { var skip = {}; skip[key] = true; return matches(t, q, skip); }); }
+                var display = {
+                    plans: uniq(scope("planId"), function (t) { return t.planId; }, function (t) { return t.planName; }),
+                    assignees: uniq([].concat.apply([], scope("assigneeId").map(function (t) { return t.assignees; })), function (a) { return a.id; }, function (a) { return a.name; }),
+                    labels: uniq([].concat.apply([], scope("labelId").map(function (t) { return t.labels; })), function (l) { return l.id; }, function (l) { return l.name; }),
+                    progress: [{ value: "Não iniciado", label: "Não iniciado" }, { value: "Em andamento", label: "Em andamento" }, { value: "Concluído", label: "Concluído" }],
+                    userTypes: [{ value: "internal", label: "Interno" }, { value: "external", label: "Externo" }],
+                    late: [{ value: "Sim", label: "Sim" }, { value: "Não", label: "Não" }],
+                    completedLate: [{ value: "Sim", label: "Sim" }, { value: "Não", label: "Não" }]
+                };
+                if (view === "compliance") display.creators = uniq(scope("creatorId").map(function (t) { return t.createdBy; }), function (c) { return c.id; }, function (c) { return c.name; });
+                return { displayOptions: display, snapshot: SNAPSHOT };
+            }
+            function individual(q) {
+                var list = TASKS.filter(function (t) { return matches(t, q); });
+                var person = q.assigneeId && q.assigneeId.length
+                    ? TASKS.filter(function (t) { return t.assignees.some(function (a) { return q.assigneeId.indexOf(a.id) !== -1; }); })
+                    : TASKS;
+                var lateOfPerson = person.filter(function (t) { return t.completedLate; }).length;
+                return {
+                    kpis: {
+                        totalTasksPerPerson: person.length,
+                        notStartedTasks: list.filter(function (t) { return t.progress === "Não iniciado"; }).length,
+                        inProgressTasks: list.filter(function (t) { return t.progress === "Em andamento"; }).length,
+                        completedTasks: list.filter(function (t) { return t.progress === "Concluído"; }).length,
+                        completedLateTasks: list.filter(function (t) { return t.completedLate; }).length,
+                        lateTaskRate: person.length ? lateOfPerson / person.length : 0
+                    },
+                    charts: {},
+                    snapshot: SNAPSHOT
+                };
+            }
+            function compliance(q) {
+                var listType = (q.listType || ["all"])[0];
+                var base = TASKS.filter(function (t) { return matches(t, q); });
+                var noProgress = TASKS.filter(function (t) { return matches(t, q, { progress: true }); });
+                var listed = base.filter(function (t) { return inList(t, listType); });
+                var progressScope = noProgress.filter(function (t) { return inList(t, listType); });
+                var plans = {};
+                noProgress.forEach(function (t) { (plans[t.planId] = plans[t.planId] || { planId: t.planId, planName: t.planName, taskCount: 0, totalTasks: 0 }).totalTasks++; });
+                listed.forEach(function (t) { if (t.isOverdue) plans[t.planId].taskCount++; });
+                var KEY = { 1: "high", 3: "medium", 5: "low" };
+                var byPerson = {};
+                listed.forEach(function (t) {
+                    if (!t.isOverdue) return;
+                    t.assignees.forEach(function (a) {
+                        var row = byPerson[a.id] = byPerson[a.id] || { assigneeId: a.id, assigneeName: a.name, priorities: { high: 0, medium: 0, low: 0, blank: 0 } };
+                        row.priorities[KEY[t.priority] || "blank"]++;
+                    });
+                });
+                var perf = {};
+                noProgress.forEach(function (t) {
+                    t.assignees.forEach(function (a) {
+                        var row = perf[a.id] = perf[a.id] || { assigneeId: a.id, assigneeName: a.name, completedLateTasks: 0, totalTasksPerPerson: 0 };
+                        if (t.completedLate) row.completedLateTasks++;
+                    });
+                });
+                Object.keys(perf).forEach(function (id) {
+                    perf[id].totalTasksPerPerson = TASKS.filter(function (t) { return t.assignees.some(function (a) { return a.id === id; }); }).length;
+                    perf[id].value = perf[id].totalTasksPerPerson ? perf[id].completedLateTasks / perf[id].totalTasksPerPerson : 0;
+                });
+                var months = {};
+                noProgress.forEach(function (t) {
+                    if (!t.completedDateTime) return;
+                    var key = t.completedDateTime.slice(0, 7);
+                    var m = months[key] = months[key] || { done: 0, late: 0 };
+                    m.done++; if (t.completedLate) m.late++;
+                });
+                var trend = [];
+                for (var k = 11; k >= 0; k--) {
+                    var d = new Date(Date.UTC(2026, 10 - k, 1)), key = d.toISOString().slice(0, 7), m = months[key];
+                    if (m) trend.push({ month: key, value: m.done ? m.late / m.done : 0, completedLateTasks: m.late });
+                }
+                return {
+                    kpis: {
+                        withoutDueDateTasks: base.filter(function (t) { return !t.dueDateTime; }).length,
+                        unassignedTasks: base.filter(function (t) { return !t.assignees.length; }).length,
+                        overdueTasks: base.filter(function (t) { return t.isOverdue; }).length
+                    },
+                    charts: {
+                        tasksByProgress: {
+                            notStartedTasks: progressScope.filter(function (t) { return t.progress === "Não iniciado"; }).length,
+                            inProgressTasks: progressScope.filter(function (t) { return t.progress === "Em andamento"; }).length,
+                            completedTasks: progressScope.filter(function (t) { return t.progress === "Concluído"; }).length
+                        },
+                        overdueByPlan: Object.keys(plans).map(function (id) { return plans[id]; }).filter(function (p) { return p.taskCount > 0; }),
+                        overdueByPriority: Object.keys(byPerson).map(function (id) { return byPerson[id]; }),
+                        executionPerformanceByAssignee: Object.keys(perf).map(function (id) { return perf[id]; }).filter(function (p) { return p.completedLateTasks > 0; }),
+                        executionPerformanceOverTime: trend
+                    },
+                    snapshot: SNAPSHOT
+                };
+            }
+            var SORT = {
+                title: function (t) { return norm(t.title); }, createdDateTime: function (t) { return t.createdDateTime; },
+                completedDateTime: function (t) { return t.completedDateTime || ""; }, planName: function (t) { return norm(t.planName); },
+                creator: function (t) { return norm(t.createdBy.name); }, assignees: function (t) { return norm(t.assignees.map(function (a) { return a.name; }).join(", ")); },
+                progress: function (t) { return t.progress; }, dueDateTime: function (t) { return t.dueDateTime || ""; },
+                isOverdue: function (t) { return t.isOverdue ? 1 : 0; }, completedLate: function (t) { return t.completedLate ? 1 : 0; }
+            };
+            function taskList(q) {
+                var view = (q.view || ["individual"])[0], listType = (q.listType || ["all"])[0];
+                var term = q.search ? norm(q.search[0]) : "";
+                var rows = TASKS.filter(function (t) { return matches(t, q) && (view !== "compliance" || inList(t, listType)) && (!term || norm(t.title).indexOf(term) !== -1); });
+                var key = SORT[(q.sortBy || ["title"])[0]] || SORT.title, dir = (q.sortDirection || ["asc"])[0] === "desc" ? -1 : 1;
+                rows.sort(function (a, b) { var x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * dir || a.id.localeCompare(b.id); });
+                var size = Number((q.pageSize || ["10"])[0]) || 10, total = rows.length, pages = Math.max(1, Math.ceil(total / size));
+                var page = Math.min(Math.max(1, Number((q.page || ["1"])[0]) || 1), pages);
+                return {
+                    items: rows.slice((page - 1) * size, page * size),
+                    pagination: { page: page, pageSize: size, totalItems: total, totalPages: pages, hasPreviousPage: page > 1, hasNextPage: page < pages },
+                    snapshot: SNAPSHOT
+                };
+            }
+            var realFetch = window.fetch ? window.fetch.bind(window) : null;
+            window.fetch = function (input, init) {
+                var url = new URL(typeof input === "string" ? input : input.url, location.href);
+                var prefix = "/api/task-management/iframe";
+                var at = url.pathname.indexOf(prefix);
+                if (at === -1) return realFetch ? realFetch(input, init) : Promise.reject(new Error("offline"));
+                var path = url.pathname.slice(at + prefix.length), q = parse(url.searchParams), data;
+                if (path === "/filters") data = filters(q);
+                else if (path === "/data/individual") data = individual(q);
+                else if (path === "/data/compliance") data = compliance(q);
+                else if (path === "/data/tasks") data = taskList(q);
+                else return Promise.resolve(new Response("{}", { status: 404 }));
+                var body = JSON.stringify({ meta: { success: true }, data: data });
+                return new Promise(function (resolve) {
+                    setTimeout(function () { resolve(new Response(body, { status: 200, headers: { "Content-Type": "application/json" } })); }, 120);
+                });
+            };
+            // "#conformidade" in the address opens the Conformidade Planner view.
+            document.addEventListener("DOMContentLoaded", function () {
+                if (location.hash === "#conformidade") setTimeout(function () { var tab = document.getElementById("viewTabCompliance"); if (tab) tab.click(); }, 400);
+            });
+        })();
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            "use strict";
+            // Same layout as the other iframes: /iframe/filters and /iframe/data/*.
+            var API_BASE = "/api/task-management/iframe";
+            function dataPath(kind) {
+                if (kind === "filters") return "/filters";
+                if (kind === "analytics") return "/data/" + view;
+                return "/data/tasks";
+            }
+            var view = "individual";
+            var generation = 0;
+            var requests = {};
+            var REQUEST_TIMEOUT_MS = 60000;
+            var page = 1;
+            var pageSize = 10;
+            var sortBy = "title";
+            var sortDirection = "asc";
+            var searchTimer;
+            var pagination;
+            var optionsView;
+            var tasks = [];
+            // View whose data each region currently shows. Updates keep it on
+            // screen; a failure only clears a region holding another view.
+            var shown = {};
+            var analyticsData;
+            var kpiView, kpiCards = [];
+            var headersKey, headerCells = [];
+            // Checkbox filters wait for the user to stop clicking before loading.
+            var FILTER_DEBOUNCE_MS = 250;
+            var filterTimer;
+            // Filters of each view, kept when the user leaves it and restored
+            // when they come back: { ids: { key: [source ids] }, dates,
+            // listType, search }. The plan is shared: the one selected in
+            // the view left behind is carried to the other.
+            var viewState = {};
+            var carriedPlans = null;
+            // Browser cache of responses, valid only for the newest export seen
+            // (snapshot.version). PM2 instances may briefly serve different
+            // exports after the daily refresh; an older one is never cached.
+            var CACHE_TTL_MS = 10 * 60 * 1000;
+            var CACHE_MAX_ENTRIES = 60;
+            var responseCache = new Map();
+            var latestExport = null;
+            var shownVersion = {};
+            // Set only by the response that revealed a newer export, so the
+            // consistency reload below runs once, never in a loop.
+            var exportChanged = false;
+            // Display labels only; the source values stay as filter values.
+            var PROGRESS_LABELS = { "Não iniciado": "Não Iniciado", "Em andamento": "Em Andamento", "Concluído": "Concluído" };
+            function progressLabel(value) { return PROGRESS_LABELS[value] || value; }
+            // Short fixed lists: their dropdown needs no search box.
+            var SHORT_FILTERS = { progress: true, userType: true, late: true, completedLate: true };
+            // Progress preselected when Conformidade Planner first loads.
+            var DEFAULT_COMPLIANCE_PROGRESS = ["Não iniciado", "Em andamento"];
+            // Inside Moodle the host sizes the frame to the content and owns the
+            // vertical scroll.
+            var embedded = typeof window !== "undefined" && Boolean(window.parent) && window.parent !== window;
+            var lastHeight = 0;
+            function notifyHeight() {
+                if (!embedded) return;
+                var height = Math.ceil(document.body.getBoundingClientRect().height);
+                if (height !== lastHeight) {
+                    lastHeight = height;
+                    window.parent.postMessage({ type: "task-management:resize", height: height }, "*");
+                }
+            }
+            var byId = function (id) { return document.getElementById(id); };
+            // Only the view tabs: #filterControls also carries data-view (for
+            // its CSS), and as a "tab" its keydown listener would take the
+            // arrow keys of the filter inputs inside it.
+            var buttons = document.querySelectorAll('[role="tab"][data-view]');
+            var integer = new Intl.NumberFormat("pt-BR");
+            var percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
+            var dateFormatter = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" });
+            var timeFormatter = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+            function date(value) {
+                if (!value || !Number.isFinite(Date.parse(value))) return "Não informado";
+                return dateFormatter.format(new Date(value));
+            }
+            function dateTime(value) {
+                if (!value || !Number.isFinite(Date.parse(value))) return "data não informada";
+                return dateFormatter.format(new Date(value)) + " às " + timeFormatter.format(new Date(value));
+            }
+            function element(tag, text, className) {
+                var node = document.createElement(tag);
+                if (text !== undefined) node.textContent = text;
+                if (className) node.className = className;
+                return node;
+            }
+            function humanName(value, fallback) {
+                return typeof value === "string" && value.trim() ? value.trim() : fallback;
+            }
+            function addFilter(key, title, choices) {
+                var field = element("div", undefined, key === "listType" ? "field field-list" : "field");
+                var label = element("label", title);
+                var select = element("select");
+                select.name = key;
+                select.id = "filter-" + key;
+                select.filterTitle = title;
+                label.htmlFor = select.id;
+                var all = element("option", "Todos");
+                all.value = "";
+                select.appendChild(all);
+                select.filterValues = new Map();
+                // The public filters endpoint supplies display-ready labels and
+                // grouped values. Never derive visible text from an internal ID.
+                function addOptions(list) {
+                    list.forEach(function (choice) {
+                        var option = element("option", choice.label);
+                        option.value = choice.value;
+                        select.filterValues.set(choice.value, choice.values || [choice.value]);
+                        select.appendChild(option);
+                    });
+                }
+                select.addEventListener("change", function () {
+                    page = 1;
+                    if (key !== "listType") { load(false); return; }
+                    selectList();
+                });
+                field.appendChild(label);
+                field.appendChild(select);
+                if (key === "listType") {
+                    addOptions(choices);
+                } else {
+                    // Every filter is a compact checkbox dropdown; the hidden
+                    // multiple select stays the source of the query.
+                    select.multiple = true;
+                    select.hidden = true;
+                    var dropdown = element("details", undefined, "ms");
+                    var summary = element("summary", "Todos");
+                    summary.id = select.id + "-summary";
+                    label.id = select.id + "-label";
+                    summary.setAttribute("aria-labelledby", label.id + " " + summary.id);
+                    var panel = element("div", undefined, "ms-panel");
+                    var search = element("input");
+                    search.type = "search"; search.placeholder = "Buscar " + title.toLocaleLowerCase("pt-BR") + "…";
+                    search.setAttribute("aria-label", "Buscar " + title);
+                    search.hidden = SHORT_FILTERS[key] === true;
+                    var list = element("div", undefined, "ms-list");
+                    var empty = element("p", "Nenhum resultado", "ms-empty"); empty.hidden = true;
+                    var checks = [];
+                    var choicesKey = null;
+                    function updateSummary() {
+                        var selected = checks.filter(function (entry) { return entry.input.checked; });
+                        summary.textContent = selected.length === 0 ? "Todos" : selected.length === 1 ? selected[0].label : selected.length + " selecionados";
+                        summary.setAttribute("data-active", String(selected.length > 0));
+                        renderActiveFilters();
+                    }
+                    function applySearch() {
+                        var term = normalizeSearch(search.value.trim());
+                        checks.forEach(function (entry) { entry.row.hidden = !normalizeSearch(entry.label).includes(term); });
+                        // "Nenhum resultado" only when no row is left to show.
+                        empty.hidden = checks.some(function (entry) { return !entry.row.hidden; });
+                    }
+                    function checkedIds() {
+                        var ids = {};
+                        checks.forEach(function (entry) {
+                            if (!entry.input.checked) return;
+                            (select.filterValues.get(entry.input.value) || [entry.input.value]).forEach(function (id) { ids[id] = true; });
+                        });
+                        return ids;
+                    }
+                    // (Re)builds the choices. After a filter change the endpoint
+                    // sends only the values compatible with the other filters
+                    // (cascading); a choice whose IDs were checked stays checked.
+                    // An unchanged list is left as is, so an open dropdown keeps
+                    // its rows and focus.
+                    select.setChoices = function (next) {
+                        var nextKey = next.map(function (choice) { return choice.value + "\u0001" + choice.label; }).join("\u0002");
+                        if (nextKey === choicesKey) return;
+                        choicesKey = nextKey;
+                        var kept = checkedIds();
+                        Array.from(select.children).slice(1).forEach(function (option) { select.removeChild(option); });
+                        select.filterValues = new Map();
+                        addOptions(next);
+                        checks = [];
+                        list.replaceChildren();
+                        next.forEach(function (choice, index) {
+                            var row = element("label", undefined, "ms-opt");
+                            var check = element("input"); check.type = "checkbox"; check.value = choice.value;
+                            var option = select.children[index + 1];
+                            check.checked = (choice.values || [choice.value]).some(function (id) { return kept[id]; });
+                            option.selected = check.checked;
+                            check.addEventListener("change", function () {
+                                option.selected = check.checked;
+                                updateSummary(); scheduleLoad();
+                            });
+                            row.appendChild(check); row.appendChild(element("span", choice.label)); list.appendChild(row);
+                            checks.push({ input: check, label: choice.label, row: row, option: option });
+                        });
+                        list.appendChild(empty);
+                        applySearch(); updateSummary();
+                    };
+                    select.resetSelection = function () {
+                        checks.forEach(function (entry) { entry.input.checked = false; entry.option.selected = false; });
+                        select.value = ""; search.value = "";
+                        applySearch(); updateSummary();
+                    };
+                    select.setSelection = function (values) {
+                        checks.forEach(function (entry) {
+                            entry.input.checked = values.indexOf(entry.input.value) !== -1;
+                            entry.option.selected = entry.input.checked;
+                        });
+                        updateSummary();
+                    };
+                    // Source ids behind the checked choices, and the reverse:
+                    // checks every choice holding one of the ids. Used to keep
+                    // a view's filters across view switches, where a grouped
+                    // choice may hold other ids than when it was checked.
+                    // Read from the select (the source of the query), as queryParams.
+                    select.selectedIds = function () {
+                        var ids = [];
+                        Array.from(select.selectedOptions || []).map(function (option) { return option.value; }).filter(Boolean).forEach(function (value) {
+                            (select.filterValues.get(value) || [value]).forEach(function (id) { if (ids.indexOf(id) === -1) ids.push(id); });
+                        });
+                        return ids;
+                    };
+                    select.setSelectedIds = function (ids) {
+                        var wanted = {};
+                        ids.forEach(function (id) { wanted[id] = true; });
+                        checks.forEach(function (entry) {
+                            entry.input.checked = (select.filterValues.get(entry.input.value) || [entry.input.value]).some(function (id) { return wanted[id]; });
+                            entry.option.selected = entry.input.checked;
+                        });
+                        updateSummary();
+                    };
+                    // Unchecks one choice, as its checkbox would (filter chips).
+                    select.deselect = function (value) {
+                        checks.forEach(function (entry) {
+                            if (entry.input.value !== value) return;
+                            entry.input.checked = false;
+                            entry.option.selected = false;
+                        });
+                        updateSummary();
+                    };
+                    var allButton = element("button", "Limpar Seleção", "link");
+                    allButton.type = "button";
+                    allButton.addEventListener("click", function () { select.resetSelection(); load(false); });
+                    search.addEventListener("input", applySearch);
+                    dropdown.addEventListener("toggle", function () {
+                        if (!dropdown.open) return;
+                        byId("filterControls").querySelectorAll("details").forEach(function (other) { if (other !== dropdown) other.open = false; });
+                        // Fields in the right column open their panel to the left.
+                        panel.setAttribute("data-align", "left");
+                        var edge = document.documentElement && document.documentElement.clientWidth;
+                        if (edge && panel.getBoundingClientRect && panel.getBoundingClientRect().right > edge - 8) panel.setAttribute("data-align", "right");
+                        search.focus();
+                    });
+                    panel.appendChild(search); panel.appendChild(allButton); panel.appendChild(list);
+                    dropdown.appendChild(summary); dropdown.appendChild(panel); field.appendChild(dropdown);
+                    select.setChoices(choices);
+                }
+                byId("filterControls").appendChild(field);
+            }
+            // Inclusive creation-date range (compliance). Moving one end past the
+            // other drags the other along, so the query is never an inverted range.
+            function addDateFilter(key, title) {
+                var field = element("div", undefined, "field");
+                var label = element("label", title);
+                var input = element("input");
+                input.type = "date"; input.name = key; input.id = "filter-" + key;
+                input.filterTitle = title;
+                label.htmlFor = input.id;
+                input.addEventListener("change", function () {
+                    var start = byId("filter-startDate"), end = byId("filter-endDate");
+                    if (start.value && end.value && start.value > end.value) {
+                        if (input === start) end.value = start.value; else start.value = end.value;
+                    }
+                    page = 1;
+                    renderActiveFilters();
+                    scheduleLoad();
+                });
+                field.appendChild(label);
+                field.appendChild(input);
+                byId("filterControls").appendChild(field);
+            }
+            function normalizeSearch(value) { return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR"); }
+            // Every selected filter as a chip under the filter bar ("Filtro:
+            // valor"); its button removes just that choice and reloads, as
+            // unchecking it in the dropdown. Rebuilt from the controls on every
+            // change, so it never drifts from what the query sends.
+            function activeFilterChips() {
+                var controls = byId("filterControls");
+                var chips = [];
+                if (controls.getAttribute("data-skeleton") === "true") return chips;
+                controls.querySelectorAll("select").forEach(function (select) {
+                    var options = Array.from(select.selectedOptions || []).filter(function (option) { return option.value; });
+                    if (select.name === "listType") {
+                        if (select.value && select.value !== "all" && options.length) {
+                            chips.push([select.filterTitle, options[0].textContent, function () { select.value = "all"; selectList(); }]);
+                        }
+                        return;
+                    }
+                    if (!select.deselect) return;
+                    options.forEach(function (option) {
+                        chips.push([select.filterTitle, option.textContent, function () { select.deselect(option.value); load(false); }]);
+                    });
+                });
+                controls.querySelectorAll("input").forEach(function (input) {
+                    if (input.type !== "date" || !input.value) return;
+                    // yyyy-mm-dd -> dd/mm/yyyy, without a time zone shift.
+                    chips.push([input.filterTitle, input.value.split("-").reverse().join("/"), function () { input.value = ""; load(false); }]);
+                });
+                return chips;
+            }
+            function renderActiveFilters() {
+                var area = byId("activeFilters");
+                var chips = activeFilterChips();
+                area.replaceChildren();
+                area.hidden = chips.length === 0;
+                if (!chips.length) return;
+                area.appendChild(element("span", "Filtros aplicados:", "active-filters-title"));
+                chips.forEach(function (chip, index) {
+                    var text = chip[0] + ": " + chip[1];
+                    var button = element("button", undefined, "filter-chip");
+                    button.type = "button";
+                    button.setAttribute("title", "Remover filtro " + text);
+                    button.setAttribute("aria-label", "Remover filtro " + text);
+                    button.appendChild(element("span", text, "filter-chip-text"));
+                    button.appendChild(element("span", "\u00d7", "filter-chip-x")).setAttribute("aria-hidden", "true");
+                    button.addEventListener("click", function () {
+                        page = 1;
+                        chip[2]();
+                        // The chip is gone: focus moves to the one now in its
+                        // place, or to "Limpar Filtros" when none is left.
+                        renderActiveFilters();
+                        var next = area.hidden ? byId("clearFilters") : area.querySelectorAll("button")[index] || byId("clearFilters");
+                        if (next && next.focus) next.focus();
+                    });
+                    area.appendChild(button);
+                });
+            }
+            var LIST_TYPES = [
+                { value: "all", label: "Todas as Tarefas" },
+                { value: "withoutDueDate", label: "Sem Prazo" }, { value: "unassigned", label: "Sem Responsável" },
+                { value: "overdue", label: "Em Atraso" }
+            ];
+            function renderFilters(data) {
+                var display = data.displayOptions;
+                byId("filterControls").replaceChildren();
+                byId("filterControls").setAttribute("data-skeleton", "false");
+                byId("filterControls").setAttribute("data-view", view);
+                var progress = display.progress.map(function (choice) {
+                    return { value: choice.value, label: progressLabel(choice.label), values: choice.values };
+                });
+                if (view === "individual") {
+                    addFilter("planId", "Plano", display.plans);
+                    addFilter("assigneeId", "Responsável da Tarefa", display.assignees);
+                    addFilter("labelId", "Rótulo", display.labels);
+                    addFilter("progress", "Progresso", progress);
+                    addFilter("userType", "Tipo de Usuário", display.userTypes);
+                    addFilter("late", "Em Atraso", display.late);
+                    addFilter("completedLate", "Concluída após o Prazo", display.completedLate);
+                } else {
+                    // The list choice comes first, beside the other filters.
+                    addFilter("listType", "Listagem de Conformidade", LIST_TYPES);
+                    var list = byId("filter-listType");
+                    list.removeChild(list.firstChild);
+                    // Every task until a card or list is chosen.
+                    list.value = "all";
+                    addFilter("planId", "Plano", display.plans);
+                    addFilter("assigneeId", "Responsável da Tarefa", display.assignees);
+                    addFilter("creatorId", "Criado por", display.creators);
+                    addFilter("labelId", "Rótulo", display.labels);
+                    addFilter("progress", "Progresso", progress);
+                    addFilter("userType", "Tipo de Usuário", display.userTypes);
+                    // Creation-date range: named after the creation date, so
+                    // nobody reads it as the task's start or due date.
+                    addDateFilter("startDate", "Criada a partir de");
+                    addDateFilter("endDate", "Criada até");
+                }
+                restoreViewState();
+                renderActiveFilters();
+            }
+            // What the user selected in the current view, to restore later.
+            function saveViewState() {
+                var controls = byId("filterControls");
+                if (optionsView !== view || controls.getAttribute("data-skeleton") === "true") return;
+                var state = { ids: {}, dates: {}, listType: null, search: byId("taskSearch").value };
+                controls.querySelectorAll("select").forEach(function (select) {
+                    if (select.name === "listType") state.listType = select.value;
+                    else if (select.selectedIds) state.ids[select.name] = select.selectedIds();
+                });
+                controls.querySelectorAll("input").forEach(function (input) {
+                    if (input.type === "date") state.dates[input.name] = input.value;
+                });
+                viewState[view] = state;
+                carriedPlans = state.ids.planId || [];
+            }
+            function restoreViewState() {
+                var state = viewState[view];
+                var ids = state ? Object.assign({}, state.ids) : {};
+                // Conformidade opens on the open tasks (Não Iniciado + Em
+                // Andamento), as a preselected slicer. Only on the view's first
+                // load: a saved state, even an empty one, keeps the user's choice.
+                if (!state && view === "compliance") ids.progress = DEFAULT_COMPLIANCE_PROGRESS;
+                if (carriedPlans) ids.planId = carriedPlans;
+                carriedPlans = null;
+                Object.keys(ids).forEach(function (key) {
+                    var select = byId("filter-" + key);
+                    if (select && select.setSelectedIds && ids[key].length) select.setSelectedIds(ids[key]);
+                });
+                // A view seen for the first time starts with an empty search.
+                byId("taskSearch").value = state ? state.search : "";
+                if (!state) return;
+                Object.keys(state.dates).forEach(function (key) {
+                    var input = byId("filter-" + key);
+                    if (input) input.value = state.dates[key];
+                });
+                if (state.listType && byId("filter-listType")) byId("filter-listType").value = state.listType;
+            }
+            // Cascading filters (as the Power BI slicers): after a change, each
+            // list offers only the values compatible with the other filters.
+            function updateFilterChoices(display) {
+                var lists = { planId: display.plans, assigneeId: display.assignees, labelId: display.labels };
+                if (view === "compliance") lists.creatorId = display.creators;
+                Object.keys(lists).forEach(function (key) {
+                    var select = byId("filter-" + key);
+                    if (select && select.setChoices && lists[key]) select.setChoices(lists[key]);
+                });
+            }
+            async function refreshFilterOptions() {
+                if (requests.options) requests.options.controller.abort();
+                var token = { controller: new AbortController(), generation: generation };
+                requests.options = token;
+                try {
+                    var params = queryParams();
+                    params.set("view", view);
+                    var data = await fetchData(dataPath("filters"), params, token.controller);
+                    if (token.generation !== generation || requests.options !== token) return;
+                    updateFilterChoices(data.displayOptions);
+                } catch (err) {
+                    // The current lists stay; indicators and tasks report their own errors.
+                } finally {
+                    if (requests.options === token) delete requests.options;
+                    // The chart-click anchor lasts until every request is done.
+                    if (!Object.keys(requests).length) anchor = null;
+                }
+            }
+            function queryParams() {
+                var params = new URLSearchParams();
+                byId("filterControls").querySelectorAll("select").forEach(function (select) {
+                    // The compliance list only chooses the task list (sent as
+                    // listType by the tasks request), never a filter.
+                    if (select.name === "listType") return;
+                    var selected = select.selectedOptions ? Array.from(select.selectedOptions).map(function (option) { return option.value; }) : [select.value];
+                    var values = new Set();
+                    selected.filter(Boolean).forEach(function (value) {
+                        (select.filterValues.get(value) || [value]).forEach(function (id) { values.add(id); });
+                    });
+                    values.forEach(function (value) { params.append(select.name, value); });
+                });
+                byId("filterControls").querySelectorAll("input").forEach(function (input) {
+                    if (input.type === "date" && input.value) params.append(input.name, input.value);
+                });
+                return params;
+            }
+            function exportOf(data) {
+                var snapshot = data.snapshot || {};
+                return {
+                    version: snapshot.version || null,
+                    exportedAt: Date.parse(snapshot.lastObservedFileModifiedAt || snapshot.loadedAt) || 0,
+                    // When the answering instance built this snapshot.
+                    loadedAt: Date.parse(snapshot.loadedAt) || 0
+                };
+            }
+            function cachedResponse(url) {
+                var entry = responseCache.get(url);
+                if (!entry || !latestExport || entry.version !== latestExport.version) return null;
+                if (Date.now() - entry.storedAt > CACHE_TTL_MS) { responseCache.delete(url); return null; }
+                return entry.data;
+            }
+            // Records a fresh response. Returns false when it came from an older
+            // export than one already seen (an instance not refreshed yet),
+            // unless acceptOlder: then the older export becomes the current one.
+            function acceptResponse(url, data, acceptOlder) {
+                var current = exportOf(data);
+                if (!current.version) return true;
+                if (latestExport && current.version !== latestExport.version) {
+                    if (!acceptOlder && current.exportedAt < latestExport.exportedAt) return false;
+                    // A newer export invalidates everything cached for the old one.
+                    responseCache.clear();
+                    exportChanged = true;
+                }
+                latestExport = current;
+                if (responseCache.size >= CACHE_MAX_ENTRIES) responseCache.delete(responseCache.keys().next().value);
+                responseCache.set(url, { version: current.version, data: data, storedAt: Date.now() });
+                return true;
+            }
+            async function fetchData(path, params, controller) {
+                var url = API_BASE + path + "?" + params.toString();
+                var cached = cachedResponse(url);
+                if (cached) return cached;
+                var data = await requestJson(url, controller);
+                // Retry once: the next request usually reaches the refreshed instance.
+                if (!acceptResponse(url, data)) {
+                    var older = exportOf(data);
+                    data = await requestJson(url, controller);
+                    // The same older export twice, built after the current one,
+                    // is the file in SharePoint (a version restored by hand): it
+                    // replaces the newer one. An instance still inside its cache
+                    // window built it before, so it never takes over.
+                    var retried = exportOf(data);
+                    acceptResponse(url, data, retried.version === older.version && Boolean(latestExport) && retried.loadedAt > latestExport.loadedAt);
+                }
+                return data;
+            }
+            // After a newer export appears, regions still showing the previous
+            // one reload, so indicators and the list never mix exports.
+            function refreshOutdated() {
+                if (!exportChanged || !latestExport) return;
+                exportChanged = false;
+                ["analytics", "tasks"].forEach(function (kind) {
+                    if (shown[kind] === view && shownVersion[kind] && shownVersion[kind] !== latestExport.version) run(kind);
+                });
+            }
+            async function requestJson(url, controller) {
+                var timer;
+                var timedOut = false;
+                var onAbort;
+                try {
+                    var timeout = new Promise(function (_, reject) {
+                        timer = setTimeout(function () {
+                            timedOut = true;
+                            controller.abort();
+                            reject(new Error("Timeout"));
+                        }, REQUEST_TIMEOUT_MS);
+                    });
+                    var request = (async function () {
+                        var response = await fetch(url, {
+                            signal: controller.signal, cache: "no-store", credentials: "omit"
+                        });
+                        if (!response.ok) throw new Error("HTTP");
+                        var body = await response.json();
+                        if (!body.meta || !body.meta.success || !body.data) throw new Error("InvalidJSON");
+                        return body.data;
+                    })();
+                    var cancelled = new Promise(function (_, reject) {
+                        onAbort = function () { reject(Object.assign(new Error("Cancelled"), { name: "AbortError" })); };
+                        controller.signal.addEventListener("abort", onAbort, { once: true });
+                    });
+                    return await Promise.race([request, timeout, cancelled]);
+                } catch (err) {
+                    if (controller.signal.aborted && !timedOut) throw Object.assign(new Error("Cancelled"), { name: "AbortError" });
+                    throw new Error("Não foi possível carregar os dados. Tente novamente em alguns instantes.");
+                } finally {
+                    clearTimeout(timer);
+                    if (onAbort) controller.signal.removeEventListener("abort", onAbort);
+                }
+            }
+            // Tabs (WAI-ARIA, as the osTicket dashboard): the selected tab is
+            // the only one in the Tab order; arrow keys, Home and End move to
+            // another tab and select it.
+            function selectTab(tabs, selected) {
+                tabs.forEach(function (tab) {
+                    tab.setAttribute("aria-selected", String(tab === selected));
+                    tab.tabIndex = tab === selected ? 0 : -1;
+                });
+            }
+            function tabKeys(tabs, select) {
+                tabs.forEach(function (tab, index) {
+                    tab.addEventListener("keydown", function (event) {
+                        var key = event && event.key;
+                        var next = key === "ArrowRight" ? index + 1 : key === "ArrowLeft" ? index - 1 : key === "Home" ? 0 : key === "End" ? tabs.length - 1 : null;
+                        if (next === null) return;
+                        if (event.preventDefault) event.preventDefault();
+                        next = (next + tabs.length) % tabs.length;
+                        select(tabs[next]);
+                        if (tabs[next].focus) tabs[next].focus();
+                    });
+                });
+            }
+            var SECTION_HINTS = {
+                individual: "Clique em um indicador para filtrar o painel; clique de novo para remover o filtro.",
+                compliance: "Clique em um indicador ou em uma barra para filtrar o painel; clique de novo para remover o filtro."
+            };
+            function renderHint() { byId("sectionHint").textContent = SECTION_HINTS[view]; }
+            var listTypeByKpi = { withoutDueDateTasks: "withoutDueDate", unassignedTasks: "unassigned", overdueTasks: "overdue" };
+            // Individual cards drive the filters themselves, exactly as a pick
+            // in the dropdown: [filter, value]. Total de Tarefas por Pessoa has
+            // no filter of its own; it clears the ones the cards set.
+            var FILTER_BY_KPI = {
+                notStartedTasks: ["progress", "Não iniciado"], inProgressTasks: ["progress", "Em andamento"], completedTasks: ["progress", "Concluído"],
+                completedLateTasks: ["completedLate", "Sim"], lateTaskRate: ["completedLate", "Sim"]
+            };
+            var CARD_FILTERS = ["progress", "completedLate"];
+            // Compliance cards always toggle a list; individual ones only when mapped.
+            function kpiToggles(metric) { return view === "compliance" || Boolean(FILTER_BY_KPI[metric]); }
+            function kpiSelected(metric) {
+                if (view === "compliance") return listType() === listTypeByKpi[metric];
+                var filter = FILTER_BY_KPI[metric];
+                return Boolean(filter) && filterSelected(filter[0], filter[1]);
+            }
+            // A compliance list (card or Listagem de Conformidade) filters the
+            // charts and the table. The filter options do not depend on it,
+            // and the cards keep their totals, so only their pressed state
+            // changes at once.
+            function selectList() {
+                cancelAll();
+                page = 1;
+                renderActiveFilters();
+                if (shown.analytics === view) renderKpis();
+                run("analytics"); run("tasks");
+            }
+            function applyKpiFilter(metric) {
+                var filter = FILTER_BY_KPI[metric];
+                var keys = filter ? [filter[0]] : CARD_FILTERS;
+                var selects = keys.map(function (key) { return byId("filter-" + key); });
+                // Filters not loaded (or failed): nothing to apply.
+                if (selects.some(function (select) { return !select || !select.setSelection; })) return;
+                var selected = Boolean(filter) && filterSelected(filter[0], filter[1]);
+                // The table below follows the filter. No automatic scroll:
+                // inside the Moodle iframe it also moved the host page.
+                if (filter) selects[0].setSelection(selected ? [] : [filter[1]]);
+                else if (keys.some(function (key) { return selectedDisplayValues(key).length; })) selects.forEach(function (select) { select.setSelection([]); });
+                else return;
+                load(false);
+            }
+            function renderKpis() {
+                var data = analyticsData;
+                // Metric, title and what it counts (shown under the value).
+                var labels = view === "individual" ? [
+                    ["totalTasksPerPerson", "Total de Tarefas por Pessoa", "Todas as tarefas do responsável selecionado, sem os demais filtros."],
+                    ["notStartedTasks", "Não Iniciadas", "Tarefas filtradas com progresso 0%."],
+                    ["inProgressTasks", "Em Andamento", "Tarefas filtradas com progresso 50%."],
+                    ["completedTasks", "Concluídas", "Tarefas filtradas com progresso 100%."],
+                    ["completedLateTasks", "Concluídas após o Prazo", "Concluídas a partir do dia seguinte ao prazo."],
+                    ["lateTaskRate", "Taxa de Conclusão após o Prazo", "Concluídas após o prazo ÷ total de tarefas da pessoa (sem filtros)."]
+                ] : [
+                    ["withoutDueDateTasks", "Sem Prazo", "Tarefas filtradas sem prazo informado."],
+                    ["unassignedTasks", "Sem Responsável", "Tarefas filtradas sem responsável atribuído."],
+                    ["overdueTasks", "Em Atraso", "Não concluídas com prazo anterior a hoje."]
+                ];
+                var content = byId("kpiContent");
+                // Cards are built once per view and updated in place, so focus
+                // and layout survive filter changes.
+                if (kpiView !== view) {
+                    kpiCards = labels.map(function (entry) {
+                        var card = element("button", undefined, "kpi-card");
+                        card.type = "button";
+                        card.metric = entry[0];
+                        card.addEventListener("click", function () {
+                            if (view === "individual") { applyKpiFilter(entry[0]); return; }
+                            // Compliance: the card chooses the list of the
+                            // Listagem de Conformidade control, which filters
+                            // the charts and the table; a second click goes
+                            // back to every task. No automatic scroll: inside
+                            // the Moodle iframe it also moved the host page.
+                            var selected = card.getAttribute("aria-pressed") === "true";
+                            byId("filter-listType").value = selected ? "all" : listTypeByKpi[entry[0]];
+                            // Whatever above the cards changes height on the
+                            // reload, the card stays still under the pointer.
+                            setAnchor(card);
+                            selectList();
+                        });
+                        card.appendChild(element("p", entry[1], "kpi-label"));
+                        card.valueNode = card.appendChild(element("strong", "", "kpi-value"));
+                        // What the card counts: a tooltip on screen, read
+                        // after the value by screen readers.
+                        card.setAttribute("title", entry[2]);
+                        card.appendChild(element("span", entry[2], "kpi-desc visually-hidden"));
+                        return card;
+                    });
+                    content.replaceChildren();
+                    kpiCards.forEach(function (card) { content.appendChild(card); });
+                    content.setAttribute("data-kpi-view", view);
+                    content.setAttribute("data-skeleton", "false");
+                    kpiView = view;
+                }
+                kpiCards.forEach(function (card) {
+                    var value = data.kpis[card.metric];
+                    card.valueNode.textContent = card.metric === "lateTaskRate" ? percent.format(value) : integer.format(value);
+                    if (kpiToggles(card.metric)) card.setAttribute("aria-pressed", String(kpiSelected(card.metric)));
+                });
+            }
+            // Bar chart panel. Legends name the series only (no scale or
+            // percentages); values stay on each bar. Charts with more than
+            // CHART_PAGE_SIZE items get a result counter and paging over ALL
+            // rows. The page lives in the chart object, so paging makes no request.
+            var CHART_PAGE_SIZE = 10;
+            var COLORS = {
+                primary: "var(--primary)", info: "var(--info)", success: "var(--success)", danger: "var(--danger)",
+                soft: "var(--muted-foreground)", track: "var(--weekend)", graphite: "var(--graphite)", gray2: "var(--gray-2)"
+            };
+            var chartsView, charts = {};
+            function byRank(compare) {
+                return function (a, b) { return compare(a, b) || a.label.localeCompare(b.label, "pt-BR"); };
+            }
+            // Rows with onSelect are buttons: a click filters the dashboard by
+            // the item (Power BI cross-filter) and a second click removes it.
+            // The reload replaces the clicked button; focus returns to its new
+            // copy without scrolling (pendingFocus = chart id + label).
+            function barRow(row, chartId, valueWidth) {
+                var line = element(row.onSelect ? "button" : "div", undefined, "bar-row");
+                if (row.onSelect) {
+                    line.type = "button";
+                    line.setAttribute("aria-pressed", String(Boolean(row.selected)));
+                    line.addEventListener("click", function () {
+                        pendingFocus = chartId + "|" + row.label;
+                        setAnchor(charts[chartId] && charts[chartId].figure);
+                        row.onSelect();
+                    });
+                }
+                var name = element("span", row.label, "bar-label");
+                name.setAttribute("title", row.label);
+                line.appendChild(name);
+                var track = element("span", undefined, "track");
+                track.setAttribute("aria-hidden", "true");
+                if (row.trackColor) track.style.background = row.trackColor;
+                row.segments.forEach(function (segment) {
+                    var bar = element("span", undefined, "bar");
+                    bar.style.background = segment.color;
+                    // Inset, so the track's overflow never clips the outline.
+                    if (segment.outline) bar.style.boxShadow = "inset 0 0 0 2px " + segment.outline;
+                    bar.style.width = (row.scale ? Math.max(0, Math.min(100, segment.value / row.scale * 100)) : 0) + "%";
+                    track.appendChild(bar);
+                });
+                line.appendChild(track);
+                var value = line.appendChild(element("strong", row.valueText));
+                if (valueWidth) value.style.minWidth = valueWidth;
+                if (row.detail) {
+                    line.setAttribute("title", row.label + ": " + row.detail);
+                    line.appendChild(element("span", row.detail, "visually-hidden"));
+                }
+                return line;
+            }
+            function renderChartRows(chart) {
+                var spec = chart.spec;
+                var paged = spec.rows.length > CHART_PAGE_SIZE;
+                var rows = spec.rows;
+                // Every row of a chart gets the width of its longest value (all
+                // pages), so the bars end at the same point. +1ch covers "%" and "·".
+                var valueWidth = rows.reduce(function (max, row) { return Math.max(max, String(row.valueText || "").length); }, 0) + 1 + "ch";
+                var totalPages = Math.max(1, Math.ceil(rows.length / CHART_PAGE_SIZE));
+                // Never show an empty page after a data change.
+                chart.page = Math.min(Math.max(1, chart.page), totalPages);
+                var start = (chart.page - 1) * CHART_PAGE_SIZE;
+                var visible = paged ? rows.slice(start, start + CHART_PAGE_SIZE) : rows;
+                chart.controls.hidden = !paged;
+                chart.pager.hidden = !paged;
+                chart.rowsNode.replaceChildren();
+                chart.rowsNode.setAttribute("data-has-selection", String(spec.rows.some(function (row) { return row.selected; })));
+                if (!spec.rows.length) chart.rowsNode.appendChild(chartEmptyState(spec.emptyReason || "Nenhum resultado com estes filtros."));
+                visible.forEach(function (row) {
+                    var line = chart.rowsNode.appendChild(barRow(row, chart.id, valueWidth));
+                    if (row.onSelect && pendingFocus === chart.id + "|" + row.label && line.focus) {
+                        line.focus({ preventScroll: true });
+                        pendingFocus = null;
+                    }
+                });
+                if (!paged) return;
+                chart.count.textContent = "Mostrando " + (start + 1) + "–" + (start + visible.length) + " de " + integer.format(rows.length) + " " + spec.noun;
+                chart.pageInfo.textContent = "Página " + chart.page + " de " + totalPages;
+                chart.prev.disabled = chart.page <= 1;
+                chart.next.disabled = chart.page >= totalPages;
+            }
+            // Shown in place of an empty chart: a small chart icon, a title
+            // and the reason, so an empty chart never reads as a broken one.
+            function chartEmptyState(reason) {
+                var box = element("div", undefined, "chart-empty-state");
+                var icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" });
+                icon.appendChild(svg("path", { d: "M4 20h16M7 16v-4M12 16V8M17 16v-6", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round" }));
+                box.appendChild(icon);
+                box.appendChild(element("strong", "Sem dados para este gráfico"));
+                box.appendChild(element("span", reason));
+                return box;
+            }
+            // Why an overdue chart is empty, from the selected list and progress.
+            function selectedProgress() {
+                var select = byId("filter-progress");
+                return select && select.selectedIds ? select.selectedIds() : [];
+            }
+            function overdueEmptyReason(byPerson) {
+                var list = listType();
+                var progress = selectedProgress();
+                if (list === "withoutDueDate") return "Tarefas sem prazo não ficam em atraso.";
+                if (byPerson && list === "unassigned") return "Tarefas sem responsável não aparecem aqui.";
+                if (progress.length && progress.every(function (value) { return value === "Concluído"; })) {
+                    return "Tarefas concluídas não ficam em atraso.";
+                }
+                return "Nenhuma tarefa em atraso.";
+            }
+            function chartPanel(id, target, spec) {
+                var chart = charts[id];
+                if (!chart) {
+                    chart = charts[id] = { id: id, page: 1 };
+                    var figure = element("figure", undefined, spec.strip ? "analytics-card chart-strip" : "analytics-card");
+                    var caption = figure.appendChild(element("figcaption", spec.title));
+                    if (spec.subtitle) caption.appendChild(element("span", spec.subtitle, "chart-subtitle"));
+                    chart.legend = figure.appendChild(element("div", undefined, "legend"));
+                    chart.controls = figure.appendChild(element("div", undefined, "chart-controls"));
+                    chart.count = chart.controls.appendChild(element("p", "", "chart-count"));
+                    chart.count.setAttribute("role", "status");
+                    chart.count.setAttribute("aria-live", "polite");
+                    chart.rowsNode = figure.appendChild(element("div", undefined, "bar-chart"));
+                    chart.pager = figure.appendChild(element("div", undefined, "chart-pager"));
+                    chart.prev = chart.pager.appendChild(element("button", "Anterior"));
+                    chart.prev.type = "button";
+                    chart.prev.setAttribute("aria-label", "Página anterior de " + spec.title);
+                    chart.prev.addEventListener("click", function () { chart.page--; renderChartRows(chart); });
+                    chart.pageInfo = chart.pager.appendChild(element("span", ""));
+                    chart.next = chart.pager.appendChild(element("button", "Próxima"));
+                    chart.next.type = "button";
+                    chart.next.setAttribute("aria-label", "Próxima página de " + spec.title);
+                    chart.next.addEventListener("click", function () { chart.page++; renderChartRows(chart); });
+                    chart.footer = figure.appendChild(element("p", "", "legend"));
+                    chart.figure = figure;
+                    byId(target).appendChild(figure);
+                }
+                chart.spec = spec;
+                // New data (a filter changed): the ranking changed, start again
+                // from its top.
+                chart.page = 1;
+                chart.legend.replaceChildren();
+                spec.legend.forEach(function (entry) {
+                    var item = element("span", undefined, "legend-item");
+                    var dot = element("span", undefined, "legend-dot");
+                    dot.style.background = entry[1];
+                    if (entry[2]) dot.style.boxShadow = "inset 0 0 0 2px " + entry[2];
+                    dot.setAttribute("aria-hidden", "true");
+                    item.appendChild(dot);
+                    item.appendChild(element("span", entry[0]));
+                    chart.legend.appendChild(item);
+                });
+                // An empty chart shows only its empty state: no legend, no "Total: 0".
+                chart.legend.hidden = !spec.legend.length || !spec.rows.length;
+                chart.footer.textContent = spec.footer || "";
+                chart.footer.hidden = !spec.footer || !spec.rows.length;
+                renderChartRows(chart);
+            }
+            var MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+            var wholePercent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
+            function monthLabel(key) { return MONTHS[Number(key.slice(5, 7)) - 1] + " " + key.slice(0, 4); }
+            function svg(tag, attributes) {
+                var node = document.createElementNS ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+                Object.keys(attributes || {}).forEach(function (key) { node.setAttribute(key, String(attributes[key])); });
+                return node;
+            }
+            function svgText(text, attributes) {
+                var node = svg("text", attributes);
+                node.textContent = text;
+                return node;
+            }
+            var MONTH_NAMES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+            // The chart is drawn at the card's real width (1 SVG unit = 1px), so
+            // labels keep their size; a resize redraws it.
+            var trendSeries, trendWidth, trendObserver;
+            function trendAvailableWidth() {
+                var box = byId("trendContent");
+                // Card padding (2 x 16px) and borders.
+                return box.clientWidth ? box.clientWidth - 34 : 0;
+            }
+            // Monthly line chart (Power BI "Performance em Execução de
+            // Tarefas"). Built node by node as text, never from markup; a
+            // visually hidden list carries the same values for screen readers.
+            // Payloads without the series (older servers) hide it.
+            function renderTrend(series) {
+                var box = byId("trendContent");
+                box.replaceChildren();
+                box.hidden = !Array.isArray(series);
+                trendSeries = box.hidden ? null : series;
+                if (box.hidden) return;
+                var title = "Performance em Execução de Tarefas por Mês";
+                var figure = element("figure", undefined, "analytics-card");
+                var caption = figure.appendChild(element("figcaption", title));
+                caption.appendChild(element("span", "Concluídas após o prazo ÷ concluídas no mês. Os filtros Progresso e Listagem não se aplicam aqui. Passe o mouse para ver cada mês.", "chart-subtitle"));
+                box.appendChild(figure);
+                if (!series.length) {
+                    figure.appendChild(chartEmptyState("Nenhuma tarefa concluída após o prazo."));
+                    return;
+                }
+                var width = Math.max(560, Math.round(trendAvailableWidth() || 760)), height = 230, left = 44, right = 18, top = 24, bottom = 30;
+                trendWidth = width;
+                var max = series.reduce(function (value, point) { return Math.max(value, point.value); }, 0);
+                // Axis top: the next whole percent above the highest month.
+                var yMax = Math.max(0.01, Math.ceil(max * 100 - 1e-9) / 100);
+                var step = series.length > 1 ? (width - left - right) / (series.length - 1) : 0;
+                var x = function (index) { return series.length > 1 ? left + index * step : (left + width - right) / 2; };
+                var y = function (value) { return top + (1 - value / yMax) * (height - top - bottom); };
+                var chart = svg("svg", { viewBox: "0 0 " + width + " " + height, class: "trend-svg", role: "img",
+                    "aria-label": title + ", de " + monthLabel(series[0].month) + " a " + monthLabel(series[series.length - 1].month) });
+                [0, yMax / 2, yMax].forEach(function (tick) {
+                    chart.appendChild(svg("line", { x1: left, x2: width - right, y1: y(tick), y2: y(tick), class: "trend-grid" }));
+                    chart.appendChild(svgText(percent.format(tick), { x: left - 6, y: y(tick) + 4, "text-anchor": "end", class: "trend-axis" }));
+                });
+                // Every month when they fit; otherwise January and July, as the reference.
+                series.forEach(function (point, index) {
+                    var month = point.month.slice(5, 7);
+                    if (series.length <= 12 || month === "01" || month === "07") {
+                        chart.appendChild(svgText(monthLabel(point.month), { x: x(index), y: height - 8, "text-anchor": "middle", class: "trend-axis" }));
+                    }
+                });
+                var guide = chart.appendChild(svg("line", { x1: 0, x2: 0, y1: top, y2: height - bottom, class: "trend-guide", visibility: "hidden" }));
+                chart.appendChild(svg("polyline", { class: "trend-line", points: series.map(function (point, index) { return x(index).toFixed(1) + "," + y(point.value).toFixed(1); }).join(" ") }));
+                var list = element("ul", undefined, "visually-hidden");
+                var dots = [];
+                var lastLabel = -2;
+                series.forEach(function (point, index) {
+                    var detail = monthLabel(point.month) + ": " + percent.format(point.value) + " (" + integer.format(point.completedLateTasks) + " tarefas)";
+                    var dot = chart.appendChild(svg("circle", { cx: x(index), cy: y(point.value), r: 3, class: "trend-point" }));
+                    var tip = svg("title");
+                    tip.textContent = detail;
+                    dot.appendChild(tip);
+                    dots.push(dot);
+                    // Value labels on every point when they fit; otherwise on peaks
+                    // and the last month, never on two neighbouring points.
+                    var previous = series[index - 1], next = series[index + 1];
+                    var peak = point.value > 0 && (!previous || point.value >= previous.value) && (!next || point.value >= next.value);
+                    if (series.length <= 24 || ((peak || index === series.length - 1) && index - lastLabel >= 2)) {
+                        chart.appendChild(svgText(wholePercent.format(point.value), { x: x(index), y: y(point.value) - 8, class: "trend-value" }));
+                        lastLabel = index;
+                    }
+                    list.appendChild(element("li", detail));
+                });
+                var scroll = element("div", undefined, "trend-scroll");
+                // Month tooltip (Power BI hover): one invisible column per month,
+                // also reachable with the keyboard.
+                var tooltip = element("div", undefined, "trend-tooltip");
+                tooltip.hidden = true;
+                tooltip.setAttribute("role", "status");
+                var tooltipMonth = tooltip.appendChild(element("strong", ""));
+                var tooltipRate = tooltip.appendChild(element("span", ""));
+                var tooltipCount = tooltip.appendChild(element("span", ""));
+                var show = function (index) {
+                    var point = series[index];
+                    guide.setAttribute("x1", String(x(index))); guide.setAttribute("x2", String(x(index)));
+                    guide.setAttribute("visibility", "visible");
+                    dots.forEach(function (dot, other) { dot.setAttribute("data-active", String(other === index)); });
+                    tooltipMonth.textContent = MONTH_NAMES[Number(point.month.slice(5, 7)) - 1] + " de " + point.month.slice(0, 4);
+                    tooltipRate.textContent = "% Tarefas em Atraso: " + percent.format(point.value);
+                    tooltipCount.textContent = integer.format(point.completedLateTasks) + " tarefas";
+                    tooltip.style.left = Math.min(Math.max(x(index), 95), width - 95) + "px";
+                    tooltip.style.top = y(point.value) + "px";
+                    // Near the top edge the tooltip opens below the point.
+                    tooltip.setAttribute("data-below", String(y(point.value) < 90));
+                    tooltip.hidden = false;
+                };
+                var hide = function () {
+                    guide.setAttribute("visibility", "hidden");
+                    dots.forEach(function (dot) { dot.setAttribute("data-active", "false"); });
+                    tooltip.hidden = true;
+                };
+                series.forEach(function (point, index) {
+                    var start = series.length > 1 ? Math.max(left, x(index) - step / 2) : left;
+                    var end = series.length > 1 ? Math.min(width - right, x(index) + step / 2) : width - right;
+                    var hit = chart.appendChild(svg("rect", { x: start, y: top, width: Math.max(1, end - start), height: height - top - bottom, class: "trend-hit", tabindex: 0 }));
+                    hit.setAttribute("aria-label", list.children[index].textContent);
+                    hit.addEventListener("mouseenter", function () { show(index); });
+                    hit.addEventListener("focus", function () { show(index); });
+                    hit.addEventListener("mouseleave", hide);
+                    hit.addEventListener("blur", hide);
+                });
+                scroll.appendChild(chart);
+                scroll.appendChild(tooltip);
+                figure.appendChild(scroll);
+                figure.appendChild(list);
+                if (!trendObserver && typeof ResizeObserver !== "undefined") {
+                    trendObserver = new ResizeObserver(function () {
+                        var available = Math.max(560, Math.round(trendAvailableWidth() || 760));
+                        if (trendSeries && trendSeries.length && Math.abs(available - trendWidth) > 8) renderTrend(trendSeries);
+                    });
+                    trendObserver.observe(box);
+                }
+            }
+            // Chart cross-filters (Power BI click on a bar). Progress, plan and
+            // person rows drive the filter dropdowns, so the dropdowns show
+            // them and "Limpar Filtros" clears them.
+            function selectedDisplayValues(key) {
+                var select = byId("filter-" + key);
+                return select ? Array.from(select.selectedOptions || []).map(function (option) { return option.value; }).filter(Boolean) : [];
+            }
+            function displayValueFor(key, id) {
+                var select = byId("filter-" + key);
+                var found = null;
+                if (select && select.filterValues) select.filterValues.forEach(function (ids, value) { if (found === null && ids.indexOf(id) !== -1) found = value; });
+                return found;
+            }
+            function filterSelected(key, value) {
+                var values = selectedDisplayValues(key);
+                return value !== null && values.length === 1 && values[0] === value;
+            }
+            function toggleFilter(key, value) {
+                byId("filter-" + key).setSelection(filterSelected(key, value) ? [] : [value]);
+                load(false);
+            }
+            // Click-to-filter props of a chart row: the choice of `key` that
+            // holds `id`. A row whose item is not offered in the dropdown
+            // (filters still loading or failed) is not clickable.
+            function filterRow(key, id) {
+                var value = id == null ? null : displayValueFor(key, id);
+                if (value === null) return {};
+                return {
+                    // Every checked choice is highlighted (e.g. the two default
+                    // progresses); a click still keeps only the clicked one.
+                    selected: selectedDisplayValues(key).indexOf(value) !== -1,
+                    onSelect: function () { toggleFilter(key, value); }
+                };
+            }
+            // Scroll anchoring for chart clicks. The reload reorganizes the
+            // dashboard (sections above the chart may shrink or grow); after each
+            // render the page scrolls by the distance the clicked chart moved, so
+            // it stays still under the pointer. Inside Moodle the host owns the
+            // scroll, so the iframe asks it to scroll (task-management:scroll).
+            var pendingFocus = null;
+            var anchor = null;
+            function setAnchor(node) {
+                anchor = node && node.getBoundingClientRect ? { node: node, top: node.getBoundingClientRect().top } : null;
+            }
+            function keepAnchor() {
+                if (!anchor) return;
+                var delta = Math.round(anchor.node.getBoundingClientRect().top - anchor.top);
+                if (delta) scrollPageBy(delta);
+                anchor.top = anchor.node.getBoundingClientRect().top;
+            }
+            function scrollPageBy(delta) {
+                if (!embedded) {
+                    if (typeof window !== "undefined" && window.scrollBy) window.scrollBy(0, delta);
+                    return;
+                }
+                // Growing: the frame must be taller before the host scrolls down.
+                // Shrinking: scroll up first, so the host never clamps the scroll.
+                if (delta > 0) notifyHeight();
+                window.parent.postMessage({ type: "task-management:scroll", deltaY: delta }, "*");
+                if (delta < 0) notifyHeight();
+            }
+            function renderCharts(data) {
+                // Panels are built once per view and only refreshed on filter updates.
+                if (chartsView !== view) {
+                    byId("chartContent").replaceChildren();
+                    charts = {};
+                    chartsView = view;
+                }
+                byId("chartContent").setAttribute("data-skeleton", "false");
+                // Every chart lives in Conformidade Planner.
+                byId("chartsArea").hidden = view !== "compliance";
+                if (view !== "compliance") { renderTrend(null); return; }
+                // Progress: tasks per status on the compliance filters and the
+                // selected list. A low full-width strip with the three statuses
+                // side by side; the bar labels name the statuses, so it needs
+                // no legend. Skipped when the payload has no series (during a
+                // PM2 reload, an instance may still run the previous API).
+                var byProgress = data.charts.tasksByProgress;
+                if (byProgress) {
+                    var progressMax = Math.max(1, byProgress.notStartedTasks, byProgress.inProgressTasks, byProgress.completedTasks);
+                    var progressRow = function (label, value, color, progress) {
+                        return Object.assign(filterRow("progress", progress), {
+                            label: label, segments: [{ value: value, color: color }], scale: progressMax, valueText: integer.format(value)
+                        });
+                    };
+                    // Gray, mustard and graphite, as before the portfolio restyle.
+                    var progressTotal = byProgress.notStartedTasks + byProgress.inProgressTasks + byProgress.completedTasks;
+                    chartPanel("progress", "chartContent", {
+                        title: "Tarefas por Progresso", noun: "status", strip: true, legend: [],
+                        emptyReason: "Nenhuma tarefa encontrada.",
+                        // Three zeroed bars say nothing: no task, no bars.
+                        rows: progressTotal ? [
+                            progressRow("Não Iniciadas", byProgress.notStartedTasks, COLORS.soft, "Não iniciado"),
+                            progressRow("Em Andamento", byProgress.inProgressTasks, COLORS.primary, "Em andamento"),
+                            progressRow("Concluídas", byProgress.completedTasks, COLORS.graphite, "Concluído")
+                        ] : []
+                    });
+                }
+                // Overdue by plan: the bar is the plan's total, the filled part its
+                // overdue share, so a plan with 15 of 20 late ranks above one with
+                // 20 of 200. Older payloads without totalTasks fall back to counts.
+                var plans = data.charts.overdueByPlan;
+                var withTotals = plans.every(function (row) { return Number.isFinite(row.totalTasks) && row.totalTasks > 0; });
+                var maxOverdue = plans.reduce(function (max, row) { return Math.max(max, row.taskCount); }, 1);
+                chartPanel("overdueByPlan", "chartContent", {
+                    title: "Tarefas em Atraso por Plano", noun: "planos",
+                    subtitle: "Em aberto fora do prazo, em relação ao total de tarefas do plano.",
+                    emptyReason: overdueEmptyReason(false),
+                    legend: withTotals ? [["Atrasadas", COLORS.primary, COLORS.danger], ["Demais Tarefas do Plano", COLORS.success]] : [["Atrasadas", COLORS.primary, COLORS.danger]],
+                    // The chart's own total: it follows the selected card, the KPI does not.
+                    footer: "Total: " + integer.format(plans.reduce(function (sum, row) { return sum + row.taskCount; }, 0)) + " tarefas em atraso",
+                    rows: plans.map(function (row) {
+                        var rate = withTotals ? row.taskCount / row.totalTasks : 0;
+                        return Object.assign(filterRow("planId", row.planId), {
+                            label: humanName(row.planName, "Plano sem nome"), rate: rate, count: row.taskCount,
+                            // Overdue part outlined in red; the rest of the plan in green.
+                            segments: [{ value: row.taskCount, color: COLORS.primary, outline: COLORS.danger }],
+                            trackColor: withTotals ? COLORS.success : null,
+                            scale: withTotals ? row.totalTasks : maxOverdue,
+                            valueText: withTotals ? integer.format(row.taskCount) + " de " + integer.format(row.totalTasks) + " · " + percent.format(rate) : integer.format(row.taskCount),
+                            detail: withTotals
+                                ? integer.format(row.taskCount) + " atrasadas de " + integer.format(row.totalTasks) + " tarefas (" + percent.format(rate) + ")"
+                                : integer.format(row.taskCount) + " atrasadas"
+                        });
+                    }).sort(byRank(function (a, b) { return b.rate - a.rate || b.count - a.count; }))
+                });
+                // Overdue by assignee: one stacked bar per person (sorted by total)
+                // instead of one bar per person and priority. People without a
+                // resolved name arrive as ONE row (assigneeIds), as in the filter.
+                // Graphite, mustard and grays, as before the portfolio restyle.
+                var priorities = [["high", "Alta", COLORS.graphite], ["medium", "Média", COLORS.primary], ["low", "Baixa", COLORS.gray2], ["blank", "Sem Prioridade", COLORS.soft]];
+                var priorityRows = data.charts.overdueByPriority.map(function (row) {
+                    var total = priorities.reduce(function (sum, priority) { return sum + (row.priorities[priority[0]] || 0); }, 0);
+                    var name = humanName(row.assigneeName, "Responsável sem nome");
+                    return Object.assign(filterRow("assigneeId", row.assigneeId), {
+                        label: name, total: total,
+                        segments: priorities.map(function (priority) { return { value: row.priorities[priority[0]] || 0, color: priority[2] }; }),
+                        valueText: integer.format(total),
+                        detail: priorities.filter(function (priority) { return row.priorities[priority[0]]; })
+                            .map(function (priority) { return priority[1] + ": " + integer.format(row.priorities[priority[0]]); }).join(" · ")
+                    });
+                }).sort(byRank(function (a, b) { return b.total - a.total; }));
+                var maxPriority = priorityRows.reduce(function (max, row) { return Math.max(max, row.total); }, 1);
+                priorityRows.forEach(function (row) { row.scale = maxPriority; });
+                chartPanel("overdueByPriority", "chartContent", {
+                    title: "Volume de Tarefas em Atraso por Prioridade", noun: "responsáveis",
+                    subtitle: "Em aberto fora do prazo, por responsável. Uma tarefa conta para cada um de seus responsáveis.",
+                    emptyReason: overdueEmptyReason(true),
+                    legend: priorities.map(function (priority) { return [priority[1], priority[2]]; }),
+                    rows: priorityRows
+                });
+                chartPanel("performance", "chartContent", {
+                    title: "Performance em Execução de Tarefas por Responsável", noun: "responsáveis", legend: [],
+                    subtitle: "Concluídas após o prazo ÷ total de tarefas da pessoa (sem filtros). Os filtros Progresso e Listagem não se aplicam aqui.",
+                    emptyReason: "Nenhuma tarefa concluída.",
+                    rows: data.charts.executionPerformanceByAssignee.map(function (row) {
+                        var counts = Number.isFinite(row.totalTasksPerPerson)
+                            ? integer.format(row.completedLateTasks) + " de " + integer.format(row.totalTasksPerPerson) : "";
+                        var name = humanName(row.assigneeName, "Responsável sem nome");
+                        return Object.assign(filterRow("assigneeId", row.assigneeId), {
+                            label: name, value: row.value, late: row.completedLateTasks || 0,
+                            segments: [{ value: row.value, color: COLORS.primary }], scale: 1,
+                            valueText: percent.format(row.value) + (counts ? " · " + counts : ""),
+                            detail: counts ? counts + " tarefas concluídas após o prazo" : ""
+                        });
+                    }).sort(byRank(function (a, b) { return b.value - a.value || b.late - a.late; }))
+                });
+                renderTrend(data.charts.executionPerformanceOverTime);
+            }
+            var sortKeys = { "Nome da Tarefa": "title", "Criado em": "createdDateTime", "Data de Conclusão": "completedDateTime", "Nome do Plano": "planName", "Criado por": "creator", "Atribuído a": "assignees", "Progresso": "progress", "Prazo": "dueDateTime", "Atraso": "isOverdue", "Conclusão após o Prazo": "completedLate" };
+            // Each compliance list drops the columns that are constant in it
+            // (as the Power BI lists): no deadline, no assignee, always overdue.
+            var CONSTANT_COLUMNS = { withoutDueDate: ["Prazo", "Atraso"], unassigned: ["Atribuído a"], overdue: ["Atraso"] };
+            var TASK_HEADINGS = {
+                individual: ["Detalhamento de Tarefas", "Resumo de tarefas criadas."],
+                all: ["Listagens de Conformidade", "Todas as tarefas dos filtros selecionados."],
+                withoutDueDate: ["Listagem de Tarefas sem Prazo", "Não foram inseridos os prazos de entrega da tarefa no Planner."],
+                unassigned: ["Listagem de Tarefas Não Atribuídas", "Não consta responsável pela execução da tarefa no Planner."],
+                overdue: ["Listagem de Tarefas em Atraso", "Tarefas não concluídas com prazo em dia anterior a hoje."]
+            };
+            function listType() {
+                var list = byId("filter-listType");
+                return list ? list.value : "all";
+            }
+            function taskColumns() {
+                if (view === "individual") return ["Detalhes", "Nome da Tarefa", "Criado em", "Data de Conclusão", "Nome do Plano", "Criado por", "Atribuído a", "Progresso", "Prazo", "Atraso", "Conclusão após o Prazo"];
+                var constant = CONSTANT_COLUMNS[listType()] || [];
+                return ["Detalhes", "Atribuído a", "Criado por", "Nome da Tarefa", "Nome do Plano", "Progresso", "Prazo", "Atraso"]
+                    .filter(function (label) { return constant.indexOf(label) === -1; });
+            }
+            var COLUMN_WIDTHS = {
+                individual: [4, 20, 8, 8, 10, 10, 12, 8, 8, 5, 7],
+                compliance: { "Detalhes": 4, "Atribuído a": 16, "Criado por": 14, "Nome da Tarefa": 24, "Nome do Plano": 16, "Progresso": 10, "Prazo": 10, "Atraso": 6 }
+            };
+            // A list without the sorted column falls back to the task name.
+            function keepSortable() {
+                if (!taskColumns().some(function (label) { return sortKeys[label] === sortBy; })) { sortBy = "title"; sortDirection = "asc"; }
+            }
+            // Headers are built once per column set; sorting only updates
+            // aria-sort, so the focused sort button is never replaced.
+            function renderHeaders() {
+                var columns = taskColumns();
+                var key = view + "|" + columns.join("|");
+                if (headersKey !== key) {
+                    byId("taskHeaders").replaceChildren();
+                    headerCells = columns.map(function (label, index) {
+                        var th = element("th", label); th.setAttribute("scope", "col");
+                        if (index === 0) {
+                            th.setAttribute("aria-label", "Detalhes da tarefa");
+                            th.textContent = "";
+                            th.appendChild(element("span", label, "visually-hidden"));
+                        }
+                        else {
+                            th.textContent = "";
+                            th.sortKey = sortKeys[label];
+                            var sort = element("button", label, "sort-button"); sort.type = "button";
+                            sort.addEventListener("click", function () {
+                                sortDirection = sortBy === sortKeys[label] && sortDirection === "asc" ? "desc" : "asc";
+                                sortBy = sortKeys[label]; page = 1; cancelTaskRequest(); renderHeaders(); run("tasks");
+                            });
+                            th.appendChild(sort);
+                        }
+                        th.style.width = (view === "individual" ? COLUMN_WIDTHS.individual[index] : COLUMN_WIDTHS.compliance[label]) + "%";
+                        byId("taskHeaders").appendChild(th);
+                        return th;
+                    });
+                    headersKey = key;
+                }
+                headerCells.forEach(function (th) {
+                    if (th.sortKey) th.setAttribute("aria-sort", sortBy === th.sortKey ? (sortDirection === "asc" ? "ascending" : "descending") : "none");
+                });
+            }
+            // Expanded row: a detail panel with the title, status badges and key
+            // date, the description and the task fields in three groups, including
+            // those the current list hides as columns. Text only, never markup.
+            // Yes/no flags appear only as badges, and only when true.
+            var PRIORITY_LABELS = { 1: "Prioridade alta", 3: "Prioridade média", 5: "Prioridade baixa" };
+            // Short values (dates, Sim/Não, status) never wrap inside their cell.
+            var NOWRAP_COLUMNS = { "Criado em": true, "Data de Conclusão": true, "Prazo": true, "Atraso": true, "Conclusão após o Prazo": true, "Progresso": true };
+            function hasDate(value) { return Boolean(value) && Number.isFinite(Date.parse(value)); }
+            // Names of the task's people. Unnamed ones read "Responsável sem
+            // nome" once, as the single filter choice and chart row.
+            function assigneeNames(task) {
+                var names = [];
+                (task.assignees || []).forEach(function (person) {
+                    var name = humanName(person && person.name, "Responsável sem nome");
+                    if (names.indexOf(name) === -1 || name !== "Responsável sem nome") names.push(name);
+                });
+                return names;
+            }
+            // A list of chips, or the explicit empty text.
+            function chipList(names, empty, kind) {
+                if (!names.length) return element("span", empty, "detail-empty");
+                var list = element("span", undefined, "chips");
+                names.forEach(function (name) {
+                    var chip = list.appendChild(element("span", name, "chip"));
+                    chip.setAttribute("data-kind", kind);
+                });
+                return list;
+            }
+            // fields: [label, text or node, missing]. A missing value shows its
+            // fallback text in the muted style.
+            function detailGroup(title, fields) {
+                var group = element("section", undefined, "detail-group");
+                group.appendChild(element("h4", title, "detail-heading"));
+                var list = group.appendChild(element("dl"));
+                fields.forEach(function (field) {
+                    var item = list.appendChild(element("div"));
+                    item.appendChild(element("dt", field[0]));
+                    var value = item.appendChild(element("dd", typeof field[1] === "string" ? field[1] : undefined, field[2] ? "detail-empty" : undefined));
+                    if (typeof field[1] !== "string") value.appendChild(field[1]);
+                });
+                return group;
+            }
+            // The date that answers "is it on time?", under the badges: when it
+            // was completed, else its due date (danger color when overdue).
+            function keyDate(task) {
+                if (hasDate(task.completedDateTime)) return ["Concluída em " + date(task.completedDateTime), "done"];
+                if (hasDate(task.dueDateTime)) return ["Prazo: " + date(task.dueDateTime), task.isOverdue === true ? "overdue" : "open"];
+                return ["Sem prazo", "none"];
+            }
+            function taskDetail(task) {
+                var panel = element("div", undefined, "task-detail");
+                var head = panel.appendChild(element("div", undefined, "task-detail-head"));
+                head.appendChild(element("h3", humanName(task.title, "Título não informado"), "task-detail-title"));
+                var badges = head.appendChild(element("div", undefined, "task-badges"));
+                var status = badges.appendChild(element("span", progressLabel(humanName(task.progress, "Não informado")), "status-badge"));
+                status.setAttribute("data-progress", task.progress);
+                badges.appendChild(element("span", task.priority == null ? "Sem prioridade" : PRIORITY_LABELS[task.priority] || "Prioridade não informada", "badge badge-neutral"));
+                if (task.isOverdue === true) badges.appendChild(element("span", "Em atraso", "badge badge-danger"));
+                if (task.completedLate === true) badges.appendChild(element("span", "Concluída após o prazo", "badge badge-warning"));
+                var key = keyDate(task);
+                head.appendChild(element("p", key[0], "task-key-date")).setAttribute("data-state", key[1]);
+                var body = panel.appendChild(element("div", undefined, "task-detail-body"));
+                var about = element("section", undefined, "detail-description");
+                about.appendChild(element("h4", "Descrição", "detail-heading"));
+                // pre-wrap keeps the line breaks of the source text.
+                var described = typeof task.description === "string" && task.description.trim() !== "";
+                var description = about.appendChild(element("p", described ? task.description : "Sem detalhamento cadastrado.", "task-description"));
+                description.setAttribute("data-empty", String(!described));
+                var labels = (task.labels || []).map(function (label) { return label && humanName(label.name, ""); }).filter(Boolean);
+                var creator = humanName(task.createdBy && task.createdBy.name, "");
+                var groups = element("div", undefined, "detail-groups");
+                groups.appendChild(detailGroup("Pessoas", [
+                    ["Responsáveis", chipList(assigneeNames(task), "Sem responsável", "person")],
+                    ["Criado por", creator || "Criador não identificado", !creator]
+                ]));
+                groups.appendChild(detailGroup("Datas", [
+                    ["Criado em", date(task.createdDateTime), !hasDate(task.createdDateTime)],
+                    ["Prazo", task.dueDateTime ? date(task.dueDateTime) : "Sem prazo", !hasDate(task.dueDateTime)],
+                    ["Concluída em", task.completedDateTime ? date(task.completedDateTime) : "Não concluída", !hasDate(task.completedDateTime)]
+                ]));
+                groups.appendChild(detailGroup("Organização", [
+                    ["Plano", humanName(task.planName, "Plano sem nome"), !humanName(task.planName, "")],
+                    ["Bucket", humanName(task.bucketName, "Não informado"), !humanName(task.bucketName, "")],
+                    ["Rótulos", chipList(labels, "Sem rótulos", "label")]
+                ]));
+                // No description: the groups come first, three across, and the
+                // empty description follows below them (DOM order = reading order).
+                body.setAttribute("data-described", String(described));
+                if (described) { body.appendChild(about); body.appendChild(groups); }
+                else { body.appendChild(groups); body.appendChild(about); }
+                return { panel: panel, description: described ? description : null };
+            }
+            // A long description scrolls inside its box (max 12 lines). Only a
+            // box that overflows takes focus, so the keyboard can scroll it.
+            // Measured on expand: a hidden row has no height.
+            function syncScrollable(node) {
+                if (!node) return;
+                if (node.scrollHeight > node.clientHeight) {
+                    node.setAttribute("tabindex", "0");
+                    node.setAttribute("role", "region");
+                    node.setAttribute("aria-label", "Descrição da tarefa");
+                } else if (node.removeAttribute) {
+                    node.removeAttribute("tabindex");
+                    node.removeAttribute("role");
+                    node.removeAttribute("aria-label");
+                }
+            }
+            // Page numbers: first, last and the neighbours of the current page
+            // (as the reference pager). Pagination stays on the server.
+            function pageList(pages, current) {
+                var list = [];
+                for (var i = 1; i <= pages; i += 1) {
+                    if (i === 1 || i === pages || Math.abs(i - current) <= 1) list.push(i);
+                    else if (list[list.length - 1] !== "…") list.push("…");
+                }
+                return list;
+            }
+            function renderPager() {
+                var numbers = byId("pageNumbers");
+                numbers.replaceChildren();
+                var first = (pagination.page - 1) * (pagination.pageSize || pageSize) + 1;
+                byId("pageInfo").textContent = tasks.length
+                    ? "Mostrando " + integer.format(first) + "–" + integer.format(first + tasks.length - 1) + " de " + integer.format(pagination.totalItems)
+                    : "Nenhuma tarefa";
+                var pages = Math.max(1, pagination.totalPages || 1);
+                if (pages === 1) return;
+                pageList(pages, pagination.page).forEach(function (n) {
+                    if (n === "…") { numbers.appendChild(element("span", "…", "gap")); return; }
+                    var button = numbers.appendChild(element("button", String(n)));
+                    button.type = "button";
+                    button.setAttribute("aria-label", "Página " + n);
+                    if (n === pagination.page) button.setAttribute("aria-current", "page");
+                    button.addEventListener("click", function () {
+                        if (requests.tasks || n === pagination.page) return;
+                        page = n; run("tasks");
+                    });
+                });
+            }
+            // Filters that can never match together get their own message, so
+            // an empty table explains itself: overdue means still open, while
+            // completed late means already closed.
+            var EMPTY_TASKS_DEFAULT = "Nenhuma tarefa encontrada para os filtros e a listagem selecionados.";
+            function onlyValue(values, value) { return values.length === 1 && values[0] === value; }
+            function emptyTasksMessage() {
+                var progress = selectedProgress();
+                var onlyCompleted = progress.length > 0 && progress.every(function (value) { return value === "Concluído"; });
+                if (view === "individual") {
+                    var late = onlyValue(selectedDisplayValues("late"), "Sim");
+                    var completedLate = onlyValue(selectedDisplayValues("completedLate"), "Sim");
+                    if (late && completedLate) return "Em Atraso e Concluída após o Prazo não combinam: tarefa em atraso ainda está aberta. Remova um dos filtros.";
+                    if (late && onlyCompleted) return "Tarefas concluídas não ficam em atraso. Remova um dos filtros.";
+                    if (completedLate && progress.length && progress.indexOf("Concluído") === -1) return "Só tarefas concluídas podem ser concluídas após o prazo. Inclua Concluído no Progresso.";
+                } else if (listType() === "overdue" && onlyCompleted) {
+                    return "Tarefas concluídas não ficam em atraso. Inclua outro Progresso.";
+                }
+                return EMPTY_TASKS_DEFAULT;
+            }
+            function renderTasks() {
+                byId("taskContent").replaceChildren();
+                byId("taskContent").setAttribute("data-skeleton", "false");
+                var heading = TASK_HEADINGS[view === "individual" ? "individual" : listType()] || TASK_HEADINGS.all;
+                byId("tasksTitle").textContent = heading[0];
+                byId("tasksDesc").textContent = heading[1];
+                var columns = taskColumns();
+                renderHeaders();
+                // Narrower compliance lists need less room before scrolling sideways.
+                byId("taskTable").style.minWidth = (columns.length > 8 ? 1100 : 760) + "px";
+                tasks.forEach(function (task, index) {
+                    var item = element("tr", undefined, "task-row");
+                    var detail = element("tr", undefined, "task-detail-row");
+                    detail.id = "task-detail-" + generation + "-" + index;
+                    detail.hidden = true;
+                    var detailCell = element("td"); detailCell.colSpan = columns.length;
+                    var view = taskDetail(task);
+                    detailCell.appendChild(view.panel);
+                    detail.appendChild(detailCell);
+                    // The chevron keeps its text; CSS turns it down when open.
+                    var toggle = element("button", "›", "task-expand"); toggle.type = "button";
+                    toggle.setAttribute("aria-expanded", "false"); toggle.setAttribute("aria-controls", detail.id);
+                    toggle.setAttribute("aria-label", "Expandir detalhes: " + humanName(task.title, "Título não informado"));
+                    var toggleDetail = function () {
+                        detail.hidden = !detail.hidden;
+                        toggle.setAttribute("aria-expanded", String(!detail.hidden));
+                        toggle.setAttribute("aria-label", (detail.hidden ? "Expandir" : "Recolher") + " detalhes: " + humanName(task.title, "Título não informado"));
+                        item.setAttribute("data-expanded", String(!detail.hidden));
+                        if (!detail.hidden) syncScrollable(view.description);
+                    };
+                    toggle.addEventListener("click", function (event) {
+                        // The row listens too: one click toggles once.
+                        if (event && event.stopPropagation) event.stopPropagation();
+                        toggleDetail();
+                    });
+                    // A click anywhere on the row toggles it, except when it
+                    // ends a text selection (copying a name from the row).
+                    item.addEventListener("click", function () {
+                        var selected = typeof window !== "undefined" && window.getSelection ? String(window.getSelection()) : "";
+                        if (!selected) toggleDetail();
+                    });
+                    var first = element("td"); first.setAttribute("data-label", "Detalhes"); first.appendChild(toggle); item.appendChild(first);
+                    var values = {
+                        "Nome da Tarefa": humanName(task.title, "Título não informado"),
+                        "Criado em": date(task.createdDateTime), "Data de Conclusão": date(task.completedDateTime),
+                        "Nome do Plano": humanName(task.planName, "Plano sem nome"),
+                        "Criado por": humanName(task.createdBy && task.createdBy.name, "Criador não identificado"),
+                        "Atribuído a": task.assignees.length ? assigneeNames(task).join(", ") : "Sem responsável",
+                        "Progresso": progressLabel(humanName(task.progress, "Não informado")),
+                        "Prazo": date(task.dueDateTime), "Atraso": task.isOverdue ? "Sim" : "Não", "Conclusão após o Prazo": task.completedLate ? "Sim" : "Não"
+                    };
+                    columns.slice(1).forEach(function (label) {
+                        var td = element("td", label === "Progresso" ? undefined : values[label]); td.setAttribute("data-label", label);
+                        if (NOWRAP_COLUMNS[label]) td.className = "cell-nowrap";
+                        if (label === "Progresso") {
+                            // Status badge as in the reference; color never carries meaning alone.
+                            var status = element("span", values[label], "status-badge"); status.setAttribute("data-progress", task.progress);
+                            td.appendChild(status);
+                        }
+                        item.appendChild(td);
+                    });
+                    byId("taskContent").appendChild(item); byId("taskContent").appendChild(detail);
+                });
+                byId("emptyArea").hidden = tasks.length !== 0;
+                if (!tasks.length) byId("emptyArea").textContent = emptyTasksMessage();
+                byId("taskCount").textContent = integer.format(pagination.totalItems) + " tarefas";
+                renderPager();
+            }
+            var regions = {
+                filters: ["loadingArea", "errorArea", "retryButton"],
+                analytics: ["analyticsLoading", "analyticsError", "analyticsRetry"],
+                tasks: ["tasksLoading", "tasksError", "tasksRetry"]
+            };
+            var busyTargets = { filters: ["filtersArea"], analytics: ["kpisArea", "chartsArea"], tasks: ["tasksArea"] };
+            var loadingTexts = { filters: "loadingText", analytics: "analyticsLoadingText", tasks: "tasksLoadingText" };
+            var errorMessages = {
+                filters: ["errorMessage", "Não foi possível carregar os dados. Tente novamente em alguns instantes."],
+                analytics: ["analyticsErrorMessage", "Não foi possível carregar os indicadores. Tente novamente em alguns instantes.",
+                    "Não foi possível atualizar os indicadores com os filtros selecionados. Exibindo os últimos dados carregados."],
+                tasks: ["tasksErrorMessage", "Não foi possível carregar as tarefas. Tente novamente em alguns instantes.",
+                    "Não foi possível atualizar as tarefas. Exibindo a última lista carregada."]
+            };
+            function setBusy(kind, busy) {
+                busyTargets[kind].forEach(function (id) { byId(id).setAttribute("aria-busy", String(busy)); });
+            }
+            // Removes data (or the first-load skeleton) a region cannot keep:
+            // it belongs to another view, or nothing loaded at all.
+            function clearRegion(kind) {
+                if (kind === "filters") {
+                    byId("filterControls").replaceChildren(); byId("filterControls").setAttribute("data-skeleton", "false");
+                    renderActiveFilters();
+                } else if (kind === "analytics") {
+                    ["kpiContent", "chartContent", "trendContent"].forEach(function (id) {
+                        byId(id).replaceChildren(); byId(id).setAttribute("data-skeleton", "false");
+                    });
+                    byId("trendContent").hidden = true; kpiView = null; chartsView = null; charts = {};
+                } else {
+                    byId("taskContent").replaceChildren(); byId("taskContent").setAttribute("data-skeleton", "false");
+                    byId("emptyArea").hidden = true;
+                    byId("pageNumbers").replaceChildren(); byId("pageInfo").textContent = "";
+                }
+                delete shown[kind];
+            }
+            function showFailure(kind) {
+                var kept = shown[kind] === view;
+                if (!kept) clearRegion(kind);
+                // Without filters nothing else will load, so no skeleton may stay.
+                if (kind === "filters") ["analytics", "tasks"].forEach(function (other) { if (shown[other] !== view) clearRegion(other); });
+                byId(errorMessages[kind][0]).textContent = errorMessages[kind][kept && errorMessages[kind][2] ? 2 : 1];
+                byId(regions[kind][1]).hidden = false;
+            }
+            function renderDataStatus(snapshot) {
+                if (!snapshot) return;
+                var status = byId("updatedAt");
+                // The source export time, not when this server read it. A late
+                // daily export (snapshot.stale) is for the team, via the logs;
+                // the client only sees the date of the data shown.
+                status.textContent = "Dados atualizados em " + dateTime(snapshot.lastObservedFileModifiedAt || snapshot.loadedAt);
+            }
+            function showFilterSkeleton() {
+                var controls = byId("filterControls");
+                controls.replaceChildren();
+                for (var i = 0; i < (view === "individual" ? 7 : 9); i++) {
+                    var field = element("div", undefined, "field");
+                    field.setAttribute("aria-hidden", "true");
+                    field.appendChild(element("span", undefined, "skeleton skeleton-label"));
+                    field.appendChild(element("span", undefined, "skeleton skeleton-input"));
+                    controls.appendChild(field);
+                }
+                controls.setAttribute("data-skeleton", "true");
+                controls.setAttribute("data-view", view);
+                renderActiveFilters();
+            }
+            function pageControls(busy) {
+                var failed = !byId("tasksError").hidden;
+                byId("previousPage").disabled = busy || failed || !pagination || !pagination.hasPreviousPage;
+                byId("nextPage").disabled = busy || failed || !pagination || !pagination.hasNextPage;
+                Array.from(byId("pageNumbers").children).forEach(function (button) { button.disabled = busy || failed; });
+                byId("pageSize").disabled = busy;
+            }
+            function cancelAll() {
+                generation++;
+                Object.keys(requests).forEach(function (key) { requests[key].controller.abort(); });
+                requests = {};
+                Object.keys(regions).forEach(function (key) {
+                    byId(regions[key][0]).hidden = true;
+                    byId(regions[key][1]).hidden = true;
+                    byId(regions[key][2]).disabled = false;
+                    setBusy(key, false);
+                });
+            }
+            async function run(kind) {
+                if (requests[kind]) return;
+                var region = regions[kind];
+                var token = { controller: new AbortController(), generation: generation };
+                requests[kind] = token;
+                // Current data stays visible (dimmed via aria-busy) until the
+                // response replaces it; nothing is cleared up front.
+                byId(loadingTexts[kind]).textContent = shown[kind] === view ? "Atualizando…" : "Carregando…";
+                byId(region[0]).hidden = false;
+                byId(region[1]).hidden = true;
+                byId(region[2]).disabled = true;
+                setBusy(kind, true);
+                if (kind === "tasks") pageControls(true);
+                try {
+                    var params = kind === "filters" ? new URLSearchParams({ view: view }) : queryParams();
+                    if (kind === "analytics" && view === "compliance") params.set("listType", byId("filter-listType").value);
+                    if (kind === "tasks") {
+                        keepSortable();
+                        params.set("view", view);
+                        if (view === "compliance") params.set("listType", byId("filter-listType").value);
+                        params.set("page", String(page)); params.set("pageSize", String(pageSize));
+                        if (byId("taskSearch").value.trim()) params.set("search", byId("taskSearch").value.trim());
+                        params.set("sortBy", sortBy); params.set("sortDirection", sortDirection);
+                    }
+                    var data = await fetchData(dataPath(kind), params, token.controller);
+                    if (token.generation !== generation || requests[kind] !== token) return;
+                    renderDataStatus(data.snapshot);
+                    shownVersion[kind] = exportOf(data).version;
+                    if (kind === "filters") {
+                        renderFilters(data); optionsView = view; shown.filters = view;
+                        run("analytics"); run("tasks");
+                        // A plan carried from the other view narrows the lists.
+                        if (queryParams().toString()) refreshFilterOptions();
+                    } else if (kind === "analytics") {
+                        analyticsData = data;
+                        renderKpis(); renderCharts(data);
+                        pendingFocus = null; keepAnchor();
+                        shown.analytics = view;
+                        byId("sourceNote").textContent = "Dados do Planner · Fuso: " + data.snapshot.timeZone;
+                        if (data.snapshot.warningCount > 0) byId("sourceNote").textContent += " · Há avisos de qualidade nos dados de origem";
+                    } else {
+                        tasks = data.items; pagination = data.pagination; renderTasks(); keepAnchor();
+                        shown.tasks = view;
+                    }
+                    refreshOutdated();
+                } catch (err) {
+                    if (token.generation !== generation || requests[kind] !== token || err.name === "AbortError") return;
+                    showFailure(kind);
+                } finally {
+                    if (requests[kind] === token) {
+                        delete requests[kind]; byId(region[0]).hidden = true; byId(region[2]).disabled = false;
+                        setBusy(kind, false);
+                        if (kind === "tasks") pageControls(false);
+                        // The anchor lasts until every request of the click is done.
+                        if (!Object.keys(requests).length) anchor = null;
+                    }
+                }
+            }
+            function scheduleLoad() {
+                clearTimeout(filterTimer);
+                filterTimer = setTimeout(function () { load(false); }, FILTER_DEBOUNCE_MS);
+            }
+            function load(refreshOptions) {
+                clearTimeout(filterTimer);
+                cancelAll(); page = 1; pagination = null; pageControls(true);
+                renderActiveFilters();
+                // Cards follow the dropdowns at once, not only when (and if)
+                // the indicators come back.
+                if (shown.analytics === view && kpiView === view) renderKpis();
+                // The individual view has no charts: never show the other view's.
+                if (view !== "compliance") byId("chartsArea").hidden = true;
+                if (refreshOptions || optionsView !== view) run("filters");
+                else { refreshFilterOptions(); run("analytics"); run("tasks"); }
+            }
+            var viewTabs = Array.from(buttons);
+            // Automatic activation: an arrow key selects the view at once. A
+            // view seen before comes from the browser cache, without requests.
+            function selectView(button) {
+                if (button.dataset.view === view) return;
+                // Filters of the view left behind are kept for when the user
+                // comes back; its plan is carried to the other view.
+                saveViewState();
+                view = button.dataset.view;
+                anchor = null;
+                // The other view's controls cannot stay interactive; a
+                // placeholder keeps the filter bar height until they load.
+                showFilterSkeleton();
+                selectTab(viewTabs, button);
+                byId("viewPanel").setAttribute("aria-labelledby", button.id);
+                renderHint();
+                load(true);
+            }
+            viewTabs.forEach(function (button) { button.addEventListener("click", function () { selectView(button); }); });
+            tabKeys(viewTabs, selectView);
+            byId("clearFilters").addEventListener("click", function () {
+                anchor = null;
+                byId("filterControls").querySelectorAll("select").forEach(function (select) {
+                    select.value = select.name === "listType" ? "all" : "";
+                    if (select.resetSelection) select.resetSelection();
+                });
+                byId("filterControls").querySelectorAll("input").forEach(function (input) { if (input.type === "date") input.value = ""; });
+                // Back to the view's opening state: in Conformidade that is
+                // every task with the open progress preselected, as on load.
+                if (view === "compliance") {
+                    byId("filter-listType").value = "all";
+                    var progress = byId("filter-progress");
+                    if (progress && progress.setSelectedIds) progress.setSelectedIds(DEFAULT_COMPLIANCE_PROGRESS);
+                }
+                byId("taskSearch").value = "";
+                load(false);
+            });
+            Object.keys(regions).forEach(function (key) {
+                byId(regions[key][2]).addEventListener("click", function () { run(key); });
+            });
+            byId("previousPage").addEventListener("click", function () { if (!requests.tasks && pagination && pagination.hasPreviousPage) { page--; run("tasks"); } });
+            byId("nextPage").addEventListener("click", function () { if (!requests.tasks && pagination && pagination.hasNextPage) { page++; run("tasks"); } });
+            byId("pageSize").addEventListener("change", function () { pageSize = Number(byId("pageSize").value); page = 1; cancelTaskRequest(); run("tasks"); });
+            function cancelTaskRequest() {
+                if (requests.tasks) { requests.tasks.controller.abort(); delete requests.tasks; }
+            }
+            byId("taskSearch").addEventListener("input", function () {
+                clearTimeout(searchTimer); cancelTaskRequest(); page = 1;
+                searchTimer = setTimeout(function () { run("tasks"); }, 300);
+            });
+            document.addEventListener("click", function (event) {
+                byId("filterControls").querySelectorAll("details").forEach(function (dropdown) {
+                    if (!dropdown.contains(event.target)) dropdown.open = false;
+                });
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key !== "Escape") return;
+                byId("filterControls").querySelectorAll("details").forEach(function (dropdown) {
+                    if (dropdown.open) { dropdown.open = false; dropdown.querySelector("summary").focus(); }
+                });
+            });
+            if (embedded && typeof ResizeObserver !== "undefined") {
+                new ResizeObserver(notifyHeight).observe(document.body);
+                window.addEventListener("load", notifyHeight);
+                notifyHeight();
+            }
+            renderHint();
+            load(true);
+        });
+    </script>
+</body>
+</html>
