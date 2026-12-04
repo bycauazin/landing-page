@@ -6,7 +6,7 @@ A marca visível é **bycauãzin** no site e nos metadados. Consulte o [guia da 
 
 ## Título da home
 
-Edite a identificação “Cauã · desenvolvedor & instrutor” e o título principal em [page.js](page.js). A linha em destaque fica no elemento `<em>`. Confira a quebra do título em tela estreita.
+Edite a identificação “Cauã · desenvolvedor & professor” e o título principal em [page.js](page.js). A linha em destaque fica no elemento `<em>`. Confira a quebra do título em tela estreita.
 
 ## Barra lateral
 

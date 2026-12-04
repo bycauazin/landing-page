@@ -26,7 +26,7 @@ const ogImage = {
   url: "https://bycauazin.com.br/og-image.png", // gerada por brand/make-og-image.mjs
   width: 1200,
   height: 630,
-  alt: "bycauãzin, desenvolvedor full-stack e instrutor: sistemas web, automação e dados",
+  alt: "bycauãzin, desenvolvedor full-stack e professor: sistemas web, automação e dados",
 };
 
 export const metadata = {

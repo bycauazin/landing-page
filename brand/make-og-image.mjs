@@ -121,7 +121,7 @@ ${circuit(photoWidth, 0, W - photoWidth, H)}
       <img class="logo" src="${logo}" alt="">
       <div class="signature"><span class="tag">&lt;</span><span class="by">by</span>cauãzin<span class="tag">/&gt;</span></div>
     </div>
-    <div class="role">Desenvolvedor full-stack &amp; instrutor</div>
+    <div class="role">Desenvolvedor full-stack &amp; professor</div>
   </div>
   <div class="summary">Sistemas web <span>·</span> Automação <span>·</span> Dados</div>
 </div>

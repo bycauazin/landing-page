@@ -99,7 +99,7 @@ export default function SiteIntro() {
           ))}
           <span className={styles.caret} />
         </p>
-        <p className={styles.tagline}>{"// desenvolvedor & instrutor"}</p>
+        <p className={styles.tagline}>{"// desenvolvedor & professor"}</p>
       </div>
       <span className={styles.hint}>clique para pular</span>
       <span className={styles.progress} />

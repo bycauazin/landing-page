@@ -38,7 +38,7 @@ export default function PrivateLessons() {
           <p className={homeStyles.kicker}>Aprenda na prática</p>
           <h2 id="aulas-title">Aulas <em>particulares</em></h2>
           <p className={styles.intro}>
-            Sou o Cauã, instrutor e ex-coordenador de uma escola de cursos.
+            Sou o Cauã, professor e ex-coordenador de uma escola de cursos.
             Dou aulas de programação e análise de dados com exercícios e projetos feitos durante as aulas.
           </p>
           <a

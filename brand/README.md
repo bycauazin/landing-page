@@ -20,7 +20,7 @@ Escolhidos em 2026-11-25 na página de opções de marca: **Major Mono Display**
 - Abreviação: `BC`, com o B na cor de destaque.
 - No site: componente [../app/components/brand-name.js](../app/components/brand-name.js); a fonte entra no [layout](../app/layout.js) como `--font-brand`.
 - **Espessura no cabeçalho:** a Major Mono Display só tem um peso e fica fina em tamanho pequeno. No nome ao lado da logo (canto superior esquerdo) use `font-size: 1.18em`, `letter-spacing: 0.01em`, `-webkit-text-stroke: 0.08em currentColor` e `paint-order: stroke fill`. O usuário pediu duas vezes para engrossar; com 0.045em ainda ficou fino. Na abertura, em tamanho grande, fica sem o traço extra.
-- **Abertura animada:** logo no centro → `BC` digitado → vira `bycauãzin` → fecha com `<` e `/>` → legenda `// desenvolvedor & instrutor` (fica ~1 s na tela para dar tempo de ler) → cortina sobe. Código em [../app/components/site-intro.js](../app/components/site-intro.js).
+- **Abertura animada:** logo no centro → `BC` digitado → vira `bycauãzin` → fecha com `<` e `/>` → legenda `// desenvolvedor & professor` (fica ~1 s na tela para dar tempo de ler) → cortina sobe. Código em [../app/components/site-intro.js](../app/components/site-intro.js).
 
 ## Levar para outro projeto (ex.: Cacau, o antigo Finance)
 
@@ -44,7 +44,7 @@ Escolhidos em 2026-11-25 na página de opções de marca: **Major Mono Display**
 
 - Fundo `#0B2E43` com o circuito do site (mesma grade de 30 px) em `#E4F0F6` a 8%, só do lado direito. Semente fixa: sai sempre igual.
 - A [foto de perfil](../public/foto-perfil.jpg) ocupa toda a altura e quase metade da largura. Uma linha laranja marca a divisão com o fundo azul.
-- A [logo oficial](../public/logo-sticker.svg) tem 280 px de altura e fica centralizada no painel azul. A assinatura `<bycauãzin/>` em Major Mono Display vem logo abaixo, seguida do cargo “Desenvolvedor full-stack & instrutor” em Geist.
+- A [logo oficial](../public/logo-sticker.svg) tem 280 px de altura e fica centralizada no painel azul. A assinatura `<bycauãzin/>` em Major Mono Display vem logo abaixo, seguida do cargo “Desenvolvedor full-stack & professor” em Geist.
 - Uma faixa azul mais clara reúne “Sistemas web · Automação · Dados”.
 
 Rodar: `node brand/make-og-image.mjs` (precisa de internet para baixar as fontes do Google Fonts e do Chrome instalado; outro caminho: `--chrome "..."` ou `CHROME_PATH`). `--html arquivo.html` salva o HTML montado para conferir. Os metadados ficam em [../app/layout.js](../app/layout.js) com URL absoluta `https://bycauazin.com.br/og-image.png`. Ao trocar a imagem, WhatsApp e LinkedIn guardam a antiga por um tempo; no LinkedIn dá para forçar pelo Post Inspector.
