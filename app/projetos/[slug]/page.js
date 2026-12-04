@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categoryLabels, getProject, projects, statusLabels } from "../../data/projects";
 import TechnologyIcon from "../../components/technology-icon";
 import AccessExpirationCase from "./access-expiration-case";
+import { HeroShot, ProjectTitle } from "./case-hero";
 import CaseFloatingActions from "./case-floating-actions";
 import CaseGallery from "./case-gallery";
 import CaseHeader from "./case-header";
@@ -20,16 +20,6 @@ import styles from "./project.module.css";
 
 // Recurso: { icon, title, text } (ou só um texto, que ganha o ícone pelas palavras).
 const asFeature = (f) => (typeof f === "string" ? { icon: iconFor(f), title: f, text: "" } : f);
-
-// Título "Nome: o que é" (ex.: "Cacau: controle financeiro"): o nome fica grande e o resto vira uma linha menor.
-function ProjectTitle({ title }) {
-  const [name, tagline] = title.split(/:\s+(.+)/);
-  return (
-    <h1 id="project-title">
-      {tagline ? <>{name}<span className={styles.titleTagline}><span className={styles.titleColon}>: </span>{tagline}</span></> : title}
-    </h1>
-  );
-}
 
 // Título de seção: ícone no lugar do antigo número "01", "02".
 function SectionTitle({ icon, id, title, intro }) {
@@ -51,17 +41,6 @@ function FeatureGrid({ features }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-// Print da tela no topo da página (a mesma foto de capa do cartão), numa moldura de navegador.
-function HeroShot({ project, preview = false }) {
-  return (
-    <figure className={styles.heroShot}>
-      <div className={styles.shotBar} aria-hidden="true"><i /><i /><i /><span>{project.liveUrl ? project.liveUrl.replace(/^https?:\/\//, "") : project.title}</span></div>
-      <Image src={project.image} alt={`Tela do ${project.title}`} width={1280} height={800} sizes="(max-width: 900px) 100vw, 520px" priority />
-      {preview && <figcaption>Prévia do que já está pronto</figcaption>}
-    </figure>
   );
 }
 

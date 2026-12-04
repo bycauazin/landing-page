@@ -1,4 +1,4 @@
-import { siCss, siExpress, siHtml5, siJavascript, siNextdotjs, siNodedotjs, siPostgresql, siPrisma, siReact, siTailwindcss, siVite } from "simple-icons";
+import { siCss, siExpress, siHtml5, siJavascript, siMoodle, siMysql, siNextdotjs, siNodedotjs, siPostgresql, siPrisma, siReact, siSequelize, siTailwindcss, siVite } from "simple-icons";
 
 export const categoryLabels = {
   desenvolvimento: "Desenvolvimento",
@@ -25,6 +25,9 @@ export const technologies = {
   prisma: { id: "prisma", label: "Prisma", icon: siPrisma, filterable: false },
   python: { id: "python", label: "Python", icon: "/technology-icons/python.svg", filterable: true },
   postgresql: { id: "postgresql", label: "PostgreSQL", icon: siPostgresql, filterable: true },
+  mysql: { id: "mysql", label: "MySQL", icon: siMysql, filterable: false },
+  sequelize: { id: "sequelize", label: "Sequelize", icon: siSequelize, filterable: false },
+  moodle: { id: "moodle", label: "Moodle", icon: siMoodle, filterable: false },
   "power-bi": { id: "power-bi", label: "Power BI", icon: "/technology-icons/power-bi.svg", filterable: true },
   "power-automate": { id: "power-automate", label: "Power Automate", icon: "/technology-icons/power-automate.svg", filterable: true },
   sharepoint: { id: "sharepoint", label: "SharePoint", icon: "/technology-icons/sharepoint.svg", filterable: true },
@@ -165,7 +168,7 @@ export const projects = [
     status: "documentado",
     category: "desenvolvimento",
     portfolioSection: "evolucoes-produto",
-    technologies: ["javascript", "nodejs", "postgresql", "excel", "sharepoint"],
+    technologies: ["javascript", "nodejs", "postgresql", "mysql", "excel", "sharepoint"],
     featured: false,
     description: "Rotina em Node.js que consolida dados de cursos e do Moodle em um arquivo Excel e o publica no SharePoint.",
     flow: ["PostgreSQL e Moodle", "Transformação", "ExcelJS", "Merge", "SharePoint"],
@@ -189,7 +192,7 @@ export const projects = [
     category: "desenvolvimento",
     portfolioSection: "evolucoes-produto",
     // tecnologias: inclui React para indicar uso da interface de cadastro
-    technologies: ["javascript", "nodejs", "postgresql", "react"],
+    technologies: ["javascript", "nodejs", "react", "express", "sequelize", "postgresql", "moodle"],
     featured: false,
     description: "Automação backend que controla a validade de diferentes vínculos dos alunos e sincroniza mudanças de acesso com o Moodle.",
     flow: ["Relações vencidas", "Regras de negócio", "Histórico", "Sincronização Moodle"],
@@ -243,7 +246,7 @@ export const projects = [
     type: "Dashboard",
     status: "documentado",
     category: "dados",
-    technologies: ["power-bi"],
+    technologies: ["power-bi", "excel"],
     featured: false,
     image: "/project-images/dashboard-vendas.jpg",
     description: "Dashboard em Power BI para analisar faturamento, custo, lucro, margem, produtos e clientes em uma única visão comercial.",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CaseHeader from "./case-header";
+import CaseHero from "./case-hero";
 import { Icon, SectionIcon } from "./case-icons";
 import { ReadingGuide, Pipeline } from "./case-shared";
 import CaseFloatingActions from "./case-floating-actions";
@@ -69,14 +70,11 @@ export default function DashboardSalesCase() {
     <div className={styles.page} id="top">
       <CaseHeader styles={styles} />
       <main>
-        <section className={styles.hero} aria-labelledby="case-title">
-          <div className={styles.heroMeta}><p>Power BI · Business Intelligence</p><span>Estudo de caso</span></div>
-          <div className={styles.heroGrid}>
-            <div><h1 id="case-title">Dashboard de vendas</h1><p className={styles.heroSummary}>Painel comercial criado para transformar uma base consolidada em uma leitura clara de faturamento, custo, lucro, margem, produtos e clientes.</p></div>
-            <div className={styles.heroAside}><span>Projeto PBIP</span><strong>1 página vertical</strong><div><i />Tema escuro</div><div><i />Visuais nativos</div><div><i />Modelo semântico</div><small>Estrutura confirmada no projeto original.</small></div>
-          </div>
-          <div className={styles.tags}>{["Power BI", "Power Query", "DAX", "Modelagem", "Visualização de dados"].map((tag) => <span key={tag}>{tag}</span>)}</div>
-        </section>
+        <CaseHero
+          slug="dashboard-vendas"
+          summary="Painel comercial criado para transformar uma base consolidada em uma leitura clara de faturamento, custo, lucro, margem, produtos e clientes."
+          address="Power BI · dados fictícios"
+        />
 
         <ReadingGuide
           className={styles.section}

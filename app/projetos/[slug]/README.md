@@ -2,6 +2,8 @@
 
 [page.js](page.js) associa as rotas aos estudos de caso. Edite o texto visível no arquivo `*-case.js` correspondente e confira se o resumo em [projects.js](../../data/projects.js) descreve a mesma solução. Preserve os links das páginas e descreva o problema, a contribuição e o resultado com contexto genérico e dados demonstrativos.
 
+[case-hero.js](case-hero.js) é o topo padrão (categoria, status, título, tecnologias com ícone e tela numa moldura de navegador), usado pelas páginas geradas e pelos cases de remoção de acesso, exportação Excel e dashboard de vendas. Sem print real, a moldura recebe uma tela recriada de [hero-screens.js](hero-screens.js), com dados fictícios. Tecnologia nova entra em `technologies` de [projects.js](../../data/projects.js).
+
 O case do Planner abre a demonstração em [public/demos/](../../../public/demos/README.md) com o mesmo botão (`liveLink`) das páginas geradas.
 
 A marca nos rodapés é **bycauãzin**. Os endereços seguem os identificadores cadastrados em [projects.js](../../data/projects.js).

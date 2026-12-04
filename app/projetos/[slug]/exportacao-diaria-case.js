@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CaseHeader from "./case-header";
+import CaseHero from "./case-hero";
+import { WorkbookScreen } from "./hero-screens";
 import { Icon, SectionIcon } from "./case-icons";
 import { ReadingGuide, Pipeline } from "./case-shared";
 import CaseFloatingActions from "./case-floating-actions";
@@ -103,24 +105,13 @@ export default function ExportacaoDiariaCase() {
       <CaseHeader styles={styles} />
 
       <main>
-        <section className={styles.hero} aria-labelledby="case-title">
-          <div className={styles.heroMeta}><p>Backend · Dados · Automação</p><span>Estudo de caso</span></div>
-          <div className={styles.heroGrid}>
-            <div className={styles.heroCopy}>
-              <h1 id="case-title">Exportação automatizada para Excel</h1>
-              <p>Automatizei a consolidação de dados de cursos, registros do Moodle e planilhas auxiliares em um arquivo Excel publicado no SharePoint.</p>
-            </div>
-            <div className={styles.workbookVisual} aria-label="Representação conceitual de um arquivo Excel formado por diferentes fontes">
-              <div className={styles.sourceLabels}><span>PostgreSQL</span><span>MySQL · Moodle</span><span>SharePoint</span></div>
-              <div className={styles.workbook}>
-                <div className={styles.workbookBar}><b>XLSX</b><span>dados_consolidados.xlsx</span></div>
-                <div className={styles.sheetTabs}><span>alunos</span><span>cursos</span><span>relações</span></div>
-                <div className={styles.cells}>{Array.from({ length: 24 }, (_, index) => <i key={index} />)}</div>
-              </div>
-            </div>
-          </div>
-          <div className={styles.tags}>{["JavaScript", "Node.js", "ExcelJS", "PostgreSQL", "MySQL", "Microsoft Graph", "SharePoint"].map((tag) => <span key={tag}>{tag}</span>)}</div>
-        </section>
+        <CaseHero
+          slug="account-manager-exportacao-excel"
+          title="Exportação automatizada para Excel"
+          summary="Automatizei a consolidação de dados de cursos, registros do Moodle e planilhas auxiliares em um arquivo Excel publicado no SharePoint."
+          address="SharePoint · dados fictícios"
+          screen={<WorkbookScreen />}
+        />
 
         <ReadingGuide
           className={styles.section}

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import CaseHeader from "./case-header";
+import CaseHero from "./case-hero";
+import { ExpirationScreen } from "./hero-screens";
 import { Icon, SectionIcon } from "./case-icons";
 import { ReadingGuide, Pipeline } from "./case-shared";
 import CaseFloatingActions from "./case-floating-actions";
@@ -119,26 +121,13 @@ export default function AccessExpirationCase() {
       <CaseHeader styles={styles} />
 
       <main>
-        <section className={styles.hero} aria-labelledby="case-title">
-          <div className={styles.heroMeta}><p>Backend · Automação</p><span>Estudo de caso</span></div>
-          <div className={styles.heroGrid}>
-            <div className={styles.heroCopy}>
-              <h1 id="case-title">Expiração automática de acessos</h1>
-              <p>Automação backend criada para controlar a validade de diferentes vínculos dos alunos e sincronizar alterações de acesso entre o sistema interno e o Moodle.</p>
-            </div>
-            <div className={styles.heroVisual} aria-label="Um aluno conectado a quatro relações independentes">
-              <div className={styles.visualLabel}>Expiração por vínculo</div>
-              <div className={styles.studentNode}><span>Aluno</span><small>cadastro preservado</small></div>
-              <div className={styles.relationOrbit}>
-                {relationCards.map(([label]) => <span key={label}><strong>{label}</strong><i>expiresAt</i></span>)}
-              </div>
-              <div className={styles.visualRule}><i aria-hidden="true" />Cada relação tem seu próprio prazo</div>
-            </div>
-          </div>
-          <div className={styles.tags} aria-label="Tecnologias do projeto">
-            {["JavaScript", "Node.js", "React.js", "Sequelize", "PostgreSQL", "Moodle"].map((tag) => <span key={tag}>{tag}</span>)}
-          </div>
-        </section>
+        <CaseHero
+          slug="account-manager-remocao-acesso"
+          title="Expiração automática de acessos"
+          summary="Automação backend que controla a validade de cada vínculo do aluno (empresa, nível, turma e módulo) e sincroniza as mudanças de acesso com o Moodle."
+          address="cadastro do aluno · dados fictícios"
+          screen={<ExpirationScreen />}
+        />
 
         <ReadingGuide
           className={styles.section}

@@ -13,26 +13,7 @@
 .backLink:hover { color: var(--paper); }
 
 .hero { padding: 82px 0 62px; }
-.heroMeta { display: flex; align-items: center; gap: 14px; }
 .heroMeta p, .sectionHeading p, .codeCopy > span, .callout > span, .previewPanel > span, .architectureGrid article > span, .boundaryNote > span, .challengeHeader > span, .syncCard > span, .roleResultGrid article > span, .learningBlock > span { color: var(--blue-light); font-size: 10px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
-.heroMeta > span { padding: 6px 9px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
-.heroGrid { display: grid; grid-template-columns: 1.45fr .85fr; gap: 54px; margin-top: 30px; align-items: center; }
-.hero h1 { max-width: 750px; margin: 0; font-size: clamp(52px, 7.2vw, 100px); font-weight: 480; letter-spacing: -.055em; line-height: .92; text-wrap: balance; }
-.heroCopy > p { max-width: 690px; margin-top: 24px; color: var(--muted); font-size: 18px; line-height: 1.7; }
-.heroVisual { display: grid; min-height: 340px; padding: 24px; grid-template-rows: auto auto 1fr auto; gap: 14px; border: 1px solid var(--line); background: linear-gradient(145deg, rgb(var(--tint-rgb) / .08), transparent 48%), var(--ink); }
-.visualLabel { color: var(--blue-light); font-size: 9px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
-.studentNode { display: flex; min-height: 72px; padding: 14px 16px; align-items: center; justify-content: space-between; border-left: 2px solid var(--blue); background: rgb(var(--tint-rgb) / .09); }
-.studentNode span { font-size: 22px; font-weight: 550; }
-.studentNode small { color: var(--muted); font-size: 10px; }
-.relationOrbit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.relationOrbit span { display: grid; min-width: 0; min-height: 78px; padding: 12px; grid-template-columns: auto 1fr; align-content: center; gap: 5px 10px; border: 1px solid var(--line); background: var(--surface); }
-.relationOrbit b { grid-row: 1 / span 2; color: var(--blue); font-size: 9px; font-weight: 500; }
-.relationOrbit strong { font-size: 13px; font-weight: 540; }
-.relationOrbit i { color: var(--blue-light); font-family: var(--font-geist-mono), monospace; font-size: 8px; font-style: normal; }
-.visualRule { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; }
-.visualRule i { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--green, #70d6a0); box-shadow: 0 0 0 4px rgba(112, 214, 160, .09); }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
-.tags span { padding: 8px 11px; border: 1px solid var(--line); color: var(--paper); font-size: 11px; }
 
 .leadStatement { padding: 42px 0; border-top: 1px solid var(--line); }
 .leadStatement > span { display: block; margin-bottom: 16px; color: var(--blue-light); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
