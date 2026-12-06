@@ -14,9 +14,9 @@ A home, o catálogo e os estudos de caso usam [a barra lateral](projetos/[slug]/
 
 ## Aulas particulares
 
-A home mostra **Aulas particulares** logo depois de **Projetos em destaque**. Os temas anunciados são Power BI, Python, JavaScript e SQL/PostgreSQL. Edite os temas e os materiais em [private-lessons.js](private-lessons.js). Os estilos da seção estão em [private-lessons.module.css](private-lessons.module.css).
+Ordem da home: topo (notebook 3D), **Tecnologias** (com os cartões de serviços), **Projetos em destaque** (pilha + roda "Mais projetos" com resumo), **Aulas particulares**, Sobre, Redes e Contato. O notebook 3D pousa em Tecnologias e Projetos (`data-notebook-dock`); o título de Projetos fica fixo enquanto a pilha sobe (`.featuredPin`). Os temas anunciados são Power BI, Python, JavaScript e SQL/PostgreSQL. Edite os temas e os materiais em [private-lessons.js](private-lessons.js). Os estilos da seção estão em [private-lessons.module.css](private-lessons.module.css).
 
-Os cartões de serviços em **Projetos em destaque** e os de materiais em **Aulas particulares** usam [detail-cards.module.css](detail-cards.module.css).
+Os cartões de serviços em **Tecnologias** e os de materiais em **Aulas particulares** usam [detail-cards.module.css](detail-cards.module.css). São colunas abertas, sem caixa: linha fina em cima com um traço da cor de destaque, ícone solto, título e texto. Os cartões da home usam cantos de 6 a 10px (o usuário achou os cantos muito arredondados "cara de IA"); só botões e etiquetas continuam em pílula.
 
 Use `npm run lint` e `npm run build` para validar. Confira a seção em tela estreita, nos dois temas e na home exportada em `out/index.html`.
 

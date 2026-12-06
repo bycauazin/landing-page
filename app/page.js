@@ -4,7 +4,9 @@ import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { siInstagram } from "simple-icons";
 import { useState } from "react";
-import ProjectExplorer from "./components/project-explorer";
+import FeaturedStack from "./components/featured-stack";
+import HeroNotebook from "./components/hero-notebook";
+import ProjectRing from "./components/project-ring";
 import HomeMotion from "./components/home-motion";
 import RevealText from "./components/reveal-text";
 import SocialIcon from "./components/social-icon";
@@ -63,6 +65,8 @@ export default function Home() {
   return (
     <div className={`${styles.page} ${lightMode ? styles.light : ""}`} data-home-motion="">
       <HomeMotion />
+      {/* notebook 3D: sai do lugar da foto e passeia pela página ao rolar (Tecnologias, Projetos, Aulas) (sem WebGL, fica a foto) */}
+      <HeroNotebook anchorSelector={`[data-notebook-hero], .${styles.heroVisual}`} dockSelector="[data-notebook-dock]" />
       {/* a varredura entre as seções na rolagem (sem o circuito do mouse, que fica só no hero) */}
       <HeroCircuitField className={styles.pageField} variant="sweep" light={lightMode} />
       {/* cursor "encaixe" na página inteira, junto com o "circuito vivo" do hero */}
@@ -83,12 +87,12 @@ export default function Home() {
           <span className={styles.heroShade} aria-hidden="true" />
           <HeroCircuitField className={styles.heroField} light={lightMode} />
           <HeroOutline />
-          <div className={styles.heroCopy}><p className={styles.eyebrow}><span /> Cauã · desenvolvedor &amp; professor</p><RevealText as="h1" id="hero-title" label="Desenvolvimento de sistemas e automação de processos. Ensino na prática." lines={["Desenvolvimento de sistemas e automação de processos.", <em key="teaching">Ensino na prática.</em>]} /><p className={styles.heroText}>Desenvolvimento web, automação e dados para deixar negócios mais simples, conectados e eficientes.</p><div className={styles.heroActions}><a className={styles.buttonPrimary} href="#contato">Falar sobre um projeto <span aria-hidden="true">↗</span></a><a className={styles.textLink} href="#projetos">Ver projetos <span aria-hidden="true">↓</span></a></div></div>
+          <div className={styles.heroCopy}><p className={styles.eyebrow}><span /> Cauã · desenvolvedor &amp; professor</p><RevealText as="h1" id="hero-title" label="Desenvolvimento de sistemas e automação de processos. Ensino na prática." lines={["Desenvolvimento de sistemas e automação de processos.", <em key="teaching">Ensino na prática.</em>]} /><p className={styles.heroText}>Desenvolvimento web, automação e dados para deixar negócios mais simples, conectados e eficientes.</p><span className={styles.notebookHeroSlot} data-notebook-hero="" aria-hidden="true" /><div className={styles.heroActions}><a className={styles.buttonPrimary} href="#contato">Falar sobre um projeto <span aria-hidden="true">↗</span></a><a className={styles.textLink} href="#projetos">Ver projetos <span aria-hidden="true">↓</span></a></div></div>
           <div className={styles.heroVisual} aria-label="Foto de perfil de Cauã"><div className={styles.visualGrid} aria-hidden="true" /><div className={styles.heroCircuit} aria-hidden="true"><span /><span /><span /></div><div className={styles.avatarFrame}><Image className={styles.profileImage} src="/foto-perfil.jpg" alt="Cauã usando fones de ouvido" fill preload sizes="(max-width: 760px) 300px, 360px" /></div></div>
         </section>
 
         <section className={styles.techSection} aria-labelledby="tech-title" data-rail="Tecnologias" data-rail-icon="code" data-circuit-sweep="0">
-          <div className={styles.techHeading}><div><p className={styles.kicker} data-motion-tech-label="">Ferramentas do dia a dia</p><RevealText id="tech-title" label="O que eu uso para tirar ideias do papel." lines={["O que eu uso para", <span key="paper">tirar ideias do <em>papel.</em></span>]} /></div><button className={styles.techToggle} type="button" aria-expanded={showAllTech} aria-controls="tech-list" onClick={() => setShowAllTech(!showAllTech)}>{showAllTech ? "Voltar ao carrossel" : `Mostrar tudo (${homepageTechnologies.length})`}<span aria-hidden="true">{showAllTech ? "↺" : "↓"}</span></button></div>
+          <div className={styles.techHeading}><div><p className={styles.kicker} data-motion-tech-label="">Ferramentas do dia a dia</p><RevealText id="tech-title" label="O que eu uso para tirar ideias do papel." lines={["O que eu uso para", <span key="paper">tirar ideias do <em>papel.</em></span>]} /></div><span className={styles.notebookDock} data-notebook-dock="" aria-hidden="true" /><button className={styles.techToggle} type="button" aria-expanded={showAllTech} aria-controls="tech-list" onClick={() => setShowAllTech(!showAllTech)}>{showAllTech ? "Voltar ao carrossel" : `Mostrar tudo (${homepageTechnologies.length})`}<span aria-hidden="true">{showAllTech ? "↺" : "↓"}</span></button></div>
           <div id="tech-list">
             {showAllTech ? (
               <div className={styles.techGrid}>{technologyGroups.map((group, groupIndex) => <div className={styles.techCategory} key={group.title}><h3>{group.title}</h3><div className={styles.techCategoryItems}>{group.items.map((technology, index) => <span className={styles.techAppear} style={{ "--i": groupIndex * 3 + index }} key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div></div>)}</div>
@@ -96,9 +100,6 @@ export default function Home() {
               <div className={styles.techCarousel}><div className={styles.techTrack}>{[0, 1].map((copy) => <div className={styles.techGroup} aria-hidden={copy === 1 ? true : undefined} key={copy}>{homepageTechnologies.map((technology) => <span data-motion-tech="" key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div>)}</div></div>
             )}
           </div>
-        </section>
-
-        <section className={styles.casesSection} id="projetos" data-circuit-sweep="0" aria-labelledby="cases-title" data-rail="Projetos" data-rail-icon="folder"><div className={styles.sectionHeading} data-motion-project-intro=""><div><p className={styles.kicker}>Projetos</p><RevealText id="cases-title" label="Projetos em destaque" lines={["Projetos em", <em key="featured">destaque</em>]} /><p className={styles.sectionSubtitle}>Desenvolvimento web, automação e dados, na prática.</p></div></div>
           <ul className={`${cards.list} ${styles.skillStrip}`} id="servicos" aria-label="O que eu faço">
             {services.map((service) => (
               <li className={cards.card} data-motion-skill="" key={service.number}>
@@ -114,7 +115,12 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <ProjectExplorer featuredOnly showFilters={false} /><div className={styles.projectsCtaWrap} data-motion-project-cta=""><Link className={styles.buttonPrimary} href="/projetos">Acessar meus projetos <span aria-hidden="true">→</span></Link></div></section>
+        </section>
+
+        <section className={styles.casesSection} id="projetos" data-circuit-sweep="0" aria-labelledby="cases-title" data-rail="Projetos" data-rail-icon="folder">{/* título fixo no alto enquanto os 4 destaques empilham por baixo; o notebook 3D fica parado nele */}<div className={styles.featuredPin}><div className={styles.sectionHeading} data-motion-project-intro=""><div><p className={styles.kicker}>Projetos</p><RevealText id="cases-title" label="Projetos em destaque" lines={["Projetos em", <em key="featured">destaque</em>]} /><p className={styles.sectionSubtitle}>Desenvolvimento web, automação e dados, na prática.</p></div><span className={`${styles.notebookDock} ${styles.notebookDockPin}`} data-notebook-dock="" aria-hidden="true" /></div>
+          <FeaturedStack /></div>
+          <ProjectRing />
+          <div className={styles.projectsCtaWrap} data-motion-project-cta=""><Link className={styles.buttonPrimary} href="/projetos">Acessar meus projetos <span aria-hidden="true">→</span></Link></div></section>
 
         <PrivateLessons />
 

@@ -37,32 +37,28 @@ export default function ProjectsMotion() {
           .from(find(`.${homeStyles.filterControls}`), { y: 16, autoAlpha: 0, duration: 0.6, clearProps: "transform" }, 0.85);
         stopWaiting = onIntroReveal(() => entrance.play());
 
-        // Cards sobem ao entrar na tela (mesma animação dos destaques da home).
-        gsap.utils.toArray("[data-motion-project]", root).forEach((card, index) => {
-          gsap.from(card, {
-            y: 64,
-            x: index % 2 === 0 ? -15 : 15,
-            scale: 0.965,
-            rotationX: 4,
-            opacity: 0,
-            duration: 0.85,
-            ease: "power3.out",
-            scrollTrigger: { trigger: card, start: "top 92%", once: true },
-          });
-        });
+        // Cartões "distribuídos": uma vez só, ao abrir a página (junto com a entrada do topo), todos de uma vez,
+        // chegando de baixo e de longe, deitados e um pouco tortos, como cartas na mesa. Ao rolar já está tudo no lugar;
+        // trocar o filtro não repete (só o fade do CSS). A perspectiva vem da lista (.caseList).
+        const cards = gsap.utils.toArray("[data-motion-project]", root);
+        gsap.set(cards, { opacity: 0, y: 180, z: -500, rotationX: -55, rotationZ: (index) => (index % 2 === 0 ? -8 : 8), transformOrigin: "50% 100%" });
+        entrance.to(cards, { opacity: 1, y: 0, z: 0, rotationX: 0, rotationZ: 0, duration: 1, stagger: 0.08, ease: "expo.out", clearProps: "transform,opacity" }, 0.7);
       }, root);
       return () => context.revert();
     });
 
-    // Inclinação 3D no hover. Delegação de eventos: continua funcionando
-    // nos cards novos que aparecem quando o filtro de tecnologia muda.
+    // Inclinação 3D leve no hover, sem brilho: o cartão vira um pouco para o mouse e sobe de leve (z),
+    // e o print de dentro anda um pouco ao contrário (profundidade). Delegação de eventos: continua
+    // funcionando nos cards novos que aparecem quando o filtro de tecnologia muda.
     media.add("(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
       const tilts = new Map();
       const tiltFor = (card) => {
         if (!tilts.has(card)) {
           tilts.set(card, {
-            x: gsap.quickTo(card, "rotationX", { duration: 0.32, ease: "power2.out" }),
-            y: gsap.quickTo(card, "rotationY", { duration: 0.32, ease: "power2.out" }),
+            x: gsap.quickTo(card, "rotationX", { duration: 0.45, ease: "power3.out" }),
+            y: gsap.quickTo(card, "rotationY", { duration: 0.45, ease: "power3.out" }),
+            z: gsap.quickTo(card, "z", { duration: 0.45, ease: "power3.out" }),
+            image: card.querySelector("img"),
           });
         }
         return tilts.get(card);
@@ -72,8 +68,14 @@ export default function ProjectsMotion() {
         if (!card) return;
         const rect = card.getBoundingClientRect();
         const tilt = tiltFor(card);
-        tilt.x((0.5 - (event.clientY - rect.top) / rect.height) * 2.4);
-        tilt.y(((event.clientX - rect.left) / rect.width - 0.5) * 2.4);
+        const px = (event.clientX - rect.left) / rect.width - 0.5;
+        const py = (event.clientY - rect.top) / rect.height - 0.5;
+        // cartões largos (linhas de ~1180px) giram menos no eixo Y, senão a ponta "foge" demais
+        const wide = Math.min(1, 480 / rect.width);
+        tilt.x(-py * 5);
+        tilt.y(px * 8 * wide);
+        tilt.z(10);
+        if (tilt.image) gsap.to(tilt.image, { x: -px * 6, y: -py * 4, scale: 1.04, duration: 0.5, ease: "power3.out", overwrite: "auto" });
       };
       const leave = (event) => {
         const card = event.target.closest?.("[data-motion-project]");
@@ -81,13 +83,15 @@ export default function ProjectsMotion() {
         const tilt = tiltFor(card);
         tilt.x(0);
         tilt.y(0);
+        tilt.z(0);
+        if (tilt.image) gsap.to(tilt.image, { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.out", overwrite: "auto" });
       };
       root.addEventListener("pointermove", move);
       root.addEventListener("pointerout", leave);
       return () => {
         root.removeEventListener("pointermove", move);
         root.removeEventListener("pointerout", leave);
-        tilts.forEach((tilt) => { tilt.x.tween?.kill(); tilt.y.tween?.kill(); });
+        tilts.forEach((tilt) => { tilt.x.tween?.kill(); tilt.y.tween?.kill(); tilt.z.tween?.kill(); if (tilt.image) gsap.set(tilt.image, { clearProps: "transform" }); });
       };
     });
 

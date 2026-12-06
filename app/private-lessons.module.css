@@ -54,7 +54,7 @@
 .panel {
   padding: clamp(18px, 3vw, 32px);
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 10px;
   background: rgb(var(--tint-rgb) / 0.035);
 }
 
@@ -80,7 +80,7 @@
   min-width: 0;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 6px;
   background: rgb(var(--tint-rgb) / 0.03);
   font-size: 15px;
   font-weight: 500;
