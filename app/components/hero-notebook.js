@@ -156,7 +156,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       } catch {
         return;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fine ? 1.75 : 1.25));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fine ? 1.75 : 2)); // no celular o quadro é pequeno (BOX)
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping; // mantém o vermelhão e o azul fiéis à marca
       cleanups.push(() => renderer.dispose());
@@ -264,13 +264,35 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       scene.add(shadow);
 
       // ── Tamanho
+      // Computador: canvas fixo do tamanho da tela; o notebook anda dentro dele.
+      // Celular (toque): canvas pequeno (BOX) preso à página (position: absolute), movido com transform.
+      // Parado, ele rola junto com o texto pelo próprio navegador, sem atraso (no iPhone a rolagem roda
+      // fora da página e um canvas fixo reposicionado a cada quadro "nadava" atrás do conteúdo).
+      const BOX = 300;
+      const local = !fine;
+      if (local) {
+        canvas.classList.add(styles.local);
+        canvas.style.width = `${BOX}px`;
+        canvas.style.height = `${BOX}px`;
+      }
       let W = 1;
       let H = 1;
+      let lastWidth = 0;
       const fit = () => {
-        W = canvas.clientWidth || window.innerWidth;
-        H = canvas.clientHeight || window.innerHeight;
-        renderer.setSize(W, H, false);
-        camera.aspect = W / H;
+        if (local) {
+          // a barra do Safari muda só a altura: ignora, para as paradas não "pularem" durante a rolagem
+          if (window.innerWidth === lastWidth) return;
+          lastWidth = window.innerWidth;
+          W = window.innerWidth;
+          H = window.innerHeight;
+          renderer.setSize(BOX, BOX, false);
+          camera.aspect = 1;
+        } else {
+          W = canvas.clientWidth || window.innerWidth;
+          H = canvas.clientHeight || window.innerHeight;
+          renderer.setSize(W, H, false);
+          camera.aspect = W / H;
+        }
         camera.updateProjectionMatrix();
       };
       fit();
@@ -296,13 +318,12 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       // ── Laço: só com a aba visível e o notebook na tela
       const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
       let raf = 0;
-      let last = 0;
       let marked = false;
+      let lastKey = "";
+      let lastTransform = "";
       const tick = (nowMs) => {
         raf = requestAnimationFrame(tick);
         if (document.hidden) return;
-        if (!fine && nowMs - last < 32) return;
-        last = nowMs;
         const t = nowMs / 1000;
         if (revealed && enterAt < 0) enterAt = t;
         // Paradas: o lugar da foto no topo e cada [data-notebook-dock] da página, na ordem (Tecnologias, Projetos).
@@ -347,26 +368,40 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         const drop = 1 - backOut(k);
         const sx = lerp(from.x, to.x, es);
         const sy = lerp(fromY, toY, es) - drop * H * 0.9;
-        const half = sizeNow * 0.7;
-        if (sy + half < 0 || sy - half > H || sx + half < 0 || sx - half > W) { canvas.style.visibility = "hidden"; return; }
-        canvas.style.visibility = "visible";
-        const unit = (sizeNow / H) * 2 * halfH / 3.6;
-
-        holder.position.set((sx / W * 2 - 1) * halfH * camera.aspect, -(sy / H * 2 - 1) * halfH, 0);
+        let unit;
+        if (local) {
+          // posição na página (não na tela) e tamanho por CSS; o notebook fica centrado no quadro
+          const pageRect = page.getBoundingClientRect();
+          const scale = sizeNow / (BOX * 0.8);
+          const x = Math.round((sx - pageRect.left - (BOX * scale) / 2) * 2) / 2;
+          const y = Math.round((sy - pageRect.top - (BOX * scale) / 2) * 2) / 2;
+          const transform = `translate3d(${x}px, ${y}px, 0) scale(${scale.toFixed(4)})`;
+          if (transform !== lastTransform) { canvas.style.transform = transform; lastTransform = transform; }
+          unit = 0.8 * 2 * halfH / 3.6;
+          holder.position.set(0, 0, 0);
+        } else {
+          const half = sizeNow * 0.7;
+          if (sy + half < 0 || sy - half > H || sx + half < 0 || sx - half > W) { canvas.style.visibility = "hidden"; return; }
+          canvas.style.visibility = "visible";
+          unit = (sizeNow / H) * 2 * halfH / 3.6;
+          holder.position.set((sx / W * 2 - 1) * halfH * camera.aspect, -(sy / H * 2 - 1) * halfH, 0);
+        }
         holder.scale.setScalar(unit);
-        mouse.lx = lerp(mouse.lx, fine ? mouse.x : Math.sin(t * 0.5) * 0.4, 0.06);
+        mouse.lx = lerp(mouse.lx, fine ? mouse.x : 0, 0.06); // celular: parado, sem balanço (não redesenha à toa)
         mouse.ly = lerp(mouse.ly, fine ? mouse.y : 0, 0.06);
         const free = 1 - Math.sin(Math.PI * es); // segue o mouse parado; no meio do voo, não
         lean.rotation.set(0.42 + mouse.ly * 0.22 * free, -0.5 + mouse.lx * 0.55 * free + es * Math.PI * 2 + (1 - smooth(k)) * 1.6, -mouse.lx * 0.06 * free);
-        holder.position.y += Math.sin(t * 1.1) * 0.05 * free * unit;
+        if (!local) holder.position.y += Math.sin(t * 1.1) * 0.05 * free * unit;
         hinge.rotation.x = lerp(Math.PI / 2 - 0.02, -0.3, open);
 
         shadow.position.set(holder.position.x, holder.position.y - 1.25 * unit, -2);
-        shadow.scale.set(4.6 * unit, 1.3 * unit, 1);
+        shadow.scale.set((local ? 3.6 : 4.6) * unit, 1.3 * unit, 1);
         // sombra só no topo: nas paradas (Tecnologias, Projetos) ela cairia por cima dos cartões
         const atTop = from === stops[0] ? 1 - es : 0;
         shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
-        renderer.render(scene, camera);
+        // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
+        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}` : "";
+        if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }
         if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
       };
       raf = requestAnimationFrame(tick);

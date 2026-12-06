@@ -408,8 +408,8 @@
 .notebookDock { flex: none; width: 200px; aspect-ratio: 1.25; align-self: center; }
 .techSection .skillStrip { margin: 0; }
 @media (max-width: 760px) {
-  /* celular: à direita do botão "Mostrar tudo", no vão antes das tecnologias (longe do título e da linha da seção) */
-  .notebookDock { position: absolute; right: 0; bottom: -40px; width: 100px; }
+  /* celular: canto superior direito de Tecnologias, ao lado de "Ferramentas do dia a dia" (abaixo da linha da seção) */
+  .notebookDock { position: absolute; top: -72px; right: 0; width: 100px; }
 }
 /* Projetos em destaque: o título fica fixo no alto enquanto a pilha sobe (featured-stack.js mede a altura dele em --head) */
 .featuredPin > .sectionHeading { position: sticky; z-index: 0; top: 0; margin-bottom: 30px; padding-top: 26px; }

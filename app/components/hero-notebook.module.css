@@ -1,6 +1,8 @@
 /* Tela do notebook 3D (hero-notebook.js): cobre a janela, não recebe clique e fica abaixo do cabeçalho. */
 .canvas { position: fixed; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
 .canvas[data-on] { opacity: 1; }
+/* Celular: quadro pequeno preso à página (o JS dá tamanho e posição com transform); rola junto com o texto */
+.canvas.local { position: absolute; inset: auto; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   .canvas { display: none; }
 }
