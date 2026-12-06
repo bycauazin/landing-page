@@ -358,16 +358,38 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
           if (scroll < begin) { from = to = stops[j - 1]; break; }
           if (scroll < end) { from = stops[j - 1]; to = stops[j]; e = clamp((scroll - begin) / (end - begin)); break; }
         }
-        const es = smooth(e);
-        const sizeNow = Math.exp(lerp(Math.log(Math.max(from.size, 30)), Math.log(Math.max(to.size, 30)), es));
+        let es = smooth(e);
+        let sizeNow = Math.exp(lerp(Math.log(Math.max(from.size, 30)), Math.log(Math.max(to.size, 30)), es));
         const fromY = from === to ? from.y : Math.max(from.y, -H * 0.2);
         const toY = from === to ? to.y : Math.min(to.y, H * 1.2);
 
         const k = enterAt < 0 ? 0 : clamp((t - enterAt) / 1.3);
         const open = enterAt < 0 ? 0 : smooth(clamp((t - enterAt - 0.55) / 1.1));
         const drop = 1 - backOut(k);
-        const sx = lerp(from.x, to.x, es);
-        const sy = lerp(fromY, toY, es) - drop * H * 0.9;
+        let sx = lerp(from.x, to.x, es);
+        let sy = lerp(fromY, toY, es);
+        if (local && stops.length > 1) {
+          // Celular: os botões ocupam a largura toda, então o voo não corta a tela na diagonal.
+          // Sai do topo pela lateral direita (na altura em que está) e entra de novo pela direita
+          // já na altura de Tecnologias, sem passar por cima de botões, textos ou da linha da seção.
+          const start = stops[0];
+          const dock = stops[stops.length - 1];
+          const away = (size) => W + size * 0.75;
+          const leave = smooth(clamp((window.scrollY - (start.doc - H * 0.5)) / (H * 0.3)));
+          const arrive = smooth(clamp((window.scrollY - (dock.doc - H * 0.95)) / (H * 0.35)));
+          if (arrive > 0) {
+            sizeNow = dock.size;
+            sx = lerp(away(sizeNow), dock.x, arrive);
+            sy = dock.y;
+            es = 0.5 + arrive * 0.5;
+          } else {
+            sizeNow = start.size;
+            sx = lerp(start.x, away(sizeNow), leave);
+            sy = start.y;
+            es = leave * 0.5;
+          }
+        }
+        sy -= drop * H * 0.9;
         let unit;
         if (local) {
           // posição na página (não na tela) e tamanho por CSS; o notebook fica centrado no quadro
@@ -397,7 +419,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         shadow.position.set(holder.position.x, holder.position.y - 1.25 * unit, -2);
         shadow.scale.set((local ? 3.6 : 4.6) * unit, 1.3 * unit, 1);
         // sombra só no topo: nas paradas (Tecnologias, Projetos) ela cairia por cima dos cartões
-        const atTop = from === stops[0] ? 1 - es : 0;
+        const atTop = local ? Math.max(0, 1 - es * 2) : from === stops[0] ? 1 - es : 0;
         shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
         const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}` : "";
