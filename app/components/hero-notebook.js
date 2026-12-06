@@ -8,7 +8,8 @@ import styles from "./hero-notebook.module.css";
  * Notebook 3D do topo da home (three.js, carregado só no navegador com import()).
  * - Entra uma vez: cai do alto e abre a tampa, mostrando a foto na tela. Espera a cortina da abertura (site-intro.js).
  * - Computador: inclina para o lado do mouse. Celular: balança de leve sozinho.
- * - Rolagem: sai do lugar da foto (`anchor`) e voa girando até o título de Projetos (`dock`), onde pousa pequeno.
+ * - Rolagem: ao passar de certos pontos, sai do lugar da foto (`anchor`) e voa girando até as paradas (`dock`).
+ *   O voo tem tempo próprio (não fica preso à rolagem): começa e termina sozinho; rolar para cima faz a volta.
  * - Leve: só desenha enquanto aparece e com a aba visível; resolução limitada (1,75 computador, 1,25 celular);
  *   30 quadros por segundo no celular; materiais simples (MeshStandardMaterial), sem sombra em tempo real.
  * - Com "reduzir movimento", ou se o WebGL falhar, nada carrega e a foto de sempre continua no lugar.
@@ -321,6 +322,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       let marked = false;
       let lastKey = "";
       let lastTransform = "";
+      const flight = { pos: -1, from: 0, target: 0, start: 0, dur: 0 };
       const tick = (nowMs) => {
         raf = requestAnimationFrame(tick);
         if (document.hidden) return;
@@ -340,54 +342,73 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
           const r = element.getBoundingClientRect();
           return { x: r.left + r.width / 2, y: r.top + r.height / 2, doc: r.top + r.height / 2 + scroll, size: index === 0 ? Math.min(r.width, r.height) * (fine ? 1.05 : 1.12) : r.width };
         });
-        let from = stops[stops.length - 1];
-        let to = from;
-        let e = 0;
-        for (let j = 1; j < stops.length; j++) {
-          // Topo → Tecnologias: voo longo (até 90% da altura da tela de rolagem), chegando com a parada no meio da tela.
-          // Depois: fica parado na parada enquanto ela sobe 30% da tela, e só então voa (80% da tela de rolagem).
-          let begin;
-          let end;
-          if (j === 1) {
-            end = stops[1].doc - H * 0.5;
-            begin = end - Math.min(H * 0.9, stops[1].doc - stops[0].doc);
-          } else {
-            begin = stops[j - 1].doc - H * 0.2;
-            end = begin + H * 0.8;
-          }
-          if (scroll < begin) { from = to = stops[j - 1]; break; }
-          if (scroll < end) { from = stops[j - 1]; to = stops[j]; e = clamp((scroll - begin) / (end - begin)); break; }
+        // O voo não é preso à rolagem: a rolagem só diz para onde ele deve ir (target) e ele vai sozinho,
+        // no tempo dele, até completar o trajeto. Voltar a rolagem para cima faz o caminho de volta.
+        // Cada gatilho tem uma folga (10% da tela) para não ficar indo e voltando perto do ponto.
+        // Computador: posição 0 = topo, 1 = Tecnologias, 2 = Projetos.
+        //   Vai para Tecnologias quando ela passa de 85% da tela; para Projetos quando Tecnologias sobe até 20%.
+        // Celular: 0 = topo, 0,5 = fora da tela pela direita, 1 = Tecnologias.
+        //   Sai quando o espaço do topo sobe até 35% da tela; entra quando Tecnologias chega a 80%.
+        const steps = local
+          ? [[stops[0].y, 0.35], [stops[stops.length - 1].y, 0.8]]
+          : stops.slice(1).map((stop, index) => [stops[1].y, index === 0 ? 0.85 : 0.2]);
+        const unitStep = local ? 0.5 : 1;
+        // em sequência: um gatilho só vale se os anteriores também valem (voltou o topo, volta para o topo)
+        let target = 0;
+        for (let index = 0; index < steps.length; index++) {
+          const [y, at] = steps[index];
+          const reached = flight.target >= (index + 1) * unitStep - 1e-6;
+          if (!(y < H * (at + (reached ? 0.1 : 0)))) break;
+          target = (index + 1) * unitStep;
         }
-        let es = smooth(e);
-        let sizeNow = Math.exp(lerp(Math.log(Math.max(from.size, 30)), Math.log(Math.max(to.size, 30)), es));
-        const fromY = from === to ? from.y : Math.max(from.y, -H * 0.2);
-        const toY = from === to ? to.y : Math.min(to.y, H * 1.2);
+        if (flight.pos < 0) { flight.pos = flight.from = flight.target = target; } // abriu a página já no meio: sem voo
+        if (target !== flight.target) {
+          flight.from = flight.pos;
+          flight.target = target;
+          flight.start = t;
+          // computador: 1,4 s por trecho; celular: 0,6 s para sair e 0,6 s para entrar
+          flight.dur = Math.min(2.2, Math.max(0.45, Math.abs(target - flight.from) * (local ? 1.2 : 1.4)));
+        }
+        const f = flight.dur ? clamp((t - flight.start) / flight.dur) : 1;
+        flight.pos = lerp(flight.from, flight.target, f < 0.5 ? 4 * f ** 3 : 1 - (-2 * f + 2) ** 3 / 2);
 
         const k = enterAt < 0 ? 0 : clamp((t - enterAt) / 1.3);
         const open = enterAt < 0 ? 0 : smooth(clamp((t - enterAt - 0.55) / 1.1));
         const drop = 1 - backOut(k);
-        let sx = lerp(from.x, to.x, es);
-        let sy = lerp(fromY, toY, es);
-        if (local && stops.length > 1) {
+        let es;
+        let sizeNow;
+        let sx;
+        let sy;
+        let from = stops[0];
+        if (local) {
           // Celular: os botões ocupam a largura toda, então o voo não corta a tela na diagonal.
           // Sai do topo pela lateral direita (na altura em que está) e entra de novo pela direita
           // já na altura de Tecnologias, sem passar por cima de botões, textos ou da linha da seção.
           const start = stops[0];
           const dock = stops[stops.length - 1];
           const away = (size) => W + size * 0.75;
-          const leave = smooth(clamp((window.scrollY - (start.doc - H * 0.5)) / (H * 0.3)));
-          const arrive = smooth(clamp((window.scrollY - (dock.doc - H * 0.95)) / (H * 0.35)));
-          if (arrive > 0) {
+          es = clamp(flight.pos);
+          if (es > 0.5) {
             sizeNow = dock.size;
-            sx = lerp(away(sizeNow), dock.x, arrive);
+            sx = lerp(away(sizeNow), dock.x, (es - 0.5) * 2);
             sy = dock.y;
-            es = 0.5 + arrive * 0.5;
           } else {
             sizeNow = start.size;
-            sx = lerp(start.x, away(sizeNow), leave);
+            sx = lerp(start.x, away(sizeNow), es * 2);
             sy = start.y;
-            es = leave * 0.5;
           }
+        } else {
+          const i = Math.max(0, Math.min(Math.floor(flight.pos), stops.length - 2));
+          from = stops[i];
+          const to = stops[Math.min(i + 1, stops.length - 1)];
+          es = clamp(flight.pos - i);
+          // parada abaixo da tela (Projetos ainda não subiu): espera na parte de baixo e sobe junto quando ela chegar
+          const restY = (stop, index) => (index === 0 ? stop.y : Math.min(stop.y, H - stop.size * 0.55));
+          const fromY = Math.max(restY(from, i), -H * 0.2);
+          const toY = restY(to, i + 1);
+          sizeNow = Math.exp(lerp(Math.log(Math.max(from.size, 30)), Math.log(Math.max(to.size, 30)), es));
+          sx = lerp(from.x, to.x, es);
+          sy = lerp(fromY, toY, es);
         }
         sy -= drop * H * 0.9;
         let unit;

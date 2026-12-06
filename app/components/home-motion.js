@@ -121,7 +121,8 @@ export default function HomeMotion() {
         gsap.timeline({ scrollTrigger: { trigger: socials, start: "top 78%", once: true } })
           .from(all("#socials-title [data-motion-line]"), { yPercent: 110, autoAlpha: 0, stagger: 0.12, duration: 0.76, ease: "power4.out" })
           .from(find(`.${styles.socialsSubtitle}`), { y: 14, autoAlpha: 0, duration: 0.5 }, "-=0.38")
-          .from(all("[data-motion-social-link]"), { x: -20, opacity: 0, stagger: 0.1, duration: 0.58, ease: "power3.out" }, "-=0.1");
+          // fromTo com fim explícito: com .from os cartões às vezes ficavam parados 20px à esquerda
+          .fromTo(all("[data-motion-social-link]"), { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.1, duration: 0.58, ease: "power3.out", clearProps: "transform" }, "-=0.1");
 
         const contact = find("[data-motion-contact]");
         gsap.timeline({ scrollTrigger: { trigger: contact, start: "top 76%", once: true } })
