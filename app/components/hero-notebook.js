@@ -175,6 +175,21 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       const BW = 3.2, BD = 2.2, BT = 0.12, LH = 2.1, LT = 0.07;
       const alu = new THREE.MeshStandardMaterial({ color: 0xbcc5cc, metalness: 0.85, roughness: 0.34 });
       const dark = new THREE.MeshStandardMaterial({ color: 0x0d1317, roughness: 0.55 });
+      const padMat = new THREE.MeshStandardMaterial({ color: 0xa7b1b8, metalness: 0.6, roughness: 0.45 });
+      // tema claro: corpo grafite (o prateado sumia no fundo claro); tema escuro: prateado
+      let themeKey = "";
+      const paintBody = () => {
+        const light = document.documentElement.dataset.theme === "light";
+        alu.color.setHex(light ? 0x3b4148 : 0xbcc5cc);
+        alu.metalness = light ? 0.7 : 0.85;
+        alu.roughness = light ? 0.42 : 0.34;
+        padMat.color.setHex(light ? 0x4a5159 : 0xa7b1b8);
+        themeKey = light ? "l" : "d";
+      };
+      paintBody();
+      const themeWatch = new MutationObserver(paintBody);
+      themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      cleanups.push(() => themeWatch.disconnect());
 
       const holder = new THREE.Group();
       const lean = new THREE.Group();
@@ -197,7 +212,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       keyboard.rotation.x = -Math.PI / 2;
       keyboard.position.set(0, BT / 2 + 0.021, -0.3);
       body.add(keyboard);
-      const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.62), new THREE.MeshStandardMaterial({ color: 0xa7b1b8, metalness: 0.6, roughness: 0.45 }));
+      const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.62), padMat);
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(0, BT / 2 + 0.021, 0.68);
       body.add(pad);
@@ -443,7 +458,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         const atTop = local ? Math.max(0, 1 - es * 2) : from === stops[0] ? 1 - es : 0;
         shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
-        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}` : "";
+        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}` : "";
         if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }
         if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
       };
