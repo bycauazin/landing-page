@@ -409,7 +409,7 @@
 .techSection .skillStrip { margin: 0; }
 @media (max-width: 760px) {
   /* celular: canto superior direito de Tecnologias, ao lado de "Ferramentas do dia a dia" (abaixo da linha da seção) */
-  .notebookDock { position: absolute; top: -72px; right: 0; width: 100px; }
+  .notebookDock { position: absolute; top: -56px; right: 0; width: 94px; }
 }
 /* Projetos em destaque: o título fica fixo no alto enquanto a pilha sobe (featured-stack.js mede a altura dele em --head) */
 .featuredPin > .sectionHeading { position: sticky; z-index: 0; top: 0; margin-bottom: 30px; padding-top: 26px; }
@@ -424,4 +424,12 @@
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   .notebookHeroSlot { display: block; width: 100%; height: 180px; margin: 18px 0 8px; pointer-events: none; }
   .page[data-notebook="on"] .heroVisual { display: none; }
+}
+/* Celular: os dois botões do topo lado a lado (sobra espaço para o notebook 3D acima deles) */
+@media (max-width: 760px) {
+  .heroActions { flex-wrap: nowrap; gap: 8px; }
+  .heroActions > a { flex: 0 1 auto; justify-content: center; gap: 8px; padding: 14px 15px; white-space: nowrap; }
+}
+@media (max-width: 350px) {
+  .heroActions { flex-wrap: wrap; }
 }
