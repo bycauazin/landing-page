@@ -121,3 +121,15 @@ body:has([data-home-motion]) {
     padding-bottom: 84px;
   }
 }
+
+/* Troca de tema e de idioma "em círculo" (app/i18n/view-transition.js): sem o esmaecer padrão,
+   a página nova aparece só pelo círculo que cresce do botão. */
+html[data-reveal]::view-transition-old(root),
+html[data-reveal]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-reveal]::view-transition-new(root) { z-index: 2; }
+
+/* Em inglês, a página espera o React trocar os textos (o HTML exportado é em português). A abertura continua visível. */
+html[data-lang-pending] body { visibility: hidden; }
+html[data-lang-pending] [data-site-intro] { visibility: visible; }
+/* Texto nos dois idiomas no HTML (só onde aparece antes do React, como a abertura). */
+html[data-lang="en"] [data-pt], html:not([data-lang="en"]) [data-en] { display: none; }

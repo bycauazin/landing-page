@@ -103,12 +103,13 @@ function drawScreen(ctx, photo) {
   ctx.fillText("Cauã", tx - 6, 330);
   ctx.fillStyle = "rgba(200,223,234,0.75)";
   ctx.font = `500 40px ${sans}`;
-  ctx.fillText("desenvolvedor & professor", tx, 400);
+  const en = document.documentElement.dataset.lang === "en"; // a tela imita o topo da home, no idioma do site
+  ctx.fillText(en ? "developer & teacher" : "desenvolvedor & professor", tx, 400);
   ctx.fillStyle = ACCENT;
   ctx.beginPath(); ctx.roundRect(tx, 450, 430, 72, 36); ctx.fill();
   ctx.fillStyle = NAVY;
   ctx.font = `700 30px ${sans}`;
-  ctx.fillText("Falar sobre um projeto ↗", tx + 32, 497);
+  ctx.fillText(en ? "Talk about a project ↗" : "Falar sobre um projeto ↗", tx + 32, 497);
   ctx.fillStyle = "rgba(200,223,234,0.16)";
   [[0, 420], [0, 300], [40, 360], [40, 240], [0, 330]].forEach(([indent, width], i) => { ctx.beginPath(); ctx.roundRect(tx + indent, 580 + i * 34, width, 14, 7); ctx.fill(); });
   ctx.fillStyle = ACCENT;
@@ -178,6 +179,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       const padMat = new THREE.MeshStandardMaterial({ color: 0xa7b1b8, metalness: 0.6, roughness: 0.45 });
       // tema claro: corpo grafite (o prateado sumia no fundo claro); tema escuro: prateado
       let themeKey = "";
+      let langKey = document.documentElement.dataset.lang ?? "";
       const paintBody = () => {
         const light = document.documentElement.dataset.theme === "light";
         alu.color.setHex(light ? 0x3b4148 : 0xbcc5cc);
@@ -244,6 +246,10 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       photo.src = "/foto-perfil.jpg";
       paintScreen();
       document.fonts?.ready.then(paintScreen);
+      // troca de idioma: redesenha a tela (langKey entra na chave de redesenho do celular)
+      const langWatch = new MutationObserver(() => { langKey = document.documentElement.dataset.lang ?? ""; paintScreen(); });
+      langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+      cleanups.push(() => langWatch.disconnect());
 
       // logo na tampa, por fora
       const logoImg = new Image();
@@ -458,7 +464,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         const atTop = local ? Math.max(0, 1 - es * 2) : from === stops[0] ? 1 - es : 0;
         shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
-        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}` : "";
+        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}` : "";
         if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }
         if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
       };

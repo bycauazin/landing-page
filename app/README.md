@@ -2,6 +2,8 @@
 
 A home usa [page.js](page.js), [page.module.css](page.module.css) e os [componentes compartilhados](components/README.md). [layout.js](layout.js) e [globals.css](globals.css) definem a estrutura e os temas. O [catálogo](projetos/README.md) usa os dados de [projects.js](data/projects.js).
 
+O site tem português e inglês (seletor PT | EN no cabeçalho; [i18n/](i18n/README.md)). Os textos em inglês ficam ao lado dos em português, com `t("pt", "en")`.
+
 A marca visível é **bycauãzin** no site e nos metadados. Consulte o [guia da marca](../brand/README.md#nome-e-abreviação) para a grafia da assinatura e dos endereços.
 
 ## Título da home

@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { categoryLabels, projects, statusLabels } from "../data/projects";
+import { projects } from "../data/projects";
+import { localizeProject, useProjectLabels } from "../data/projects-i18n";
+import { useLang, useT } from "../i18n/use-lang";
 import TechnologyIcon from "./technology-icon";
 import styles from "./project-ring.module.css";
 
@@ -24,6 +26,10 @@ export default function ProjectRing() {
   const stageRef = useRef(null);
   const ringRef = useRef(null);
   const [front, setFront] = useState(0);
+  const lang = useLang();
+  const t = useT();
+  const { categoryLabels, statusLabels } = useProjectLabels();
+  const list = others.map((project) => localizeProject(project, lang));
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -167,20 +173,20 @@ export default function ProjectRing() {
     };
   }, []);
 
-  const current = others[front];
+  const current = list[front];
   return (
     <div className={styles.wrap}>
       <div className={styles.heading}>
-        <h3>Mais projetos</h3>
-        <p>Arraste a roda para girar e veja o resumo de cada projeto.</p>
+        <h3>{t("Mais projetos", "More projects")}</h3>
+        <p>{t("Arraste a roda para girar e veja o resumo de cada projeto.", "Drag the wheel to spin it and see a summary of each project.")}</p>
       </div>
       <div className={styles.layout}>
         <div className={styles.wheel}>
-          <div className={styles.stage} ref={stageRef} role="group" aria-roledescription="carrossel" aria-label="Mais projetos">
+          <div className={styles.stage} ref={stageRef} role="group" aria-roledescription={t("carrossel", "carousel")} aria-label={t("Mais projetos", "More projects")}>
             <ul className={styles.ring} ref={ringRef}>
-              {others.map((project) => (
+              {list.map((project) => (
                 <li className={styles.item} key={project.slug}>
-                  <Link className={styles.card} href={`/projetos/${project.slug}`} draggable={false} aria-label={`${project.title}. Ver página do projeto.`}>
+                  <Link className={styles.card} href={`/projetos/${project.slug}`} draggable={false} aria-label={`${project.title}. ${t("Ver página do projeto.", "See the project page.")}`}>
                     <span className={styles.shot}>
                       {project.image
                         ? <Image src={project.image} alt="" width={640} height={400} sizes="280px" draggable={false} />
@@ -196,9 +202,9 @@ export default function ProjectRing() {
             </ul>
           </div>
           <div className={styles.controls} data-ring-controls="">
-            <button type="button" data-ring-step="-1" aria-label="Projeto anterior">←</button>
+            <button type="button" data-ring-step="-1" aria-label={t("Projeto anterior", "Previous project")}>←</button>
             <span className={styles.dots} aria-hidden="true">{others.map((project, index) => <i className={index === front ? styles.dotOn : ""} key={project.slug} />)}</span>
-            <button type="button" data-ring-step="1" aria-label="Próximo projeto">→</button>
+            <button type="button" data-ring-step="1" aria-label={t("Próximo projeto", "Next project")}>→</button>
           </div>
         </div>
         <article className={styles.summary} aria-live="polite" key={current.slug}>
@@ -209,7 +215,7 @@ export default function ProjectRing() {
           <h4>{current.title}</h4>
           <p>{current.description}</p>
           <div className={styles.summaryTech}>{current.technologies.slice(0, 6).map((id) => <TechnologyIcon className={styles.techPill} technology={id} size="sm" showLabel key={id} />)}</div>
-          <Link className={styles.summaryLink} href={`/projetos/${current.slug}`}>Ver o projeto <span aria-hidden="true">→</span></Link>
+          <Link className={styles.summaryLink} href={`/projetos/${current.slug}`}>{t("Ver o projeto", "See the project")} <span aria-hidden="true">→</span></Link>
         </article>
       </div>
     </div>

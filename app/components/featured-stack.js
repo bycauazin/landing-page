@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { categoryLabels, projects, statusLabels } from "../data/projects";
+import { projects } from "../data/projects";
+import { useProjectLabels, useProjects } from "../data/projects-i18n";
+import { useT } from "../i18n/use-lang";
 import TechnologyIcon from "./technology-icon";
 import styles from "./featured-stack.module.css";
 
@@ -19,6 +21,10 @@ const featured = projects
 
 export default function FeaturedStack() {
   const listRef = useRef(null);
+  const t = useT();
+  const all = useProjects();
+  const { categoryLabels, statusLabels } = useProjectLabels();
+  const items = featured.map((project) => all.find((item) => item.slug === project.slug));
 
   // Os cartões grudam logo abaixo do título fixo de "Projetos em destaque" (irmão anterior da lista).
   useEffect(() => {
@@ -72,13 +78,13 @@ export default function FeaturedStack() {
   }, []);
 
   return (
-    <ol className={styles.stack} ref={listRef} aria-label="Projetos em destaque">
-      {featured.map((project, index) => (
+    <ol className={styles.stack} ref={listRef} aria-label={t("Projetos em destaque", "Featured projects")}>
+      {items.map((project, index) => (
         <li className={styles.item} style={{ "--i": index }} data-stack-card="" key={project.slug}>
-          <Link className={styles.card} href={`/projetos/${project.slug}`} aria-label={`${project.title}. Ver página do projeto.`}>
+          <Link className={styles.card} href={`/projetos/${project.slug}`} aria-label={`${project.title}. ${t("Ver página do projeto.", "See the project page.")}`}>
             <figure className={styles.shot}>
               {project.image
-                ? <Image src={project.image} alt={`Tela do ${project.title}`} width={1280} height={800} sizes="(max-width: 760px) 100vw, 640px" />
+                ? <Image src={project.image} alt={`${t("Tela do", "Screenshot of")} ${project.title}`} width={1280} height={800} sizes="(max-width: 760px) 100vw, 640px" />
                 : <span className={styles.icons}>{project.technologies.slice(0, 4).map((id) => <TechnologyIcon technology={id} size="lg" key={id} />)}</span>}
             </figure>
             <div className={styles.copy}>
@@ -89,7 +95,7 @@ export default function FeaturedStack() {
               <h3>{project.title}</h3>
               <p>{project.description}</p>
               <div className={styles.tags}>{project.technologies.slice(0, 6).map((id) => <TechnologyIcon className={styles.tag} technology={id} size="sm" showLabel key={id} />)}</div>
-              <span className={styles.more}>Ver o projeto <span aria-hidden="true">→</span></span>
+              <span className={styles.more}>{t("Ver o projeto", "See the project")} <span aria-hidden="true">→</span></span>
             </div>
           </Link>
         </li>

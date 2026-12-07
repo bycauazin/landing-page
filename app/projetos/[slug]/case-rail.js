@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import chrome from "./case-chrome.module.css";
+import { useLang } from "../../i18n/use-lang";
 import { ICONS, findIcon, iconFor } from "./case-icons";
 
 
 // Paradas da barra: o hero (Início) e as seções com título ou nome explícito.
 // O nome é o "chapéu" curto do título (ex.: "O problema"); sem ele, o próprio título.
-function findSections(main) {
+function findSections(main, lang) {
   const [hero, ...rest] = main.querySelectorAll(":scope > section");
-  const stops = hero ? [{ el: hero, label: "Início", icon: "start" }] : [];
+  const stops = hero ? [{ el: hero, label: lang === "en" ? "Top" : "Início", icon: "start" }] : [];
   rest.forEach((section) => {
     const explicitLabel = section.dataset.rail;
     if (!explicitLabel && !section.hasAttribute("aria-labelledby")) return;
@@ -38,18 +39,19 @@ export default function CaseRail({ fitSelector, controlsCaseActions = true }) {
   const [progress, setProgress] = useState(0);
   const [fits, setFits] = useState(false);
   const els = useRef([]);
+  const lang = useLang();
 
   useEffect(() => {
     const main = document.querySelector("main");
     if (!main) return undefined;
-    // lê as seções no quadro seguinte, com a página já montada
+    // lê as seções no quadro seguinte, com a página já montada (e de novo ao trocar o idioma)
     const frame = requestAnimationFrame(() => {
-      const found = findSections(main);
+      const found = findSections(main, lang);
       els.current = found.map((s) => s.el);
       setSections(found.map(({ label, icon }) => ({ label, icon })));
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [lang]);
 
   const measure = useCallback(() => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -105,7 +107,7 @@ export default function CaseRail({ fitSelector, controlsCaseActions = true }) {
   };
 
   return (
-    <nav className={chrome.rail} aria-label="Seções da página">
+    <nav className={chrome.rail} aria-label={lang === "en" ? "Page sections" : "Seções da página"}>
       <ul style={{ "--active": active }}>
         <li className={chrome.railMarker} aria-hidden="true" />
         {sections.map((s, i) => (

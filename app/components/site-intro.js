@@ -85,7 +85,7 @@ export default function SiteIntro() {
   const before = new Map(frame > 0 ? FRAMES[frame - 1][1] : []);
 
   return (
-    <div className={styles.intro} data-phase={phase} aria-hidden="true">
+    <div className={styles.intro} data-phase={phase} data-site-intro="" aria-hidden="true">
       <span className={styles.corner}>~/{brand}</span>
       <div className={styles.stack}>
         <div className={styles.markWrap}>
@@ -99,9 +99,10 @@ export default function SiteIntro() {
           ))}
           <span className={styles.caret} />
         </p>
-        <p className={styles.tagline}>{"// desenvolvedor & professor"}</p>
+        {/* a abertura aparece antes do React: os dois idiomas vão no HTML e o CSS mostra o do data-lang */}
+        <p className={styles.tagline}><span data-pt="">{"// desenvolvedor & professor"}</span><span data-en="">{"// developer & teacher"}</span></p>
       </div>
-      <span className={styles.hint}>clique para pular</span>
+      <span className={styles.hint}><span data-pt="">clique para pular</span><span data-en="">click to skip</span></span>
       <span className={styles.progress} />
     </div>
   );

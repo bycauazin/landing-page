@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "../i18n/use-lang";
 import styles from "./social-video.module.css";
 
 // Vídeo do post "Sobre mim". Coloque o arquivo em /public com o nome abaixo.
@@ -23,6 +24,7 @@ const Icon = ({ children }) => (
 );
 
 export default function SocialVideo() {
+  const t = useT();
   const wrapperRef = useRef(null);
   const videoRef = useRef(null);
   const hideTimer = useRef(null);
@@ -64,7 +66,7 @@ export default function SocialVideo() {
   }, [failed]);
 
   if (failed) {
-    return <Image src={POSTER_SRC} alt="Cauã criando conteúdo para redes sociais" fill sizes="(max-width: 760px) 100vw, 430px" />;
+    return <Image src={POSTER_SRC} alt={t("Cauã criando conteúdo para redes sociais", "Cauã creating content for social media")} fill sizes="(max-width: 760px) 100vw, 430px" />;
   }
 
   const video = () => videoRef.current;
@@ -149,7 +151,7 @@ export default function SocialVideo() {
         disablePictureInPicture
         controlsList="nodownload noplaybackrate nofullscreen"
         preload="metadata"
-        aria-label="Vídeo de Cauã criando conteúdo para redes sociais"
+        aria-label={t("Vídeo de Cauã criando conteúdo para redes sociais (em português)", "Video of Cauã creating content for social media (in Portuguese)")}
         onError={() => setFailed(true)}
         onPlay={() => { setPlaying(true); scheduleHide(); }}
         onPause={() => setPlaying(false)}
@@ -162,13 +164,13 @@ export default function SocialVideo() {
       <button className={styles.surface} type="button" tabIndex={-1} aria-hidden="true" onPointerUp={handleSurface} />
 
       {!playing && (
-        <button className={styles.bigPlay} type="button" onClick={togglePlay} aria-label="Reproduzir vídeo">
+        <button className={styles.bigPlay} type="button" onClick={togglePlay} aria-label={t("Reproduzir vídeo", "Play video")}>
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
         </button>
       )}
 
       {/* Quando os controles estão escondidos, só o botão de som fica visível. */}
-      <button className={styles.quickMute} type="button" onClick={toggleMute} aria-label={muted ? "Ativar som" : "Desativar som"} tabIndex={controlsShown ? -1 : 0}>
+      <button className={styles.quickMute} type="button" onClick={toggleMute} aria-label={muted ? t("Ativar som", "Unmute") : t("Desativar som", "Mute")} tabIndex={controlsShown ? -1 : 0}>
         <Icon><path d="M11 5 6 9H2v6h4l5 4V5z" />{muted ? <path d="m22 9-6 6M16 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}</Icon>
       </button>
 
@@ -182,30 +184,30 @@ export default function SocialVideo() {
           value={current}
           onChange={(event) => seekTo(event.target.value)}
           style={{ "--progress": `${progress}%` }}
-          aria-label="Posição do vídeo"
+          aria-label={t("Posição do vídeo", "Video position")}
           aria-valuetext={`${formatTime(current)} de ${formatTime(duration)}`}
           tabIndex={controlsShown ? 0 : -1}
         />
         <div className={styles.bar}>
-          <button type="button" onClick={togglePlay} aria-label={playing ? "Pausar" : "Reproduzir"} tabIndex={controlsShown ? 0 : -1}>
+          <button type="button" onClick={togglePlay} aria-label={playing ? t("Pausar", "Pause") : t("Reproduzir", "Play")} tabIndex={controlsShown ? 0 : -1}>
             {playing
               ? <Icon><path d="M9 5v14M15 5v14" /></Icon>
               : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>}
           </button>
-          <button type="button" onClick={() => seekBy(-SEEK_STEP)} aria-label="Voltar 10 segundos" tabIndex={controlsShown ? 0 : -1}>
+          <button type="button" onClick={() => seekBy(-SEEK_STEP)} aria-label={t("Voltar 10 segundos", "Back 10 seconds")} tabIndex={controlsShown ? 0 : -1}>
             <Icon><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></Icon><span className={styles.stepLabel}>10</span>
           </button>
-          <button type="button" onClick={() => seekBy(SEEK_STEP)} aria-label="Avançar 10 segundos" tabIndex={controlsShown ? 0 : -1}>
+          <button type="button" onClick={() => seekBy(SEEK_STEP)} aria-label={t("Avançar 10 segundos", "Forward 10 seconds")} tabIndex={controlsShown ? 0 : -1}>
             <Icon><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></Icon><span className={styles.stepLabel}>10</span>
           </button>
           <span className={styles.time}>{formatTime(current)} <span>/ {formatTime(duration)}</span></span>
 
           <div className={styles.speedWrap}>
-            <button className={styles.speedButton} type="button" onClick={() => { setSpeedOpen(!speedOpen); showControls(); }} aria-haspopup="true" aria-expanded={speedOpen} aria-label={`Velocidade: ${formatSpeed(speed)}`} tabIndex={controlsShown ? 0 : -1}>
+            <button className={styles.speedButton} type="button" onClick={() => { setSpeedOpen(!speedOpen); showControls(); }} aria-haspopup="true" aria-expanded={speedOpen} aria-label={`${t("Velocidade", "Speed")}: ${formatSpeed(speed)}`} tabIndex={controlsShown ? 0 : -1}>
               {formatSpeed(speed)}
             </button>
             {speedOpen && (
-              <ul className={styles.speedMenu} role="menu" aria-label="Velocidade de reprodução">
+              <ul className={styles.speedMenu} role="menu" aria-label={t("Velocidade de reprodução", "Playback speed")}>
                 {SPEEDS.map((value) => (
                   <li key={value} role="none">
                     <button type="button" role="menuitemradio" aria-checked={value === speed} className={value === speed ? styles.speedActive : ""} onClick={() => chooseSpeed(value)}>
@@ -217,10 +219,10 @@ export default function SocialVideo() {
             )}
           </div>
 
-          <button type="button" onClick={toggleMute} aria-label={muted ? "Ativar som" : "Desativar som"} tabIndex={controlsShown ? 0 : -1}>
+          <button type="button" onClick={toggleMute} aria-label={muted ? t("Ativar som", "Unmute") : t("Desativar som", "Mute")} tabIndex={controlsShown ? 0 : -1}>
             <Icon><path d="M11 5 6 9H2v6h4l5 4V5z" />{muted ? <path d="m22 9-6 6M16 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />}</Icon>
           </button>
-          <button type="button" onClick={toggleFullscreen} aria-label="Tela cheia" tabIndex={controlsShown ? 0 : -1}>
+          <button type="button" onClick={toggleFullscreen} aria-label={t("Tela cheia", "Full screen")} tabIndex={controlsShown ? 0 : -1}>
             <Icon><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Icon>
           </button>
         </div>

@@ -4,6 +4,8 @@ import Link from "next/link";
 import BrandLogo from "../../components/brand-logo";
 import BrandName from "../../components/brand-name";
 import { useLightMode } from "../../components/use-theme";
+import LangToggle from "../../i18n/lang-toggle";
+import { useT } from "../../i18n/use-lang";
 import chrome from "./case-chrome.module.css";
 
 /**
@@ -13,13 +15,15 @@ import chrome from "./case-chrome.module.css";
  */
 export default function CaseHeader({ styles }) {
   const [lightMode, toggleTheme] = useLightMode();
-  const label = lightMode ? "Ativar tema escuro" : "Ativar tema claro";
+  const t = useT();
+  const label = lightMode ? t("Ativar tema escuro", "Switch to dark theme") : t("Ativar tema claro", "Switch to light theme");
 
   return (
     <header className={styles.header}>
-      <Link className={`${styles.brand} ${chrome.brand}`} href="/#projetos" aria-label="Voltar ao início"><BrandLogo className={chrome.brandMark} size={44} /><BrandName /></Link>
+      <Link className={`${styles.brand} ${chrome.brand}`} href="/#projetos" aria-label={t("Voltar ao início", "Back to home")}><BrandLogo className={chrome.brandMark} size={44} /><BrandName /></Link>
       <div className={chrome.headerActions}>
-        <Link className={styles.backLink} href="/projetos">← Todos os projetos</Link>
+        <Link className={styles.backLink} href="/projetos">← {t("Todos os projetos", "All projects")}</Link>
+        <LangToggle />
         <button className={chrome.themeToggle} type="button" onClick={toggleTheme} aria-label={label} title={label}>
           <span aria-hidden="true">{lightMode ? "☾" : "☼"}</span>
         </button>

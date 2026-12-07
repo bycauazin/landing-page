@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { revealFrom } from "../i18n/view-transition";
 import { THEME_KEY } from "./theme-script";
 
 // Tema claro/escuro compartilhado por todas as páginas (home, /projetos e estudos de caso).
@@ -16,11 +17,14 @@ const subscribe = (listener) => {
 
 export function useLightMode() {
   const theme = useSyncExternalStore(subscribe, read, () => "dark");
-  const toggle = useCallback(() => {
+  // Recebe o clique: o tema novo aparece num círculo que cresce a partir do botão (como no Telegram).
+  const toggle = useCallback((event) => {
     const next = read() === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(THEME_KEY, next); } catch { /* navegação privada: vale só nesta página */ }
-    listeners.forEach((listener) => listener());
+    revealFrom(event, () => {
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch { /* navegação privada: vale só nesta página */ }
+      listeners.forEach((listener) => listener());
+    });
   }, []);
   return [theme === "light", toggle];
 }

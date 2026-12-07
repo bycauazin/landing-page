@@ -56,14 +56,15 @@ Essa estrutura facilita a manutenção: um novo projeto pode ser cadastrado sem 
 brand/                       # Modelo da logo oficial e gerador de cores (mapa em brand/README.md)
 app/
 ├── components/              # Componentes reutilizáveis (mapa em app/components/README.md)
-├── data/projects.js         # Projetos, tecnologias e documentação
+├── data/projects.js         # Projetos, tecnologias e documentação (inglês em data/projects-en.js)
+├── i18n/                    # Idioma PT/EN e troca em círculo (mapa em app/i18n/README.md)
 ├── projetos/                # Catálogo de projetos (mapa em app/projetos/README.md)
 │   └── [slug]/              # Página individual de cada projeto e estudos de caso
 ├── layout.js                # Estrutura, metadados e tema salvo (claro/escuro)
 └── page.js                  # Página inicial
 ```
 
-O tema claro/escuro vale no site inteiro e fica guardado no navegador. Nas telas largas, a home, o catálogo e os estudos de caso usam o circuito decorativo à esquerda e uma barra de navegação por seções à direita. Os estudos de caso começam com "O projeto em um minuto" (em poucas palavras + parte técnica) e usam ícones no lugar de números.
+O tema claro/escuro e o idioma (português/inglês) valem no site inteiro e ficam guardados no navegador; a troca de tema e de idioma vem num círculo que cresce a partir do botão. `?lang=en` no endereço abre o site em inglês. Nas telas largas, a home, o catálogo e os estudos de caso usam o circuito decorativo à esquerda e uma barra de navegação por seções à direita. Os estudos de caso começam com "O projeto em um minuto" (em poucas palavras + parte técnica) e usam ícones no lugar de números.
 
 A home apresenta [aulas particulares](app/README.md#aulas-particulares) logo depois dos projetos em destaque.
 

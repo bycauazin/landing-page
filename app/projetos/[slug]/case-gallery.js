@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Icon } from "./case-icons";
+import { useT } from "../../i18n/use-lang";
 import styles from "./case-gallery.module.css";
 
 /**
@@ -12,6 +13,7 @@ import styles from "./case-gallery.module.css";
  */
 export default function CaseGallery({ screens, host, note }) {
   const [active, setActive] = useState(0);
+  const t = useT();
   const screen = screens[active];
 
   const onKey = (event) => {
@@ -24,7 +26,7 @@ export default function CaseGallery({ screens, host, note }) {
 
   return (
     <div className={styles.gallery}>
-      <div className={styles.tabs} role="tablist" aria-label="Telas do projeto" onKeyDown={onKey}>
+      <div className={styles.tabs} role="tablist" aria-label={t("Telas do projeto", "Project screens")} onKeyDown={onKey}>
         {screens.map((s, i) => (
           <button
             key={s.src}

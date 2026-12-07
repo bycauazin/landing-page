@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
-import { categoryLabels, getProject, statusLabels } from "../../data/projects";
+import { useProject, useProjectLabels } from "../../data/projects-i18n";
+import { useT } from "../../i18n/use-lang";
 import TechnologyIcon from "../../components/technology-icon";
 import styles from "./project.module.css";
 
@@ -15,12 +18,13 @@ export function ProjectTitle({ title, id = "project-title" }) {
 
 // Moldura de navegador no topo da página: a foto de capa do projeto ou uma tela recriada (children).
 export function HeroShot({ project, address, preview = false, children }) {
+  const t = useT();
   const host = address ?? (project.liveUrl ? project.liveUrl.replace(/^https?:\/\//, "") : project.title);
   return (
     <figure className={styles.heroShot}>
       <div className={styles.shotBar} aria-hidden="true"><i /><i /><i /><span>{host}</span></div>
-      {children ?? <Image src={project.image} alt={`Tela do ${project.title}`} width={1280} height={800} sizes="(max-width: 900px) 100vw, 520px" priority />}
-      {preview && <figcaption>Prévia do que já está pronto</figcaption>}
+      {children ?? <Image src={project.image} alt={`${t("Tela do", "Screenshot of")} ${project.title}`} width={1280} height={800} sizes="(max-width: 900px) 100vw, 520px" priority />}
+      {preview && <figcaption>{t("Prévia do que já está pronto", "A preview of what's already done")}</figcaption>}
     </figure>
   );
 }
@@ -28,7 +32,8 @@ export function HeroShot({ project, address, preview = false, children }) {
 // Topo padrão das páginas de projeto, usado também pelos estudos de caso escritos à mão.
 // title e summary trocam o texto do catálogo pelo do case; screen troca a foto por uma tela recriada.
 export default function CaseHero({ slug, title, summary, screen, address, titleId = "project-title" }) {
-  const project = getProject(slug);
+  const project = useProject(slug);
+  const { categoryLabels, statusLabels } = useProjectLabels();
   const status = statusLabels[project.status];
   const group = project.type === status ? project.group : `${project.group} · ${project.type}`;
   const hasShot = Boolean(screen || project.image);

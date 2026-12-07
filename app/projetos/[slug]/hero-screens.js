@@ -1,89 +1,101 @@
+"use client";
+
+import { L, useT } from "../../i18n/use-lang";
 import styles from "./hero-screens.module.css";
 
 // Telas recriadas para o topo dos estudos de caso sem print real. Nomes, datas e valores são fictícios.
 
 const links = [
-  { kind: "Empresa", target: "Acme Treinamentos", date: "31/12/2026", state: "active" },
-  { kind: "Tier", target: "Premium", date: "15/11/2026", state: "expired", note: "volta ao nível Padrão" },
-  { kind: "Turma", target: "Turma 2026.2", date: "20/12/2026", state: "active" },
-  { kind: "Módulo", target: "Excel avançado", date: "30/11/2026", state: "expired" },
+  { id: "company", kind: L("Empresa", "Company"), target: L("Acme Treinamentos", "Acme Training"), date: L("31/12/2026", "12/31/2026"), state: "active" },
+  { id: "tier", kind: L("Tier", "Tier"), target: L("Premium", "Premium"), date: L("15/11/2026", "11/15/2026"), state: "expired", note: L("volta ao nível Padrão", "back to the Standard tier") },
+  { id: "class", kind: L("Turma", "Class"), target: L("Turma 2026.2", "Class 2026.2"), date: L("20/12/2026", "12/20/2026"), state: "active" },
+  { id: "module", kind: L("Módulo", "Module"), target: L("Excel avançado", "Advanced Excel"), date: L("30/11/2026", "11/30/2026"), state: "expired" },
 ];
 
 export function ExpirationScreen() {
+  const t = useT();
   return (
-    <div className={styles.screen} role="img" aria-label="Tela recriada do cadastro de um aluno: quatro vínculos, cada um com a sua data de expiração; dois vencidos aparecem na simulação">
+    <div className={styles.screen} role="img" aria-label={t("Tela recriada do cadastro de um aluno: quatro vínculos, cada um com a sua data de expiração; dois vencidos aparecem na simulação", "Recreated student record screen: four enrollments, each with its own expiration date; two expired ones show up in the dry run")}>
       <div className={styles.screenHead}>
         <span className={styles.avatar} aria-hidden="true">AS</span>
-        <div><strong>Ana Souza</strong><small>Matrícula 10245 · cadastro ativo</small></div>
-        <span className={`${styles.pill} ${styles.pillOk}`}>Aluna ativa</span>
+        <div><strong>Ana Souza</strong><small>{t("Matrícula 10245 · cadastro ativo", "Student ID 10245 · active account")}</small></div>
+        <span className={`${styles.pill} ${styles.pillOk}`}>{t("Aluna ativa", "Active student")}</span>
       </div>
 
-      <p className={styles.caption}>Vínculos e validade</p>
+      <p className={styles.caption}>{t("Vínculos e validade", "Enrollments and expiration")}</p>
       <ul className={styles.links}>
         {links.map((link) => (
-          <li key={link.kind} className={link.state === "expired" ? styles.expired : ""}>
-            <span className={styles.kind}>{link.kind}</span>
-            <span className={styles.target}>{link.target}{link.note && <small>{link.note}</small>}</span>
-            <span className={styles.date}>{link.date}</span>
-            <span className={`${styles.pill} ${link.state === "expired" ? styles.pillOff : styles.pillOk}`}>{link.state === "expired" ? "Vencido" : "Ativo"}</span>
+          <li key={link.id} className={link.state === "expired" ? styles.expired : ""}>
+            <span className={styles.kind}>{t(link.kind)}</span>
+            <span className={styles.target}>{t(link.target)}{link.note && <small>{t(link.note)}</small>}</span>
+            <span className={styles.date}>{t(link.date)}</span>
+            <span className={`${styles.pill} ${link.state === "expired" ? styles.pillOff : styles.pillOk}`}>{link.state === "expired" ? t("Vencido", "Expired") : t("Ativo", "Active")}</span>
           </li>
         ))}
       </ul>
 
       <div className={styles.previewBar}>
-        <span><b aria-hidden="true" />Simulação: 2 vínculos vencidos, nada foi alterado</span>
-        <span className={styles.button}>Aplicar</span>
+        <span><b aria-hidden="true" />{t("Simulação: 2 vínculos vencidos, nada foi alterado", "Dry run: 2 expired enrollments, nothing changed")}</span>
+        <span className={styles.button}>{t("Aplicar", "Apply")}</span>
       </div>
     </div>
   );
 }
 
 const columns = ["A", "B", "C", "D", "E"];
-const header = ["Aluno", "Curso", "Progresso", "Acesso", "Situação"];
+const header = L(["Aluno", "Curso", "Progresso", "Acesso", "Situação"], ["Student", "Course", "Progress", "Access", "Status"]);
+// Situação: good | warn | bad (a cor da célula); o texto muda com o idioma.
 const rows = [
-  ["Ana Souza", "Excel avançado", "82%", "03/12", "Em dia"],
-  ["Bruno Lima", "Power BI", "45%", "28/11", "Atenção"],
-  ["Carla Dias", "Python", "100%", "02/12", "Concluído"],
-  ["Diego Alves", "SQL", "12%", "14/11", "Parado"],
-  ["Elisa Rocha", "JavaScript", "67%", "03/12", "Em dia"],
-  ["Fábio Nunes", "Excel avançado", "91%", "01/12", "Em dia"],
+  ["Ana Souza", L("Excel avançado", "Advanced Excel"), "82%", L("03/12", "12/03"), "good"],
+  ["Bruno Lima", "Power BI", "45%", L("28/11", "11/28"), "warn"],
+  ["Carla Dias", "Python", "100%", L("02/12", "12/02"), "done"],
+  ["Diego Alves", "SQL", "12%", L("14/11", "11/14"), "bad"],
+  ["Elisa Rocha", "JavaScript", "67%", L("03/12", "12/03"), "good"],
+  ["Fábio Nunes", L("Excel avançado", "Advanced Excel"), "91%", L("01/12", "12/01"), "good"],
 ];
-const situation = { "Em dia": styles.good, Concluído: styles.good, Atenção: styles.warn, Parado: styles.bad };
+const situation = {
+  good: [styles.good, L("Em dia", "On track")],
+  done: [styles.good, L("Concluído", "Completed")],
+  warn: [styles.warn, L("Atenção", "Needs attention")],
+  bad: [styles.bad, L("Parado", "Stalled")],
+};
 
 export function WorkbookScreen() {
+  const t = useT();
   return (
-    <div className={`${styles.screen} ${styles.sheet}`} role="img" aria-label="Planilha recriada com dados fictícios de alunos e cursos, gerada pela rotina e publicada no SharePoint">
+    <div className={`${styles.screen} ${styles.sheet}`} role="img" aria-label={t("Planilha recriada com dados fictícios de alunos e cursos, gerada pela rotina e publicada no SharePoint", "Recreated spreadsheet with made-up student and course data, generated by the job and published to SharePoint")}>
       <div className={styles.sheetTitle}>
         <b aria-hidden="true">X</b>
-        <span>dados_consolidados.xlsx</span>
-        <span className={`${styles.pill} ${styles.pillOk}`}>Publicado às 08:00</span>
+        <span>{t("dados_consolidados.xlsx", "consolidated_data.xlsx")}</span>
+        <span className={`${styles.pill} ${styles.pillOk}`}>{t("Publicado às 08:00", "Published at 8:00 AM")}</span>
       </div>
-      <div className={styles.formula}><i>fx</i><span>=SEERRO(PROCV(A2;relações!A:D;4;0);&quot;-&quot;)</span></div>
+      <div className={styles.formula}><i>fx</i><span>{t("=SEERRO(PROCV(A2;relações!A:D;4;0);\"-\")", "=IFERROR(VLOOKUP(A2,relations!A:D,4,0),\"-\")")}</span></div>
 
       <div className={styles.grid}>
         <span className={styles.corner} />
         {columns.map((column) => <span className={styles.colHead} key={column}>{column}</span>)}
         <span className={styles.rowHead}>1</span>
-        {header.map((cell) => <span className={styles.headCell} key={cell}>{cell}</span>)}
+        {t(header).map((cell) => <span className={styles.headCell} key={cell}>{cell}</span>)}
         {rows.map((row, index) => (
           <Row key={row[0]} number={index + 2} row={row} />
         ))}
       </div>
 
       <div className={styles.tabs}>
-        <span className={styles.tabActive}>alunos</span><span>cursos</span><span>relações</span><span>auxiliar</span>
+        {t(["alunos", "cursos", "relações", "auxiliar"], ["students", "courses", "relations", "helper"]).map((tab, index) => <span className={index === 0 ? styles.tabActive : undefined} key={tab}>{tab}</span>)}
       </div>
     </div>
   );
 }
 
 function Row({ number, row }) {
+  const t = useT();
   return (
     <>
       <span className={styles.rowHead}>{number}</span>
       {row.map((cell, index) => (
-        <span className={index === 4 ? `${styles.cell} ${situation[cell]}` : styles.cell} key={index}>
-          {index === 2 ? <><i style={{ width: cell }} aria-hidden="true" />{cell}</> : cell}
+        <span className={index === 4 ? `${styles.cell} ${situation[cell][0]}` : styles.cell} key={index}>
+          {index === 2 ? <><i style={{ width: cell }} aria-hidden="true" />{cell}</> : index === 4 ? t(situation[cell][1]) : t(cell)}
         </span>
       ))}
     </>

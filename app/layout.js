@@ -1,6 +1,8 @@
 import { Geist, Geist_Mono, Major_Mono_Display } from "next/font/google";
 import FloatingWhatsApp from "./components/floating-whatsapp";
 import { introScript } from "./components/intro-script";
+import { langScript } from "./i18n/lang-script";
+import LangSync from "./i18n/lang-sync";
 import SiteIntro from "./components/site-intro";
 import { themeScript } from "./components/theme-script";
 import "./globals.css";
@@ -56,14 +58,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    // suppressHydrationWarning: o script do <head> pode trocar o data-theme antes do React hidratar.
+    // suppressHydrationWarning: os scripts do <head> podem trocar data-theme, data-lang e lang antes do React hidratar.
     // data-scroll-behavior="smooth": no Next 16, faz a troca de página ignorar a rolagem suave (vai direto ao topo).
     <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: langScript }} />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
-      <body><SiteIntro />{children}<FloatingWhatsApp /></body>
+      <body><LangSync /><SiteIntro />{children}<FloatingWhatsApp /></body>
     </html>
   );
 }
