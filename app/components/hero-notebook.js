@@ -224,6 +224,10 @@ function drawScreen(ctx, photo) {
   ctx.beginPath(); ctx.roundRect(tx + 40, 614, 90, 14, 7); ctx.fill();
 }
 
+// ícones da dica de girar (traço fino, cor do texto)
+const ICON_MOUSE = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 6.5v3"/><path d="M3 21c2-1.4 4-1.4 6 0M21 21c-2-1.4-4-1.4-6 0"/></svg>`;
+const ICON_FINGER = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13V5.5a1.5 1.5 0 0 1 3 0V11l4.2.9a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.7H11a2 2 0 0 1-1.6-.8L6.3 15.3a1.4 1.4 0 0 1 2-2L9 14"/><path d="M4 6h2M18 6h2M5 3.5l1.2 1.2M19 3.5l-1.2 1.2"/></svg>`;
+
 export default function HeroNotebook({ anchorSelector, dockSelector }) {
   const canvasRef = useRef(null);
 
@@ -566,7 +570,18 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         canvas.parentNode.appendChild(hitEl);
         cleanups.push(() => hitEl.remove());
       }
+      // Dica discreta embaixo do notebook ("arraste para girar"): ícone de mouse no computador, de dedo no celular.
+      // Só aparece com ele parado e aberto no topo, e some de vez depois do primeiro giro.
+      const hintEl = document.createElement("div");
+      hintEl.className = `${styles.spinHint} ${local ? styles.local : ""}`;
+      hintEl.setAttribute("aria-hidden", "true");
+      hintEl.innerHTML = `${local ? ICON_FINGER : ICON_MOUSE}<span data-pt="">arraste para girar</span><span data-en="">drag to spin</span>`;
+      (local ? canvas.parentNode : document.body)?.appendChild(hintEl);
+      cleanups.push(() => hintEl.remove());
+      let spun = false;
+      let lastHint = "";
       const grab = (event) => {
+        spun = true;
         spin.drag = true; spin.lastX = event.clientX; spin.lastY = event.clientY; spin.id = event.pointerId; spin.vx = spin.vy = 0;
         document.documentElement.style.cursor = "grabbing";
       };
@@ -757,6 +772,16 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         // sombra só no topo: nas paradas (Tecnologias, Projetos) ela cairia por cima dos cartões
         const atTop = local ? Math.max(0, 1 - es * 2) : from === stops[0] ? 1 - es : 0;
         shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
+        // dica de girar: logo abaixo do notebook (computador: na tela; celular: na página, como o quadro)
+        const hintOn = !spun && open > 0.95 && atTop > 0.98 && free > 0.9;
+        const hx = local ? sx - page.getBoundingClientRect().left : sx;
+        const hy = (local ? sy - page.getBoundingClientRect().top : sy) + sizeNow * (local ? 0.4 : 0.42);
+        const hint = `${hintOn}|${Math.round(hx)}|${Math.round(hy)}`;
+        if (hint !== lastHint) {
+          lastHint = hint;
+          hintEl.style.transform = `translate3d(${Math.round(hx)}px, ${Math.round(hy)}px, 0) translateX(-50%)`;
+          if (hintOn) hintEl.dataset.on = ""; else delete hintEl.dataset.on;
+        }
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
         const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}|${spin.q.x.toFixed(4)},${spin.q.y.toFixed(4)},${spin.q.z.toFixed(4)}` : "";
         if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }

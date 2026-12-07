@@ -10,3 +10,14 @@
    Gira em 360° (touch-action: none): rolar a página começando em cima do notebook não funciona, por isso a área é pequena. */
 .spinHit { position: absolute; z-index: 6; top: 0; left: 0; transform-origin: 0 0; touch-action: none; display: none; -webkit-tap-highlight-color: transparent; }
 .spinHit[data-on] { display: block; }
+/* Dica "arraste para girar" (o JS posiciona com transform logo abaixo do notebook; some depois do primeiro giro).
+   Computador: fixa na tela, como o canvas. Celular: presa à página, como o quadro. Não recebe clique. */
+.spinHint { position: fixed; z-index: 5; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font: 500 11px/1 var(--font-ui); letter-spacing: 0.02em; color: var(--paper); pointer-events: none;
+  opacity: 0; transition: opacity 300ms ease; }
+.spinHint[data-on] { opacity: 0.5; transition: opacity 700ms ease 900ms; }
+.spinHint.local { position: absolute; }
+.spinHint svg { flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .spinHint { display: none; }
+}
