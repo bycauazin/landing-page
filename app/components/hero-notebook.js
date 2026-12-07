@@ -11,7 +11,11 @@ import styles from "./hero-notebook.module.css";
  * - Rolagem: ao passar de certos pontos, sai do lugar da foto (`anchor`) e voa girando até as paradas (`dock`).
  *   O voo tem tempo próprio (não fica preso à rolagem): começa e termina sozinho; rolar para cima faz a volta.
  * - Leve: só desenha enquanto aparece e com a aba visível; resolução limitada (1,75 computador, 1,25 celular);
- *   30 quadros por segundo no celular; materiais simples (MeshStandardMaterial), sem sombra em tempo real.
+ *   30 quadros por segundo no celular; sem sombra em tempo real.
+ * - Visual padrão "desenho": traço fino + 3 tons chapados nas cores do site (MeshToonMaterial + EdgesGeometry).
+ *   Com ?nb=real, o visual detalhado (referência: cubo do resend.com): base e tampa finas com borda boleada polida, alumínio
+ *   jateado (textura de grão), teclas de verdade numa geometria só, alto-falantes, dobradiça, portas, pés,
+ *   vidro com reflexo sobre a tela e luz de recorte por trás.
  * - Com "reduzir movimento", ou se o WebGL falhar, nada carrega e a foto de sempre continua no lugar.
  * Quando o primeiro quadro sai, marca data-notebook="on" na página (o CSS esconde a moldura da foto).
  */
@@ -46,12 +50,116 @@ function roundedRect(THREE, w, h, r) {
   return shape;
 }
 
-function slab(THREE, w, h, depth, r) {
-  const geometry = new THREE.ExtrudeGeometry(roundedRect(THREE, w, h, r), {
-    depth, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 3, curveSegments: 10,
+/**
+ * Placa de cantos arredondados com borda boleada. Tamanho final = w × h × depth (a borda entra na conta).
+ * Grupos de material: 0 = faces de cima/baixo, 1 = laterais e borda (onde vai o metal polido).
+ */
+function slab(THREE, w, h, depth, r, bevel = 0.018, segments = 10, bevelSegments = 3) {
+  const geometry = new THREE.ExtrudeGeometry(roundedRect(THREE, w - bevel * 2, h - bevel * 2, Math.max(0.001, r - bevel)), {
+    depth: Math.max(0.001, depth - bevel * 2), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments, curveSegments: segments,
   });
   geometry.center();
   return geometry;
+}
+
+/** Retângulo plano arredondado com UV de 0 a 1 (a ShapeGeometry sai com UV em unidades do desenho). */
+function roundedPlane(THREE, w, h, r) {
+  const geometry = new THREE.ShapeGeometry(roundedRect(THREE, w, h, r), 8);
+  const pos = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5);
+  return geometry;
+}
+
+/** Granulado fino (alumínio jateado): vira mapa de rugosidade e de relevo. */
+function grainTexture(THREE) {
+  const size = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const x = c.getContext("2d");
+  const img = x.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    const v = 215 + Math.random() * 40;
+    img.data.set([v, v, v, 255], i * 4);
+  }
+  x.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(0.6, 0.6);
+  return tex;
+}
+
+/** Grade de furinhos do alto-falante. */
+function grilleTexture(THREE) {
+  const c = document.createElement("canvas");
+  c.width = 64; c.height = 512;
+  const x = c.getContext("2d");
+  x.fillStyle = "rgba(4,8,12,0.75)";
+  for (let row = 0; row < 46; row++) {
+    for (let col = 0; col < 5; col++) {
+      const cx = 8 + col * 12 + (row % 2) * 6;
+      if (cx > 58) continue;
+      x.beginPath(); x.arc(cx, 8 + row * 11, 2.6, 0, Math.PI * 2); x.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Teclado de verdade: cada tecla é uma pecinha boleada; tudo vira uma geometria só (um desenho por quadro).
+ * Layout de 15 colunas: fileira de funções baixinha, números, letras, shift, espaço e setas.
+ */
+function keyboardGeometry(THREE, mergeGeometries, width) {
+  const u = width / 15;
+  const gap = 0.024;
+  const keyT = 0.022;
+  const rows = [
+    { h: 0.55, keys: Array(15).fill(1) },
+    { h: 1, keys: [...Array(13).fill(1), 2] },
+    { h: 1, keys: [1.5, ...Array(12).fill(1), 1.5] },
+    { h: 1, keys: [1.75, ...Array(11).fill(1), 2.25] },
+    { h: 1, keys: [2.25, ...Array(10).fill(1), 2.75] },
+    { h: 1, keys: [1, 1, 1, 1.25, 5.5, 1.25, 1, "arrows"] },
+  ];
+  const cache = new Map();
+  const piece = (w, h) => {
+    const id = `${w.toFixed(3)}x${h.toFixed(3)}`;
+    if (!cache.has(id)) {
+      const g = slab(THREE, w, h, keyT, Math.min(0.03, w / 4, h / 4), 0.007, 4, 2);
+      g.rotateX(-Math.PI / 2);
+      cache.set(id, g);
+    }
+    return cache.get(id);
+  };
+  const parts = [];
+  const add = (cx, cz, w, h) => { const g = piece(w, h).clone(); g.translate(cx, 0, cz); parts.push(g); };
+  let z = 0;
+  rows.forEach((row) => {
+    let x = -width / 2;
+    const zc = z + (row.h * u) / 2;
+    row.keys.forEach((k) => {
+      if (k === "arrows") {
+        // ← (↑ sobre ↓) → : as do meio dividem a altura
+        const half = (u - gap) / 2 - gap / 4;
+        add(x + u / 2, zc + u * 0.22, u - gap, half);
+        add(x + u * 1.5, zc - u * 0.22, u - gap, half);
+        add(x + u * 1.5, zc + u * 0.22, u - gap, half);
+        add(x + u * 2.5, zc + u * 0.22, u - gap, half);
+        x += u * 3;
+        return;
+      }
+      add(x + (k * u) / 2, zc, k * u - gap, row.h * u - gap);
+      x += k * u;
+    });
+    z += row.h * u;
+  });
+  const merged = mergeGeometries(parts);
+  parts.forEach((g) => g.dispose());
+  cache.forEach((g) => g.dispose());
+  merged.translate(0, keyT / 2, -z / 2);
+  return { geometry: merged, depth: z };
 }
 
 /** A tela: um site em miniatura com a foto de perfil. */
@@ -116,19 +224,6 @@ function drawScreen(ctx, photo) {
   ctx.beginPath(); ctx.roundRect(tx + 40, 614, 90, 14, 7); ctx.fill();
 }
 
-function drawKeys(ctx) {
-  ctx.fillStyle = "#1a2229";
-  ctx.fillRect(0, 0, 1024, 380);
-  ctx.fillStyle = "#0c1115";
-  const rows = [14, 14, 13, 12];
-  rows.forEach((count, row) => {
-    const keyW = 1024 / 14.6;
-    const offset = (14 - count) * keyW * 0.5 + 6;
-    for (let i = 0; i < count; i++) { ctx.beginPath(); ctx.roundRect(offset + i * keyW, 14 + row * 74, keyW - 8, 62, 8); ctx.fill(); }
-  });
-  ctx.beginPath(); ctx.roundRect(250, 14 + 4 * 74, 520, 54, 8); ctx.fill();
-}
-
 export default function HeroNotebook({ anchorSelector, dockSelector }) {
   const canvasRef = useRef(null);
 
@@ -144,9 +239,11 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
     (async () => {
       let THREE;
       let RoomEnvironment;
+      let mergeGeometries;
       try {
         THREE = await import("three");
         ({ RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js"));
+        ({ mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js"));
       } catch {
         return;
       }
@@ -166,17 +263,36 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      const key = new THREE.DirectionalLight(0xffffff, 1.1);
+      // luz principal pela frente + luz de recorte por trás (acende as bordas polidas, como no cubo do resend.com)
+      const key = new THREE.DirectionalLight(0xffffff, 1.0);
       key.position.set(3, 5, 6);
-      scene.add(key, new THREE.AmbientLight(0xffffff, 0.2));
+      const rim = new THREE.DirectionalLight(0xd6e8f5, 2.2);
+      rim.position.set(-5, 5, -7);
+      const fill = new THREE.DirectionalLight(0xffe2d6, 0.35); // um toque quente por baixo, puxando o vermelhão
+      fill.position.set(4, -3, 3);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.16);
+      scene.add(key, rim, fill, ambient);
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
       camera.position.set(0, 0, 12);
 
       // ── O notebook (unidades: base 3,2 de largura)
-      const BW = 3.2, BD = 2.2, BT = 0.12, LH = 2.1, LT = 0.07;
-      const alu = new THREE.MeshStandardMaterial({ color: 0xbcc5cc, metalness: 0.85, roughness: 0.34 });
-      const dark = new THREE.MeshStandardMaterial({ color: 0x0d1317, roughness: 0.55 });
-      const padMat = new THREE.MeshStandardMaterial({ color: 0xa7b1b8, metalness: 0.6, roughness: 0.45 });
+      // Dois visuais: "desenho" (padrão: traço fino + cores chapadas do site, se mistura com a página)
+      // e "real" (metal polido, para comparar: ?nb=real).
+      const drawn = new URLSearchParams(window.location.search).get("nb") !== "real";
+      const BS = drawn ? 1 : 4; // borda em chanfro no desenho (vira traço duplo); boleada no real
+      const BW = 3.2, BD = 2.2, BT = 0.1, LH = 2.1, LT = 0.06;
+      const grain = grainTexture(THREE);
+      cleanups.push(() => grain.dispose());
+      // alumínio jateado (faces) + borda boleada polida (pega o brilho)
+      const alu = new THREE.MeshStandardMaterial({ color: 0xbcc5cc, metalness: 0.85, roughness: 0.38, roughnessMap: grain, bumpMap: grain, bumpScale: 0.12 });
+      const edge = new THREE.MeshStandardMaterial({ color: 0xe6ebef, metalness: 1, roughness: 0.16 });
+      const shell = [alu, edge];
+      const dark = new THREE.MeshStandardMaterial({ color: 0x080b0e, metalness: 0.2, roughness: 0.3 });
+      const keyMat = new THREE.MeshStandardMaterial({ color: 0x141a20, metalness: 0.1, roughness: 0.58 });
+      const wellMat = new THREE.MeshStandardMaterial({ color: 0x0c1014, roughness: 0.7 });
+      const rubber = new THREE.MeshStandardMaterial({ color: 0x1a1f24, roughness: 0.9 });
+      const hingeMat = new THREE.MeshStandardMaterial({ color: 0x2a3138, metalness: 0.8, roughness: 0.35 });
+      const padMat = new THREE.MeshStandardMaterial({ color: 0xa7b1b8, metalness: 0.55, roughness: 0.22 });
       // tema claro: corpo grafite (o prateado sumia no fundo claro); tema escuro: prateado
       let themeKey = "";
       let langKey = document.documentElement.dataset.lang ?? "";
@@ -184,10 +300,13 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         const light = document.documentElement.dataset.theme === "light";
         alu.color.setHex(light ? 0x3b4148 : 0xbcc5cc);
         alu.metalness = light ? 0.7 : 0.85;
-        alu.roughness = light ? 0.42 : 0.34;
-        padMat.color.setHex(light ? 0x4a5159 : 0xa7b1b8);
+        alu.roughness = light ? 0.46 : 0.38;
+        edge.color.setHex(light ? 0x6f7882 : 0xe6ebef);
+        padMat.color.setHex(light ? 0x48505a : 0xa7b1b8);
         themeKey = light ? "l" : "d";
+        paintDrawn?.(light);
       };
+      let paintDrawn = null; // definido mais abaixo no visual "desenho"
       paintBody();
       const themeWatch = new MutationObserver(paintBody);
       themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -196,40 +315,75 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       const holder = new THREE.Group();
       const lean = new THREE.Group();
       const body = new THREE.Group();
-      holder.add(lean);
+      // spinner: giro livre ao arrastar (fica entre holder e lean, então gira nos eixos da tela)
+      const spinner = new THREE.Group();
+      holder.add(spinner);
+      spinner.add(lean);
       lean.add(body);
       scene.add(holder);
       body.position.y = -0.55;
 
-      const base = new THREE.Mesh(slab(THREE, BW, BD, BT, 0.12), alu);
+      // base: placa fina com borda boleada polida
+      const top = BT / 2; // altura da face de cima da base
+      const base = new THREE.Mesh(slab(THREE, BW, BD, BT, 0.16, 0.032, 12, BS), shell);
       base.rotation.x = -Math.PI / 2;
       body.add(base);
+      const onDeck = (mesh, x, z, lift = 0.0015) => { mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, top + lift, z); body.add(mesh); return mesh; };
 
-      const keysCanvas = document.createElement("canvas");
-      keysCanvas.width = 1024; keysCanvas.height = 380;
-      drawKeys(keysCanvas.getContext("2d"));
-      const keysTex = new THREE.CanvasTexture(keysCanvas);
-      keysTex.colorSpace = THREE.SRGBColorSpace;
-      const keyboard = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.04), new THREE.MeshStandardMaterial({ map: keysTex, roughness: 0.7 }));
-      keyboard.rotation.x = -Math.PI / 2;
-      keyboard.position.set(0, BT / 2 + 0.021, -0.3);
+      // teclado: rebaixo escuro + teclas de verdade
+      const KW = 2.46;
+      const keys = keyboardGeometry(THREE, mergeGeometries, KW);
+      const keysZ = -BD / 2 + 0.27 + keys.depth / 2;
+      onDeck(new THREE.Mesh(roundedPlane(THREE, KW + 0.05, keys.depth + 0.05, 0.05), wellMat), 0, keysZ);
+      const keyboard = new THREE.Mesh(keys.geometry, keyMat);
+      keyboard.position.set(0, top - 0.004, keysZ);
       body.add(keyboard);
-      const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.62), padMat);
-      pad.rotation.x = -Math.PI / 2;
-      pad.position.set(0, BT / 2 + 0.021, 0.68);
-      body.add(pad);
+      // alto-falantes dos dois lados do teclado
+      const grille = grilleTexture(THREE);
+      const grilleMat = new THREE.MeshStandardMaterial({ map: grille, transparent: true, roughness: 0.6, depthWrite: false });
+      [-1, 1].forEach((side) => onDeck(new THREE.Mesh(new THREE.PlaneGeometry(0.15, keys.depth), grilleMat), side * (KW / 2 + 0.17), keysZ));
+      // touchpad de vidro, com aro fino
+      const padZ = keysZ + keys.depth / 2 + 0.47;
+      const pad = new THREE.Mesh(slab(THREE, 1.25, 0.74, 0.006, 0.06, 0.003, 10, 1), [padMat, edge]);
+      onDeck(pad, 0, padZ, 0.002);
+      // cava para abrir a tampa, portas laterais e pés de borracha
+      const notch = new THREE.Mesh(roundedPlane(THREE, 0.5, 0.03, 0.015), dark);
+      notch.position.set(0, 0, BD / 2 + 0.0015);
+      body.add(notch);
+      [[-1, -0.55], [-1, -0.36], [1, -0.45]].forEach(([side, z], index) => {
+        const port = new THREE.Mesh(index === 2 ? new THREE.CircleGeometry(0.016, 16) : roundedPlane(THREE, 0.12, 0.028, 0.014), dark);
+        port.rotation.y = (side * Math.PI) / 2;
+        port.position.set(side * (BW / 2 + 0.0015), 0, z);
+        body.add(port);
+      });
+      const foot = new THREE.CylinderGeometry(0.07, 0.07, 0.025, 20);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+        const m = new THREE.Mesh(foot, rubber);
+        m.position.set(sx * (BW / 2 - 0.22), -BT / 2 - 0.01, sz * (BD / 2 - 0.2));
+        body.add(m);
+      });
 
+      // dobradiça: cilindro escuro na traseira, a tampa gira em volta dele
+      const HR = 0.06;
       const hinge = new THREE.Group();
-      hinge.position.set(0, BT / 2, -BD / 2 + 0.04);
+      hinge.position.set(0, top + HR * 0.9, -BD / 2 + 0.07);
       body.add(hinge);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(HR, HR, BW - 0.8, 24), hingeMat);
+      barrel.rotation.z = Math.PI / 2;
+      hinge.add(barrel);
       const lid = new THREE.Group();
       hinge.add(lid);
-      const lidShell = new THREE.Mesh(slab(THREE, BW, LH, LT, 0.12), alu);
+      const lidShell = new THREE.Mesh(slab(THREE, BW, LH, LT, 0.16, 0.024, 12, BS), shell);
       lidShell.position.y = LH / 2;
       lid.add(lidShell);
-      const bezel = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.08, LH - 0.08), dark);
-      bezel.position.set(0, LH / 2, LT / 2 + 0.022);
+      // frente da tampa: vidro preto de ponta a ponta, tela com cantos arredondados e câmera
+      const front = LT / 2;
+      const bezel = new THREE.Mesh(roundedPlane(THREE, BW - 0.05, LH - 0.05, 0.13), dark);
+      bezel.position.set(0, LH / 2, front + 0.001);
       lid.add(bezel);
+      const camDot = new THREE.Mesh(new THREE.CircleGeometry(0.018, 20), new THREE.MeshStandardMaterial({ color: 0x1b2833, metalness: 0.6, roughness: 0.15 }));
+      camDot.position.set(0, LH - 0.06, front + 0.002);
+      lid.add(camDot);
 
       const screenCanvas = document.createElement("canvas");
       screenCanvas.width = 1280; screenCanvas.height = 800;
@@ -237,9 +391,62 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       const screenTex = new THREE.CanvasTexture(screenCanvas);
       screenTex.colorSpace = THREE.SRGBColorSpace;
       screenTex.anisotropy = 4;
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(BW - 0.26, (BW - 0.26) * 0.625), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
-      screen.position.set(0, LH / 2 + 0.02, LT / 2 + 0.024);
+      const SW = BW - 0.2;
+      const screen = new THREE.Mesh(roundedPlane(THREE, SW, SW * 0.625, 0.05), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+      screen.position.set(0, LH / 2 + 0.01, front + 0.002);
       lid.add(screen);
+      // reflexo do vidro: só soma brilho do ambiente por cima da tela (cor preta + mistura aditiva)
+      const glass = new THREE.Mesh(
+        roundedPlane(THREE, BW - 0.05, LH - 0.05, 0.13),
+        new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.08, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 0.55 }),
+      );
+      glass.position.set(0, LH / 2, front + 0.003);
+      lid.add(glass);
+
+      // ── Visual "desenho": troca o metal por cores chapadas (3 tons, estilo cartoon) e contorna tudo com traço fino.
+      // As cores saem da paleta do site, então o notebook se mistura com a página em vez de saltar dela.
+      const ink = drawn ? new THREE.LineBasicMaterial({ color: 0xc8dfea, transparent: true, opacity: 0.9 }) : null;
+      const keyInk = drawn ? new THREE.LineBasicMaterial({ color: 0xc8dfea, transparent: true, opacity: 0.85 }) : null; // teclas: traço claro sobre fundo escuro
+      const tone = (() => {
+        if (!drawn) return null;
+        const steps = new Uint8Array([120, 190, 255]);
+        const tex = new THREE.DataTexture(steps, steps.length, 1, THREE.RedFormat);
+        tex.minFilter = tex.magFilter = THREE.NearestFilter;
+        tex.needsUpdate = true;
+        const make = () => new THREE.MeshToonMaterial({ gradientMap: tex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+        return { shell: make(), dark: make(), pad: make(), accent: make(), bezel: make(), keys: make() };
+      })();
+      if (drawn) {
+        glass.visible = false;
+        const role = new Map([[alu, "shell"], [edge, "shell"], [hingeMat, "accent"], [rubber, "accent"], [dark, "dark"], [keyMat, "dark"], [wellMat, "dark"], [padMat, "pad"]]);
+        body.traverse((node) => {
+          if (!node.isMesh || node === glass) return;
+          const mats = Array.isArray(node.material) ? node.material : [node.material];
+          const r = node === bezel ? "bezel" : node === keyboard ? "keys" : role.get(mats[0]) ?? (node === camDot ? "dark" : null);
+          if (r) node.material = tone[r];
+          if (node.material === grilleMat) return; // furinhos do alto-falante já são desenho
+          // contorno: arestas com mais de 35° de dobra + bordas soltas (a EdgesGeometry inclui as duas)
+          const lines = new THREE.LineSegments(new THREE.EdgesGeometry(node.geometry, 35), node === keyboard ? keyInk : ink);
+          node.add(lines);
+        });
+        key.intensity = 1.3;
+        rim.intensity = 0.5;
+        fill.intensity = 0.2;
+        ambient.intensity = 0.9;
+        // mesmas cores nos dois temas (pedido do usuário): corpo gelo, moldura e teclas brancas,
+        // traço azul-marinho, dobradiça e pés em vermelhão. O traço segura o contraste no tema claro.
+        paintDrawn = () => {
+          tone.shell.color.setHex(0xdcebf3);
+          tone.pad.color.setHex(0xc3d9e5);
+          tone.dark.color.setHex(0x0e3854);
+          tone.accent.color.setHex(0xff4f31);
+          tone.bezel.color.setHex(0xf4f9fc);
+          tone.keys.color.setHex(0xf4f9fc);
+          ink.color.setHex(0x0b2e43);
+          keyInk.color.setHex(0x0b2e43);
+        };
+        paintDrawn(document.documentElement.dataset.theme === "light");
+      }
       const photo = new Image();
       const paintScreen = () => { if (disposed) return; drawScreen(screenCtx, photo); screenTex.needsUpdate = true; };
       photo.onload = paintScreen;
@@ -251,7 +458,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       langWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
       cleanups.push(() => langWatch.disconnect());
 
-      // logo na tampa, por fora
+      // logo na tampa, por fora: sem luz (MeshBasic), mantém as cores da marca em qualquer ângulo do giro
       const logoImg = new Image();
       logoImg.onload = () => {
         if (disposed) return;
@@ -264,8 +471,8 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         x.drawImage(logoImg, (512 - w) / 2, (512 - h) / 2, w, h);
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
-        const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
-        sticker.position.set(0, LH / 2, -LT / 2 - 0.024);
+        const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+        sticker.position.set(0, LH / 2, -LT / 2 - 0.002);
         sticker.rotation.y = Math.PI;
         lid.add(sticker);
       };
@@ -290,7 +497,8 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       // Celular (toque): canvas pequeno (BOX) preso à página (position: absolute), movido com transform.
       // Parado, ele rola junto com o texto pelo próprio navegador, sem atraso (no iPhone a rolagem roda
       // fora da página e um canvas fixo reposicionado a cada quadro "nadava" atrás do conteúdo).
-      const BOX = 300;
+      const BOX = 360;
+      const FILL = 0.66; // parte do quadro ocupada pelo notebook parado (folga para girar sem cortar a tampa)
       const local = !fine;
       if (local) {
         canvas.classList.add(styles.local);
@@ -330,6 +538,83 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       };
       window.addEventListener("pointermove", onMove, { passive: true });
       cleanups.push(() => window.removeEventListener("pointermove", onMove));
+
+      // ── Girar arrastando (mouse clicado ou dedo): gira para qualquer lado, com embalo ao soltar,
+      // em 360° nos dois eixos, e depois volta devagar para a pose de descanso pelo caminho mais curto.
+      // Computador: o canvas não recebe clique (cobre a tela toda), então o clique é testado na área do notebook (hit).
+      // Celular: uma área de toque própria (hitEl), menor que o quadro e só no meio do notebook, para não cobrir
+      // links vizinhos; touch-action: none (gira em 360°; rolar começando em cima dele não rola a página).
+      const spin = { q: spinner.quaternion, vx: 0, vy: 0, drag: false, lastX: 0, lastY: 0, id: null };
+      const axisX = new THREE.Vector3(1, 0, 0);
+      const axisY = new THREE.Vector3(0, 1, 0);
+      const qTmp = new THREE.Quaternion();
+      const qRest = new THREE.Quaternion();
+      // gira em 360° nos dois eixos da tela: para os lados (eixo vertical) e para cima/baixo (eixo horizontal)
+      const turn = (ax, ay) => {
+        spin.q.premultiply(qTmp.setFromAxisAngle(axisY, ax));
+        spin.q.premultiply(qTmp.setFromAxisAngle(axisX, ay));
+      };
+      const hit = { x: 0, y: 0, r: 0, on: false };
+      const inside = (event) => hit.on && Math.hypot(event.clientX - hit.x, (event.clientY - hit.y) * 1.3) < hit.r;
+      let hitEl = null;
+      if (local && canvas.parentNode) {
+        hitEl = document.createElement("div");
+        hitEl.className = styles.spinHit;
+        hitEl.setAttribute("aria-hidden", "true");
+        hitEl.style.width = `${BOX * 0.52}px`;
+        hitEl.style.height = `${BOX * 0.42}px`;
+        canvas.parentNode.appendChild(hitEl);
+        cleanups.push(() => hitEl.remove());
+      }
+      const grab = (event) => {
+        spin.drag = true; spin.lastX = event.clientX; spin.lastY = event.clientY; spin.id = event.pointerId; spin.vx = spin.vy = 0;
+        document.documentElement.style.cursor = "grabbing";
+      };
+      const onDown = (event) => {
+        if (local ? event.target !== hitEl : (event.pointerType !== "mouse" || event.button !== 0 || !inside(event))) return;
+        if (!local) event.preventDefault(); // sem selecionar texto ao arrastar
+        if (local) hitEl.setPointerCapture?.(event.pointerId);
+        grab(event);
+      };
+      const onDrag = (event) => {
+        if (!spin.drag) {
+          if (!local && event.pointerType === "mouse") document.documentElement.style.cursor = inside(event) ? "grab" : "";
+          return;
+        }
+        if (event.pointerId !== spin.id) return;
+        const dx = event.clientX - spin.lastX;
+        const dy = event.clientY - spin.lastY;
+        spin.lastX = event.clientX;
+        spin.lastY = event.clientY;
+        const k = local ? 0.018 : 0.012;
+        turn(dx * k, dy * k);
+        spin.vx = dx * k;
+        spin.vy = dy * k;
+      };
+      const onUp = (event) => {
+        if (!spin.drag || event.pointerId !== spin.id) return;
+        spin.drag = false;
+        document.documentElement.style.cursor = "";
+      };
+      const target = local ? hitEl : window;
+      target.addEventListener("pointerdown", onDown);
+      window.addEventListener("pointermove", onDrag, { passive: true });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+      cleanups.push(() => {
+        target.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointermove", onDrag);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        document.documentElement.style.cursor = "";
+      });
+      const stepSpin = () => {
+        if (spin.drag) return;
+        if (Math.hypot(spin.vx, spin.vy) > 0.0008) { turn(spin.vx, spin.vy); spin.vx *= 0.94; spin.vy *= 0.94; return; }
+        spin.vx = spin.vy = 0;
+        if (spin.q.angleTo(qRest) < 0.0005) spin.q.identity();
+        else spin.q.slerp(qRest, 0.06); // volta pelo caminho mais curto
+      };
 
       // a entrada conta do primeiro quadro desenhado depois da cortina (o three.js pode chegar depois dela)
       let revealed = false;
@@ -436,12 +721,17 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         if (local) {
           // posição na página (não na tela) e tamanho por CSS; o notebook fica centrado no quadro
           const pageRect = page.getBoundingClientRect();
-          const scale = sizeNow / (BOX * 0.8);
+          const scale = sizeNow / (BOX * FILL);
           const x = Math.round((sx - pageRect.left - (BOX * scale) / 2) * 2) / 2;
           const y = Math.round((sy - pageRect.top - (BOX * scale) / 2) * 2) / 2;
           const transform = `translate3d(${x}px, ${y}px, 0) scale(${scale.toFixed(4)})`;
-          if (transform !== lastTransform) { canvas.style.transform = transform; lastTransform = transform; }
-          unit = 0.8 * 2 * halfH / 3.6;
+          if (transform !== lastTransform) {
+            canvas.style.transform = transform;
+            lastTransform = transform;
+            // área de toque: centrada no notebook (o quadro tem o notebook no meio)
+            if (hitEl) hitEl.style.transform = `translate3d(${x + BOX * scale * 0.24}px, ${y + BOX * scale * 0.29}px, 0) scale(${scale.toFixed(4)})`;
+          }
+          unit = FILL * 2 * halfH / 3.6;
           holder.position.set(0, 0, 0);
         } else {
           const half = sizeNow * 0.7;
@@ -454,6 +744,10 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         mouse.lx = lerp(mouse.lx, fine ? mouse.x : 0, 0.06); // celular: parado, sem balanço (não redesenha à toa)
         mouse.ly = lerp(mouse.ly, fine ? mouse.y : 0, 0.06);
         const free = 1 - Math.sin(Math.PI * es); // segue o mouse parado; no meio do voo, não
+        // área de clique para girar (computador): só com ele parado numa parada e já aberto
+        hit.on = !local && free > 0.9 && open > 0.95;
+        hit.x = sx; hit.y = sy; hit.r = sizeNow * 0.62;
+        stepSpin();
         lean.rotation.set(0.42 + mouse.ly * 0.22 * free, -0.5 + mouse.lx * 0.55 * free + es * Math.PI * 2 + (1 - smooth(k)) * 1.6, -mouse.lx * 0.06 * free);
         if (!local) holder.position.y += Math.sin(t * 1.1) * 0.05 * free * unit;
         hinge.rotation.x = lerp(Math.PI / 2 - 0.02, -0.3, open);
@@ -464,9 +758,9 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         const atTop = local ? Math.max(0, 1 - es * 2) : from === stops[0] ? 1 - es : 0;
         shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
-        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}` : "";
+        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}|${spin.q.x.toFixed(4)},${spin.q.y.toFixed(4)},${spin.q.z.toFixed(4)}` : "";
         if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }
-        if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
+        if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; if (hitEl) hitEl.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
       };
       raf = requestAnimationFrame(tick);
       cleanups.push(() => cancelAnimationFrame(raf));
