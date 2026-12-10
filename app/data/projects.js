@@ -273,7 +273,7 @@ export const projects = [
     technologies: ["react", "vite", "tailwind", "nodejs", "express", "prisma", "postgresql"],
     featured: true,
     // Capa 16:10 da landing do próprio app (o card "Exemplo" é ilustração dela). Ao trocar, suba o ?v=.
-    image: "/project-images/barbearia-app.jpg?v=1",
+    image: "/project-images/barbearia-app.jpg?v=3",
     featuredOrder: 4,
     description: "Caixa para barbearias de sócios: cada barbeiro lança os próprios atendimentos e vê só o próprio caixa, e as contas da casa se dividem entre os sócios, como no Splitwise.",
     developmentSummary: "Começou numa barbearia de dois sócios que anotavam tudo de cabeça ou no papel. Cada um precisa saber quanto fez, e o aluguel, as lâminas e a luz têm que ser divididos de forma justa, sem a briga do \"só eu compro gilete\". O app já nasce para várias barbearias.",

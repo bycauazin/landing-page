@@ -414,14 +414,23 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       // (então não somam camadas nem mostram o miolo), 3) traço com teste de profundidade (some o que está atrás).
       const ink = drawn ? new THREE.LineBasicMaterial({ transparent: true, opacity: 0.9 }) : null;
       const keyInk = drawn ? new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }) : null; // teclas: traço mais leve
-      const accentInk = drawn ? new THREE.LineBasicMaterial({ color: 0xff4f31, transparent: true, opacity: 0.9 }) : null;
+      const accentInk = drawn ? new THREE.LineBasicMaterial({ color: 0xff4f31, transparent: true, opacity: 0.85 }) : null; // dobradiça e pés: traço vermelhão
       const tone = (() => {
         if (!drawn) return null;
         const make = (opacity) => new THREE.MeshBasicMaterial({
           transparent: true, opacity, depthWrite: false, depthFunc: THREE.LessEqualDepth,
           polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, toneMapped: false,
         });
-        return { shell: make(0.42), dark: make(0.5), pad: make(0.3), accent: make(0.42), bezel: make(0.5), keys: make(0.35) };
+        // dobradiça e pés: vermelhão com 3 tons de sombra, translúcido como o resto (leve, sem virar uma barra sólida)
+        const steps = new Uint8Array([120, 190, 255]);
+        const gradient = new THREE.DataTexture(steps, steps.length, 1, THREE.RedFormat);
+        gradient.minFilter = gradient.magFilter = THREE.NearestFilter;
+        gradient.needsUpdate = true;
+        const accent = new THREE.MeshToonMaterial({
+          color: 0xff4f31, gradientMap: gradient, transparent: true, opacity: 0.4, depthWrite: false, depthFunc: THREE.LessEqualDepth,
+          polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+        });
+        return { shell: make(0.42), dark: make(0.5), pad: make(0.3), accent, bezel: make(0.5), keys: make(0.35) };
       })();
       if (drawn) {
         glass.visible = false;
@@ -447,13 +456,17 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
           lines.renderOrder = 3;
           node.add(lines);
         });
+        // luz do desenho (só a dobradiça, os pés e os furinhos do alto-falante usam luz)
+        key.intensity = 1.3;
+        rim.intensity = 0.5;
+        fill.intensity = 0.2;
+        ambient.intensity = 0.9;
         // cores do tema: escuro = faces azul-marinho e traço gelo; claro = faces brancas e traço azul-marinho
         paintDrawn = (light) => {
           const face = light ? 0xffffff : 0x0b2e43;
           tone.shell.color.setHex(face);
           tone.pad.color.setHex(light ? 0xf4f9fc : 0x123d57);
           tone.dark.color.setHex(light ? 0xe3edf3 : 0x08222f);
-          tone.accent.color.setHex(face);
           tone.bezel.color.setHex(light ? 0xffffff : 0x08222f);
           tone.keys.color.setHex(face);
           ink.color.setHex(light ? 0x0b2e43 : 0xc8dfea);
@@ -705,8 +718,10 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         const f = flight.dur ? clamp((t - flight.start) / flight.dur) : 1;
         flight.pos = lerp(flight.from, flight.target, f < 0.5 ? 4 * f ** 3 : 1 - (-2 * f + 2) ** 3 / 2);
 
-        const k = enterAt < 0 ? 0 : clamp((t - enterAt) / 1.3);
-        const open = enterAt < 0 ? 0 : smooth(clamp((t - enterAt - 0.55) / 1.1));
+        // entrada (~2,6 s): cai em 1,7 s dando uma volta inteira que desacelera até 2,1 s; a tampa abre de 1,2 s a 2,6 s
+        const k = enterAt < 0 ? 0 : clamp((t - enterAt) / 1.7);
+        const spinIn = enterAt < 0 ? 0 : 1 - (1 - clamp((t - enterAt) / 2.1)) ** 3;
+        const open = enterAt < 0 ? 0 : smooth(clamp((t - enterAt - 1.2) / 1.4));
         const drop = 1 - backOut(k);
         let es;
         let sizeNow;
@@ -775,7 +790,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         hit.on = !local && free > 0.9 && open > 0.95;
         hit.x = sx; hit.y = sy; hit.r = sizeNow * 0.62;
         stepSpin();
-        lean.rotation.set(0.42 + mouse.ly * 0.22 * free, -0.5 + mouse.lx * 0.55 * free + es * Math.PI * 2 + (1 - smooth(k)) * 1.6, -mouse.lx * 0.06 * free);
+        lean.rotation.set(0.42 + mouse.ly * 0.22 * free, -0.5 + mouse.lx * 0.55 * free + es * Math.PI * 2 + (1 - spinIn) * (1.6 + Math.PI * 2), -mouse.lx * 0.06 * free);
         if (!local) holder.position.y += Math.sin(t * 1.1) * 0.05 * free * unit;
         hinge.rotation.x = lerp(Math.PI / 2 - 0.02, -0.3, open);
 
@@ -795,7 +810,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
           if (hintOn) hintEl.dataset.on = ""; else delete hintEl.dataset.on;
         }
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
-        const key = local ? `${k.toFixed(3)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}|${spin.q.x.toFixed(4)},${spin.q.y.toFixed(4)},${spin.q.z.toFixed(4)}` : "";
+        const key = local ? `${k.toFixed(3)}|${spinIn.toFixed(4)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}|${spin.q.x.toFixed(4)},${spin.q.y.toFixed(4)},${spin.q.z.toFixed(4)}` : "";
         if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }
         if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; if (hitEl) hitEl.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
       };
