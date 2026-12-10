@@ -32,7 +32,7 @@ function FeatureGrid({ features }) {
   return (
     <ul className={styles.featureGrid}>
       {features.map(asFeature).map((f) => (
-        <li key={f.title}>
+        <li key={f.title} className={f.wide ? styles.featureWide : undefined}>
           <span className={styles.featureIcon}><Icon name={f.icon} label={f.title} /></span>
           <div><strong>{f.title}</strong>{f.text && <p>{f.text}</p>}</div>
         </li>
