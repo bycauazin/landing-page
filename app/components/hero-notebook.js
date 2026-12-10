@@ -12,7 +12,8 @@ import styles from "./hero-notebook.module.css";
  *   O voo tem tempo próprio (não fica preso à rolagem): começa e termina sozinho; rolar para cima faz a volta.
  * - Leve: só desenha enquanto aparece e com a aba visível; resolução limitada (1,75 computador, 1,25 celular);
  *   30 quadros por segundo no celular; sem sombra em tempo real.
- * - Visual padrão "desenho": traço fino + 3 tons chapados nas cores do site (MeshToonMaterial + EdgesGeometry).
+ * - Visual padrão "desenho": traço fino (EdgesGeometry) sobre faces translúcidas na cor do tema (azul-marinho no
+ *   escuro, branco no claro); a tela continua opaca. Passe só de profundidade antes, para não somar camadas.
  *   Com ?nb=real, o visual detalhado (referência: cubo do resend.com): base e tampa finas com borda boleada polida, alumínio
  *   jateado (textura de grão), teclas de verdade numa geometria só, alto-falantes, dobradiça, portas, pés,
  *   vidro com reflexo sobre a tela e luz de recorte por trás.
@@ -224,9 +225,9 @@ function drawScreen(ctx, photo) {
   ctx.beginPath(); ctx.roundRect(tx + 40, 614, 90, 14, 7); ctx.fill();
 }
 
-// ícones da dica de girar (traço fino, cor do texto)
-const ICON_MOUSE = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="3" width="10" height="16" rx="5"/><path d="M12 6.5v3"/><path d="M3 21c2-1.4 4-1.4 6 0M21 21c-2-1.4-4-1.4-6 0"/></svg>`;
-const ICON_FINGER = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13V5.5a1.5 1.5 0 0 1 3 0V11l4.2.9a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.7H11a2 2 0 0 1-1.6-.8L6.3 15.3a1.4 1.4 0 0 1 2-2L9 14"/><path d="M4 6h2M18 6h2M5 3.5l1.2 1.2M19 3.5l-1.2 1.2"/></svg>`;
+// ícones da dica de girar: setas para os lados (arrastar) em volta do mouse ou do dedo
+const ICON_MOUSE = `<svg viewBox="0 0 36 24" width="27" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12H2.5M5 9.5 2.5 12 5 14.5M27 12h6.5M31 9.5l2.5 2.5-2.5 2.5"/><rect x="13" y="4" width="10" height="16" rx="5"/><path d="M18 7.5v3"/></svg>`;
+const ICON_FINGER = `<svg viewBox="0 0 36 24" width="27" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12H2.5M5 9.5 2.5 12 5 14.5M27 12h6.5M31 9.5l2.5 2.5-2.5 2.5"/><path transform="translate(6 1)" d="M9 13V5.5a1.5 1.5 0 0 1 3 0V11l4.2.9a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.7H11a2 2 0 0 1-1.6-.8L6.3 15.3a1.4 1.4 0 0 1 2-2L9 14"/></svg>`;
 
 export default function HeroNotebook({ anchorSelector, dockSelector }) {
   const canvasRef = useRef(null);
@@ -407,47 +408,57 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       glass.position.set(0, LH / 2, front + 0.003);
       lid.add(glass);
 
-      // ── Visual "desenho": troca o metal por cores chapadas (3 tons, estilo cartoon) e contorna tudo com traço fino.
-      // As cores saem da paleta do site, então o notebook se mistura com a página em vez de saltar dela.
-      const ink = drawn ? new THREE.LineBasicMaterial({ color: 0xc8dfea, transparent: true, opacity: 0.9 }) : null;
-      const keyInk = drawn ? new THREE.LineBasicMaterial({ color: 0xc8dfea, transparent: true, opacity: 0.85 }) : null; // teclas: traço claro sobre fundo escuro
+      // ── Visual "desenho": traço fino sobre faces translúcidas na cor do tema (azul-marinho no escuro, branco no claro),
+      // como um desenho de linha que deixa a página aparecer por trás. A tela (foto + textos) continua opaca.
+      // Ordem de desenho: 1) profundidade de tudo (sem cor), 2) faces translúcidas só na camada da frente
+      // (então não somam camadas nem mostram o miolo), 3) traço com teste de profundidade (some o que está atrás).
+      const ink = drawn ? new THREE.LineBasicMaterial({ transparent: true, opacity: 0.9 }) : null;
+      const keyInk = drawn ? new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }) : null; // teclas: traço mais leve
+      const accentInk = drawn ? new THREE.LineBasicMaterial({ color: 0xff4f31, transparent: true, opacity: 0.9 }) : null;
       const tone = (() => {
         if (!drawn) return null;
-        const steps = new Uint8Array([120, 190, 255]);
-        const tex = new THREE.DataTexture(steps, steps.length, 1, THREE.RedFormat);
-        tex.minFilter = tex.magFilter = THREE.NearestFilter;
-        tex.needsUpdate = true;
-        const make = () => new THREE.MeshToonMaterial({ gradientMap: tex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-        return { shell: make(), dark: make(), pad: make(), accent: make(), bezel: make(), keys: make() };
+        const make = (opacity) => new THREE.MeshBasicMaterial({
+          transparent: true, opacity, depthWrite: false, depthFunc: THREE.LessEqualDepth,
+          polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, toneMapped: false,
+        });
+        return { shell: make(0.42), dark: make(0.5), pad: make(0.3), accent: make(0.42), bezel: make(0.5), keys: make(0.35) };
       })();
       if (drawn) {
         glass.visible = false;
+        const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
         const role = new Map([[alu, "shell"], [edge, "shell"], [hingeMat, "accent"], [rubber, "accent"], [dark, "dark"], [keyMat, "dark"], [wellMat, "dark"], [padMat, "pad"]]);
-        body.traverse((node) => {
-          if (!node.isMesh || node === glass) return;
+        const meshes = [];
+        body.traverse((node) => { if (node.isMesh && node !== glass) meshes.push(node); });
+        meshes.forEach((node) => {
           const mats = Array.isArray(node.material) ? node.material : [node.material];
           const r = node === bezel ? "bezel" : node === keyboard ? "keys" : role.get(mats[0]) ?? (node === camDot ? "dark" : null);
-          if (r) node.material = tone[r];
-          if (node.material === grilleMat) return; // furinhos do alto-falante já são desenho
+          if (r) {
+            node.material = tone[r];
+            node.renderOrder = 1;
+            const prepass = new THREE.Mesh(node.geometry, depthOnly);
+            prepass.renderOrder = 0;
+            node.add(prepass);
+          } else if (node === screen) {
+            node.renderOrder = 1; // tela opaca, na mesma etapa das faces
+          }
+          if (node.material === grilleMat) { node.renderOrder = 2; return; } // furinhos do alto-falante já são desenho
           // contorno: arestas com mais de 35° de dobra + bordas soltas (a EdgesGeometry inclui as duas)
-          const lines = new THREE.LineSegments(new THREE.EdgesGeometry(node.geometry, 35), node === keyboard ? keyInk : ink);
+          const lines = new THREE.LineSegments(new THREE.EdgesGeometry(node.geometry, 35), node === keyboard ? keyInk : r === "accent" ? accentInk : ink);
+          lines.renderOrder = 3;
           node.add(lines);
         });
-        key.intensity = 1.3;
-        rim.intensity = 0.5;
-        fill.intensity = 0.2;
-        ambient.intensity = 0.9;
-        // mesmas cores nos dois temas (pedido do usuário): corpo gelo, moldura e teclas brancas,
-        // traço azul-marinho, dobradiça e pés em vermelhão. O traço segura o contraste no tema claro.
-        paintDrawn = () => {
-          tone.shell.color.setHex(0xdcebf3);
-          tone.pad.color.setHex(0xc3d9e5);
-          tone.dark.color.setHex(0x0e3854);
-          tone.accent.color.setHex(0xff4f31);
-          tone.bezel.color.setHex(0xf4f9fc);
-          tone.keys.color.setHex(0xf4f9fc);
-          ink.color.setHex(0x0b2e43);
-          keyInk.color.setHex(0x0b2e43);
+        // cores do tema: escuro = faces azul-marinho e traço gelo; claro = faces brancas e traço azul-marinho
+        paintDrawn = (light) => {
+          const face = light ? 0xffffff : 0x0b2e43;
+          tone.shell.color.setHex(face);
+          tone.pad.color.setHex(light ? 0xf4f9fc : 0x123d57);
+          tone.dark.color.setHex(light ? 0xe3edf3 : 0x08222f);
+          tone.accent.color.setHex(face);
+          tone.bezel.color.setHex(light ? 0xffffff : 0x08222f);
+          tone.keys.color.setHex(face);
+          ink.color.setHex(light ? 0x0b2e43 : 0xc8dfea);
+          keyInk.color.setHex(light ? 0x0b2e43 : 0xc8dfea);
+          tone.shell.opacity = light ? 0.55 : 0.42;
         };
         paintDrawn(document.documentElement.dataset.theme === "light");
       }
@@ -475,7 +486,8 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         x.drawImage(logoImg, (512 - w) / 2, (512 - h) / 2, w, h);
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
-        const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+        const sticker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: !drawn, polygonOffset: true, polygonOffsetFactor: -2 }));
+        sticker.renderOrder = 2; // no desenho, por cima da face translúcida da tampa
         sticker.position.set(0, LH / 2, -LT / 2 - 0.002);
         sticker.rotation.y = Math.PI;
         lid.add(sticker);
@@ -771,7 +783,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         shadow.scale.set((local ? 3.6 : 4.6) * unit, 1.3 * unit, 1);
         // sombra só no topo: nas paradas (Tecnologias, Projetos) ela cairia por cima dos cartões
         const atTop = local ? Math.max(0, 1 - es * 2) : from === stops[0] ? 1 - es : 0;
-        shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * 0.85;
+        shadow.material.opacity = free * atTop * clamp(1 - drop * 1.5) * (drawn ? 0.35 : 0.85);
         // dica de girar: logo abaixo do notebook (computador: na tela; celular: na página, como o quadro)
         const hintOn = !spun && open > 0.95 && atTop > 0.98 && free > 0.9;
         const hx = local ? sx - page.getBoundingClientRect().left : sx;
