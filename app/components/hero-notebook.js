@@ -802,7 +802,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         // dica de girar: logo abaixo do notebook (computador: na tela; celular: na página, como o quadro)
         const hintOn = !spun && open > 0.95 && atTop > 0.98 && free > 0.9;
         const hx = local ? sx - page.getBoundingClientRect().left : sx;
-        const hy = (local ? sy - page.getBoundingClientRect().top : sy) + sizeNow * (local ? 0.4 : 0.42);
+        const hy = (local ? sy - page.getBoundingClientRect().top : sy) + sizeNow * (local ? 0.44 : 0.42);
         const hint = `${hintOn}|${Math.round(hx)}|${Math.round(hy)}`;
         if (hint !== lastHint) {
           lastHint = hint;
