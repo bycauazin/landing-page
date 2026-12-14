@@ -412,6 +412,8 @@
 /* Animações 3D da home (2026-12): notebook do topo, pilha de destaques e roda de projetos */
 /* Quando o notebook 3D (hero-notebook.js) desenha o primeiro quadro, a moldura da foto some; sem WebGL ela fica. */
 .page[data-notebook="on"] .heroVisual { opacity: 0 !important; }
+/* enquanto o notebook 3D carrega, a foto de reserva fica escondida (data-nb-wait vem do script do <head>, intro-script.js) */
+:global(html[data-nb-wait]) .heroVisual { opacity: 0 !important; }
 /* Lugar onde o notebook pousa, ao lado do título de Projetos (vazio: o desenho é do canvas fixo) */
 .sectionHeading, .techHeading { position: relative; }
 .notebookDock { flex: none; width: 200px; aspect-ratio: 1.25; align-self: center; }

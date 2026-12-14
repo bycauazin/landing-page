@@ -7,7 +7,7 @@ import styles from "./social-video.module.css";
 
 // Vídeo do post "Sobre mim". Coloque o arquivo em /public com o nome abaixo.
 const VIDEO_SRC = "/video-instagram.mp4";
-const POSTER_SRC = "/foto-instagram.jpg";
+const POSTER_SRC = "/foto-instagram-web.jpg"; // versão leve (51 KB); a original tem 1,5 MB
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const SEEK_STEP = 10;
 const HIDE_DELAY = 2600;
@@ -150,7 +150,7 @@ export default function SocialVideo() {
         playsInline
         disablePictureInPicture
         controlsList="nodownload noplaybackrate nofullscreen"
-        preload="metadata"
+        preload="none" /* o vídeo (9,5 MB) só baixa quando começa a tocar: o Sobre fica logo abaixo do topo */
         aria-label={t("Vídeo de Cauã criando conteúdo para redes sociais (em português)", "Video of Cauã creating content for social media (in Portuguese)")}
         onError={() => setFailed(true)}
         onPlay={() => { setPlaying(true); scheduleHide(); }}

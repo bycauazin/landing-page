@@ -37,6 +37,7 @@ export default function SiteIntro() {
     const root = document.documentElement;
     // Sem data-intro o CSS já esconde a camada (display: none); não há o que animar.
     if (root.getAttribute("data-intro") !== "on") return undefined;
+    window.__introMounted = true; // daqui em diante o pulo é daqui (o script do <head> para de agir)
 
     const timers = [];
     const at = (ms, fn) => timers.push(setTimeout(fn, ms));
@@ -64,6 +65,7 @@ export default function SiteIntro() {
       if (document.readyState === "complete") lift();
       else window.addEventListener("load", lift, { once: true });
     });
+    at(LIFT_AT + 1500, lift); // não espera o load para sempre: no máximo ~4 s de abertura
 
     const skip = (event) => {
       if (event.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(event.key)) return;

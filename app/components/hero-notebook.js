@@ -243,6 +243,9 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
     const page = canvas.closest("[data-home-motion]");
     let disposed = false;
     const cleanups = [];
+    // tira a marca do <html> que esconde a foto de reserva (intro-script.js): ao desenhar ou se o 3D falhar
+    const stopWaiting3d = () => document.documentElement.removeAttribute("data-nb-wait");
+    cleanups.push(stopWaiting3d);
 
     (async () => {
       let THREE;
@@ -253,6 +256,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         ({ RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js"));
         ({ mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js"));
       } catch {
+        stopWaiting3d();
         return;
       }
       if (disposed) return;
@@ -261,6 +265,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 2, alpha: true, powerPreference: "low-power" });
       } catch {
+        stopWaiting3d();
         return;
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fine ? 1.75 : 2)); // no celular o quadro é pequeno (BOX)
@@ -481,7 +486,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       const photo = new Image();
       const paintScreen = () => { if (disposed) return; drawScreen(screenCtx, photo); screenTex.needsUpdate = true; };
       photo.onload = paintScreen;
-      photo.src = "/foto-perfil.jpg";
+      photo.src = "/foto-perfil-web.jpg";
       paintScreen();
       document.fonts?.ready.then(paintScreen);
       // troca de idioma: redesenha a tela (langKey entra na chave de redesenho do celular)
@@ -816,7 +821,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         // celular: só redesenha quando algo muda (entrada, tampa, voo); parado não gasta nada
         const key = local ? `${k.toFixed(3)}|${spinIn.toFixed(4)}|${open.toFixed(3)}|${es.toFixed(4)}|${atTop.toFixed(3)}|${themeKey}|${langKey}|${spin.q.x.toFixed(4)},${spin.q.y.toFixed(4)},${spin.q.z.toFixed(4)}` : "";
         if (!local || key !== lastKey) { renderer.render(scene, camera); lastKey = key; }
-        if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; if (hitEl) hitEl.dataset.on = ""; page?.setAttribute("data-notebook", "on"); }
+        if (!marked && enterAt >= 0) { marked = true; canvas.dataset.on = ""; if (hitEl) hitEl.dataset.on = ""; page?.setAttribute("data-notebook", "on"); stopWaiting3d(); }
       };
       raf = requestAnimationFrame(tick);
       cleanups.push(() => cancelAnimationFrame(raf));

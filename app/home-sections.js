@@ -26,7 +26,7 @@ const liveSiteCount = new Set([
 
 const proof = [
   {
-    icon: "code",
+    icon: "dashboard",
     value: 2,
     unit: L("anos", "years"),
     text: L("Web e Power\u00a0BI", "Web and Power\u00a0BI"),
@@ -39,7 +39,7 @@ const proof = [
   },
   { icon: "learning", value: 50, text: L("Alunos formados", "Students trained") },
   {
-    icon: "leadership",
+    icon: "leader",
     title: L("Ex-coordenador", "Former coordinator"),
     text: L("Escola profissionalizante", "Vocational training school"),
   },

@@ -58,6 +58,10 @@ export const ICONS = {
   drop: <><path d="M12 3s6.5 6.6 6.5 11.2A6.5 6.5 0 0 1 5.5 14.2C5.5 9.6 12 3 12 3z" /></>,
   money: <><rect x="2.5" y="6" width="19" height="12" rx="2" /><circle cx="12" cy="12" r="2.8" /><path d="M6 9.5v.01M18 14.5v.01" /></>,
   star: <><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></>,
+  // tela com gráfico de barras: sistema web + painel de dados (cartão "+2 anos" da home)
+  dashboard: <><rect x="2.5" y="3.5" width="19" height="13" rx="2" /><path d="M8 20.5h8M12 16.5v4" /><path d="M7 13v-2.5M10.5 13V8M14 13v-3.5M17.5 13V6.5" /></>,
+  // pessoa com uma estrela: líder, quem coordena (cartão "Ex-coordenador" da home)
+  leader: <><circle cx="10" cy="8" r="3.5" /><path d="M3 21v-1a7 7 0 0 1 12.2-4.7" /><path d="m18 12.5 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z" /></>,
   rocket: <><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2" /><path d="M9 15l-3-3c1-4 5-9 13-9 0 8-5 12-9 13z" /><circle cx="15" cy="9" r="1.5" /></>,
   package: <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></>,
   palette: <><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.7-.8 1.7-1.6 0-1.4-1-1.6-1-2.7 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" /><path d="M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01" /></>,
