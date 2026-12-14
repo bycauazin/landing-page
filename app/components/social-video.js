@@ -57,8 +57,11 @@ export default function SocialVideo() {
     setCurrent(video.currentTime);
     setMuted(video.muted);
     if (!video.paused) setPlaying(true);
+    // No celular não toca sozinho: o Sobre fica logo abaixo do topo e decodificar o vídeo durante a rolagem
+    // travava a página (e o notebook 3D). Lá ele toca quando a pessoa toca no play.
+    const autoplay = matchMedia("(hover: hover) and (pointer: fine)").matches;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { if (!userPaused.current) video.play().catch(() => {}); }
+      if (entry.isIntersecting) { if (autoplay && !userPaused.current) video.play().catch(() => {}); }
       else video.pause();
     }, { threshold: 0.35 });
     observer.observe(video);

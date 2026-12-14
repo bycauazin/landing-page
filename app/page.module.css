@@ -650,3 +650,17 @@
   .casesSection .sectionHeading h2 { font-size: clamp(44px, min(5vw, 9svh), 88px); }
   .featuredPin .sectionSubtitle { margin-top: 10px; }
 }
+
+/* ===== Topo do CELULAR como era antes do redesign (pedido do usuário 2026-12-14), com os cartões de números embaixo.
+   No PC fica o topo novo (.heroCopy); no celular ele some e entra .heroMobile + o fundo antigo (.heroMobileBg). ===== */
+.heroMobileBg, .heroMobile { display: none; }
+@media (max-width: 760px) {
+  .hero { min-height: auto; padding: 112px 20px 48px; isolation: isolate; }
+  .heroCopy { display: none; }
+  /* o fundo é uma camada própria do tamanho do topo (o contorno animado mede o pai) */
+  .heroMobileBg { position: absolute; z-index: 0; inset: 0; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .heroMobileBg .heroBackground { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .heroMobile { position: relative; z-index: 1; display: block; }
+  .heroMobile .heroText { margin: 24px 0 0; font-size: 17px; }
+  .heroMobileProof { margin-top: 32px; }
+}

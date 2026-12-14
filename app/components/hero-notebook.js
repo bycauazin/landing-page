@@ -799,7 +799,8 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         hit.on = !local && free > 0.9 && open > 0.95;
         hit.x = sx; hit.y = sy; hit.r = sizeNow * 0.62;
         stepSpin();
-        lean.rotation.set(0.42 + mouse.ly * 0.22 * free, -0.5 + mouse.lx * 0.55 * free + es * Math.PI * 2 + (1 - spinIn) * (1.6 + Math.PI * 2), -mouse.lx * 0.06 * free);
+        // celular: menos inclinado (0,2) para ficar de frente, não visto de cima (pedido do usuário)
+        lean.rotation.set((local ? 0.2 : 0.42) + mouse.ly * 0.22 * free, -0.5 + mouse.lx * 0.55 * free + es * Math.PI * 2 + (1 - spinIn) * (1.6 + Math.PI * 2), -mouse.lx * 0.06 * free);
         if (!local) holder.position.y += Math.sin(t * 1.1) * 0.05 * free * unit;
         hinge.rotation.x = lerp(Math.PI / 2 - 0.02, -0.3, open);
 

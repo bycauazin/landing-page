@@ -21,6 +21,7 @@ import styles from "./page.module.css";
 import BrandLogo from "./components/brand-logo";
 import BrandName from "./components/brand-name";
 import HeroCircuitField from "./components/hero-circuit-field";
+import HeroOutline from "./components/hero-outline";
 import SnapCursor from "./components/snap-cursor";
 import MobileMenu from "./components/mobile-menu";
 import { useLightMode } from "./components/use-theme";
@@ -84,6 +85,12 @@ export default function Home() {
 
       <main>
         <section className={styles.hero} id="inicio" aria-labelledby="hero-title">
+          {/* fundo do topo no celular, como era antes do redesign (foto do monitor desfocada + véu + contorno); no PC não aparece */}
+          <div className={styles.heroMobileBg} aria-hidden="true">
+            <picture className={styles.heroPicture}><source media="(max-width: 760px)" srcSet="/hero/codigo-monitor-desfocado-mobile.jpg" /><img className={styles.heroBackground} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></picture>
+            <span className={styles.heroShade} />
+            <HeroOutline />
+          </div>
           <HeroCircuitField className={styles.heroField} light={lightMode} />
           <div className={styles.heroGlow} aria-hidden="true" />
           {/* topo em três colunas: à esquerda o título e os botões, no meio o notebook 3D e os números, à direita a frase das aulas */}
@@ -100,7 +107,6 @@ export default function Home() {
                   <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("processos.", "processes.")}</span>
                 </h1>
                 <p className={styles.heroText}>{t("Sistemas web, automações e painéis de dados. Um deles cuida do caixa de uma barbearia todo dia.", "Web systems, automations and data dashboards. One of them runs a barbershop's till every day.")}</p>
-                <span className={styles.notebookHeroSlot} data-notebook-hero="" aria-hidden="true" />
                 <div className={styles.heroActions}><a className={styles.buttonPrimary} href={whatsappUrl} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} /> {t("Chamar no WhatsApp", "Message me on WhatsApp")}</a><a className={styles.textLink} href="#projetos">{t("Ver projetos", "See projects")} <span aria-hidden="true">↓</span></a></div>
               </div>
             </div>
@@ -122,6 +128,16 @@ export default function Home() {
               </div>
             </div>
             <div className={styles.heroProof}><HomeProof /></div>
+          </div>
+          {/* Topo do CELULAR: o desenho de antes do redesign (pedido do usuário), com os cartões de números embaixo.
+              O de cima (.heroCopy) é só do PC. O notebook 3D usa o [data-notebook-hero] que estiver visível. */}
+          <div className={styles.heroMobile}>
+            <p className={styles.eyebrow}><span /> Cauã · {t("desenvolvedor & professor", "developer & teacher")}</p>
+            <RevealText as="h1" id="hero-title-mobile" label={t("Desenvolvimento de sistemas e automação de processos. Ensino na prática.", "Building systems and automating processes. Teaching hands-on.")} lines={[t("Desenvolvimento de sistemas e automação de processos.", "Building systems and automating processes."), <em key="teaching">{t("Ensino na prática.", "Teaching hands-on.")}</em>]} />
+            <p className={styles.heroText}>{t("Desenvolvimento web, automação e dados para deixar negócios mais simples, conectados e eficientes.", "Web development, automation and data to make businesses simpler, more connected and more efficient.")}</p>
+            <span className={styles.notebookHeroSlot} data-notebook-hero="" aria-hidden="true" />
+            <div className={styles.heroActions}><a className={styles.buttonPrimary} href="#contato">{t("Falar sobre um projeto", "Talk about a project")} <span aria-hidden="true">↗</span></a><a className={styles.textLink} href="#projetos">{t("Ver projetos", "See projects")} <span aria-hidden="true">↓</span></a></div>
+            <div className={styles.heroMobileProof}><HomeProof /></div>
           </div>
         </section>
 
