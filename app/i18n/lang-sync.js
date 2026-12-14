@@ -10,7 +10,7 @@ import { useLang } from "./use-lang";
 function titleFor(pathname, lang) {
   const en = lang === "en";
   const path = pathname.replace(/\/$/, "") || "/";
-  if (path === "/") return en ? "Cauã | Digital solutions for businesses" : "Cauã | Soluções digitais para negócios";
+  if (path === "/") return en ? "Cauã, developer and teacher | Systems, automation and data" : "Cauã, desenvolvedor e professor | Sistemas, automação e dados";
   if (path === "/projetos") return en ? "My projects | Cauã" : "Meus projetos | Cauã";
   const slug = path.match(/^\/projetos\/([^/]+)$/)?.[1];
   const project = slug && localizeProject(getProject(slug), lang);

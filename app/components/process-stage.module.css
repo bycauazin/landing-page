@@ -1,0 +1,117 @@
+/* "Como eu trabalho" em cartões (process-stage.js): 2 colunas no computador, 1 no celular.
+   Cada cartão: passo em cima, janelinha de navegador com sombra embaixo. */
+.process {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 120px 0;
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  margin-bottom: 48px;
+  color: var(--paper);
+  font-family: var(--font-big);
+  font-size: clamp(50px, 6.6vw, 108px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: 0.004em;
+  text-transform: uppercase;
+}
+
+.title em { color: var(--blue); font-style: normal; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgb(var(--tint-rgb) / 0.05);
+  box-shadow: inset 0 1px 0 rgb(var(--tint-rgb) / 0.1), 0 24px 60px rgb(0 0 0 / 0.18);
+}
+
+.cardHead { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; }
+
+.stepNumber {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  color: var(--blue-light);
+  font-family: var(--font-big);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.card h3 { margin-bottom: 6px; color: var(--paper); font-family: var(--font-big); font-size: 32px; font-weight: 800; letter-spacing: 0.01em; line-height: 1; text-transform: uppercase; }
+.card p { color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+
+.window {
+  display: flex;
+  min-height: 250px;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgb(var(--tint-rgb) / 0.18);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 82%, var(--paper));
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(var(--tint-rgb) / 0.1);
+}
+
+.chrome { display: flex; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgb(var(--tint-rgb) / 0.14); }
+.chrome i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--tint-rgb) / 0.25); }
+.chrome i:first-child { background: var(--blue); }
+
+.scene { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px 20px; }
+.sceneLabel { color: var(--blue-light); font-size: 12.5px; font-weight: 600; }
+
+/* conversa */
+.card .bubble { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
+.card .them { align-self: flex-start; border-bottom-left-radius: 4px; background: rgb(var(--tint-rgb) / 0.1); color: var(--paper); }
+.card .me { align-self: flex-end; border-bottom-right-radius: 4px; background: var(--blue); color: var(--on-accent); }
+
+/* proposta */
+.card .checkRow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgb(var(--tint-rgb) / 0.12); color: var(--paper); font-size: 14.5px; }
+.checkRow span, .toast span { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border-radius: 50%; background: rgb(var(--tint-rgb) / 0.1); color: var(--blue); }
+.checkRow svg, .toast svg { width: 13px; height: 13px; }
+.signRow { margin-top: auto; align-self: flex-end; }
+.signRow span { display: inline-block; padding: 6px 16px; border: 2px solid var(--blue); border-radius: 8px; color: var(--blue); font-family: var(--font-big); font-size: 20px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-6deg); }
+
+/* construção */
+.code { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 10px; background: rgb(0 0 0 / 0.22); color: rgb(var(--tint-rgb) / 0.85); font-family: var(--font-geist-mono), monospace; font-size: 12.5px; white-space: pre-wrap; }
+.code b { color: var(--blue); font-weight: 500; }
+.code .comment { color: rgb(var(--tint-rgb) / 0.5); }
+.progress { display: grid; gap: 8px; margin-top: auto; color: var(--paper); font-size: 13.5px; }
+.progress i { display: block; height: 7px; overflow: hidden; border-radius: 7px; background: rgb(var(--tint-rgb) / 0.12); }
+.progress b { display: block; width: 50%; height: 100%; border-radius: 7px; background: var(--blue); }
+
+/* no ar */
+.liveBadge { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgb(95 194 126 / 0.15); color: #5fc27e; font-size: 12.5px; font-weight: 600; }
+.liveBadge i { width: 7px; height: 7px; border-radius: 50%; background: #5fc27e; box-shadow: 0 0 0 4px rgb(95 194 126 / 0.2); }
+.liveBars { display: flex; flex: 1; min-height: 90px; align-items: flex-end; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgb(var(--tint-rgb) / 0.14); }
+.liveBars span { flex: 1; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, var(--blue), rgb(var(--tint-rgb) / 0.15)); }
+.card .toast { display: flex; align-items: center; gap: 10px; align-self: flex-start; padding: 10px 14px; border: 1px solid rgb(var(--tint-rgb) / 0.16); border-radius: 12px; background: rgb(var(--tint-rgb) / 0.08); color: var(--paper); font-size: 13.5px; }
+
+:global(html[data-theme="light"]) .card { background: #fff; box-shadow: 0 1px 0 rgb(var(--midnight-ink-rgb) / 0.04), 0 24px 60px rgb(var(--midnight-ink-rgb) / 0.1); }
+:global(html[data-theme="light"]) .window { box-shadow: 0 26px 60px rgb(var(--midnight-ink-rgb) / 0.16); }
+
+@media (max-width: 760px) {
+  .process { width: min(100% - 40px, 560px); padding: 80px 0; }
+  .title { margin-bottom: 32px; font-size: clamp(42px, 12vw, 64px); }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .card { padding: 20px; border-radius: 18px; }
+  .card h3 { font-size: 28px; }
+  .window { min-height: 220px; }
+}

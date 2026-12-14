@@ -103,7 +103,10 @@ export default function CaseRail({ fitSelector, controlsCaseActions = true }) {
     const el = els.current[i];
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: i === 0 ? 0 : el.getBoundingClientRect().top + window.scrollY - 24, behavior: reduce ? "auto" : "smooth" });
+    const top = i === 0 ? 0 : el.getBoundingClientRect().top + window.scrollY - 24;
+    // Com o Lenis ligado (smooth-scroll.js), rola por ele; o smooth nativo brigaria com o dele.
+    if (window.__lenis) window.__lenis.scrollTo(top);
+    else window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   };
 
   return (

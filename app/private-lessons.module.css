@@ -36,6 +36,7 @@
 
 .section h2 em {
   color: var(--blue);
+  font-style: normal;
   font-weight: inherit;
 }
 
@@ -107,4 +108,17 @@
   .topics {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Redesign: título gigante condensado em caixa-alta, como as outras seções da home */
+.section h2 {
+  font-family: var(--font-big);
+  font-size: clamp(50px, 6.6vw, 108px);
+  font-weight: 800;
+  letter-spacing: 0.004em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .section h2 { font-size: clamp(42px, 12vw, 64px); }
 }

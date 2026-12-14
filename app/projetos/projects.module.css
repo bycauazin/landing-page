@@ -14,3 +14,9 @@
   .catalogSection { padding: 52px 0 84px; }
 }
 .projectsHero h1 em { color: var(--blue); font-style: normal; font-weight: inherit; }
+
+/* Redesign 2026-12-14: título gigante condensado em caixa-alta, como a home */
+.projectsHero h1 { max-width: none; font-family: var(--font-big); font-size: clamp(72px, 13vw, 210px); font-weight: 800; letter-spacing: 0.004em; line-height: 0.86; text-transform: uppercase; }
+@media (max-width: 760px) {
+  .projectsHero h1 { font-size: clamp(56px, 19vw, 96px); }
+}

@@ -3,10 +3,11 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { onIntroReveal } from "./intro-script";
 import styles from "../page.module.css";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 export default function HomeMotion() {
   useEffect(() => {
@@ -22,28 +23,28 @@ export default function HomeMotion() {
         const find = (selector) => root.querySelector(selector);
         const all = (selector) => gsap.utils.toArray(selector, root);
         const hero = find(`.${styles.hero}`);
-        const heroLines = all("#hero-title [data-motion-line]");
-
-        gsap.set(heroLines, { yPercent: 115, autoAlpha: 0, rotationX: 7, transformOrigin: "50% 100%" });
+        const heroLines = all("[data-hero-line]");
+        // título gigante: cada letra sobe de dentro de uma máscara (SplitText), linha por linha
+        const split = SplitText.create(heroLines, { type: "words,chars", mask: "chars" }); // palavras juntas: no celular a quebra é entre palavras
+        gsap.set(split.chars, { yPercent: 118, rotation: 8, transformOrigin: "0% 100%" });
         // A entrada do topo fica pausada até a cortina da abertura subir (site-intro.js).
         const entrance = gsap.timeline({ paused: true });
         entrance.add(gsap.timeline({ defaults: { ease: "power4.out" } })
           .fromTo(find(`.${styles.eyebrow}`), { x: -18, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55 }, 0.14)
-          .to(heroLines, { yPercent: 0, autoAlpha: 1, rotationX: 0, duration: 0.88, stagger: 0.12 }, 0.3)
-          .fromTo(find(`.${styles.heroText}`), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.73)
-          .fromTo(find(`.${styles.heroActions}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 0.9), 0);
+          .to(split.chars, { yPercent: 0, rotation: 0, duration: 0.95, stagger: 0.022 }, 0.25)
+          .fromTo(find(`.${styles.heroText}`), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.95)
+          .fromTo(find(`.${styles.heroActions}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.1)
+          .fromTo(find("[aria-label='Em números'], [aria-label='In numbers']"), { y: 30, opacity: 0, clipPath: "inset(0 0 100% 0 round 22px)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0 round 22px)", duration: 0.9, ease: "power3.out", clearProps: "clipPath" }, 1.15), 0);
 
         // Entrada e scroll nunca animam a mesma propriedade do mesmo elemento: se o visitante rolar
         // durante a entrada, as duas animações brigariam a cada frame (era isso que "travava").
-        // Entrada: fundo (opacidade), moldura da foto, foto, grade e circuito.
-        // Scroll: fundo (posição/escala), bloco de texto inteiro e o bloco da foto inteiro.
-        const background = find(`.${styles.heroBackground}`);
+        // Entrada: moldura da foto, foto, grade e circuito.
+        // Scroll: bloco de texto inteiro e o bloco da foto inteiro.
         const visual = find(`.${styles.heroVisual}`);
         const avatar = find(`.${styles.avatarFrame}`);
         const photo = find(`.${styles.profileImage}`);
         const circuit = find(`.${styles.heroCircuit}`);
         const grid = find(`.${styles.visualGrid}`);
-        entrance.add(gsap.fromTo(background, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: "power2.out" }), 0);
         entrance.add(gsap.timeline()
           .fromTo(avatar,
             { clipPath: "circle(0% at 50% 50%)", scale: 0.82, rotation: -14 },
@@ -57,7 +58,6 @@ export default function HomeMotion() {
         // Scroll: só transform e opacidade (as duas mais baratas para o navegador).
         const parallax = { ease: "none", immediateRender: false };
         gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 } })
-          .fromTo(background, { yPercent: 0, scale: 1 }, { yPercent: 10, scale: 1.06, ...parallax }, 0)
           .fromTo(find(`.${styles.heroCopy}`), { y: 0, opacity: 1 }, { y: -60, opacity: 0.2, ...parallax }, 0)
           .fromTo(visual, { y: 0, scale: 1, rotation: 0 }, { y: -80, scale: 0.88, rotation: -5, ...parallax }, 0);
 
@@ -91,8 +91,7 @@ export default function HomeMotion() {
 
         const projects = find(`.${styles.casesSection}`);
         gsap.timeline({ scrollTrigger: { trigger: projects, start: "top 78%", once: true } })
-          .from(find(`[data-motion-project-intro] .${styles.kicker}`), { x: -22, autoAlpha: 0, duration: 0.45 })
-          .from(all("#cases-title [data-motion-line]"), { yPercent: 112, rotationX: 6, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: "power4.out" }, "-=0.16")
+          .from(all("#cases-title [data-motion-line]"), { yPercent: 112, rotationX: 6, autoAlpha: 0, stagger: 0.1, duration: 0.8, ease: "power4.out" })
           .from([find(`.${styles.sectionSubtitle}`), find(`.${styles.sectionAside}`)], { y: 18, autoAlpha: 0, stagger: 0.1, duration: 0.58 }, "-=0.34");
 
         all("[data-motion-project]").forEach((card, index) => {
@@ -114,21 +113,14 @@ export default function HomeMotion() {
           .from(find("[data-motion-social-post]"), { x: -42, scale: 0.97, autoAlpha: 0, duration: 0.95, ease: "power3.out" })
           .from(find(`[data-motion-about-copy] .${styles.kicker}`), { x: 24, autoAlpha: 0, duration: 0.46 }, "-=0.62")
           .from(all("#about-title [data-motion-line]"), { xPercent: -10, autoAlpha: 0, filter: "blur(4px)", stagger: 0.12, duration: 0.86, ease: "power4.out" }, "-=0.28")
-          .from(all(`[data-motion-about-copy] > p:not(.${styles.kicker})`), { y: 16, autoAlpha: 0, stagger: 0.09, duration: 0.58 }, "-=0.4");
+          .from(all(`[data-motion-about-copy] > p:not(.${styles.kicker}):not(.${styles.aboutLead})`), { y: 16, autoAlpha: 0, stagger: 0.09, duration: 0.58 }, "-=0.4");
         gsap.fromTo(find(`.${styles.socialMedia} img`), { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1.1, ease: "none", scrollTrigger: { trigger: about, start: "top bottom", end: "bottom top", scrub: 0.6 } });
-
-        const socials = find(`.${styles.socialsSection}`);
-        gsap.timeline({ scrollTrigger: { trigger: socials, start: "top 78%", once: true } })
-          .from(all("#socials-title [data-motion-line]"), { yPercent: 110, autoAlpha: 0, stagger: 0.12, duration: 0.76, ease: "power4.out" })
-          .from(find(`.${styles.socialsSubtitle}`), { y: 14, autoAlpha: 0, duration: 0.5 }, "-=0.38")
-          // fromTo com fim explícito: com .from os cartões às vezes ficavam parados 20px à esquerda
-          .fromTo(all("[data-motion-social-link]"), { x: -20, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.1, duration: 0.58, ease: "power3.out", clearProps: "transform" }, "-=0.1");
 
         const contact = find("[data-motion-contact]");
         gsap.timeline({ scrollTrigger: { trigger: contact, start: "top 76%", once: true } })
           .from(find(`[data-motion-contact] .${styles.kicker}`), { y: 18, autoAlpha: 0, duration: 0.48 })
           .from(all("#contact-title [data-motion-line]"), { yPercent: 105, scale: 0.96, autoAlpha: 0, filter: "blur(4px)", stagger: 0.12, duration: 0.86, ease: "power4.out" }, "-=0.16")
-          .from(find(`[data-motion-contact] > p:not(.${styles.kicker})`), { y: 18, autoAlpha: 0, duration: 0.55 }, "-=0.3")
+          .from(all(`[data-motion-contact] > p:not(.${styles.kicker})`), { y: 18, autoAlpha: 0, stagger: 0.1, duration: 0.55 }, "-=0.3")
           .from(find(`.${styles.contactButton}`), { y: 20, opacity: 0, duration: 0.7, ease: "power3.out" }, "-=0.16")
           .from(find(`.${styles.contactAura}`), { scale: 0.72, autoAlpha: 0, duration: 1.15, ease: "power2.out" }, 0);
       }, root);

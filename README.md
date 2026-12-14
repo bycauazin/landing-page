@@ -4,6 +4,8 @@ Desenvolvedor que transforma problemas de negócio em soluções digitais com de
 
 [Acessar o portfólio](https://bycauazin.com.br) · [Ver os projetos](https://bycauazin.com.br/projetos/)
 
+> Redesign em andamento na branch `redesign`: veja [REDESIGN-CONTEXTO.md](REDESIGN-CONTEXTO.md) (o que foi pedido, o que fica, o que falta).
+
 ## Objetivo
 
 Este site apresenta não apenas as tecnologias que utilizo, mas principalmente como penso e construo soluções.

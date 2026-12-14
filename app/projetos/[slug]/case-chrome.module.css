@@ -129,3 +129,9 @@
   .headerActions { gap: 10px; }
   .themeToggle { width: 36px; height: 36px; }
 }
+
+/* Na home e em /projetos (nav-morph.js marca html[data-nav]): no topo a barra fica escondida para o topo
+   usar a tela inteira; aparece assim que a página rola. Nos estudos de caso não há data-nav, nada muda. */
+.rail ul { transition: opacity 360ms ease, transform 460ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 0s; }
+:global(html[data-nav="top"]) .rail ul { opacity: 0; transform: translateX(28px); visibility: hidden; pointer-events: none; transition: opacity 260ms ease, transform 360ms ease, visibility 0s linear 360ms; }
+@media (prefers-reduced-motion: reduce) { .rail ul { transition: none; } }

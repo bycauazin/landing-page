@@ -10,6 +10,7 @@ import BrandLogo from "./brand-logo";
 import BrandName from "./brand-name";
 import HeroCircuitField from "./hero-circuit-field";
 import MobileMenu from "./mobile-menu";
+import NavMorph from "./nav-morph";
 import SnapCursor from "./snap-cursor";
 import CaseRail from "../projetos/[slug]/case-rail";
 import { useLightMode } from "./use-theme";
@@ -29,6 +30,7 @@ export default function ProjectsPage() {
 
   return (
     <div className={`${homeStyles.page} ${lightMode ? homeStyles.light : ""}`} data-projects-motion="">
+      <NavMorph />
       {/* Igual à home: só a varredura entre as seções na rolagem. O circuito que seguia o mouse
           pela página inteira atrapalhava a leitura dos cartões e saiu daqui. */}
       <HeroCircuitField className={homeStyles.pageField} variant="sweep" light={lightMode} />

@@ -213,12 +213,15 @@ function drawScreen(ctx, photo) {
   ctx.fillStyle = "rgba(200,223,234,0.75)";
   ctx.font = `500 40px ${sans}`;
   const en = document.documentElement.dataset.lang === "en"; // a tela imita o topo da home, no idioma do site
-  ctx.fillText(en ? "developer & teacher" : "desenvolvedor & professor", tx, 400);
-  ctx.fillStyle = ACCENT;
-  ctx.beginPath(); ctx.roundRect(tx, 450, 430, 72, 36); ctx.fill();
-  ctx.fillStyle = NAVY;
+  ctx.fillText(en ? "developer and teacher" : "desenvolvedor e professor", tx, 400);
+  // botão igual ao do topo: largura pelo texto
+  const cta = en ? "Message me on WhatsApp" : "Chamar no WhatsApp";
   ctx.font = `700 30px ${sans}`;
-  ctx.fillText(en ? "Talk about a project ↗" : "Falar sobre um projeto ↗", tx + 32, 497);
+  const ctaW = Math.min(W - tx - 40, ctx.measureText(cta).width + 64);
+  ctx.fillStyle = ACCENT;
+  ctx.beginPath(); ctx.roundRect(tx, 450, ctaW, 72, 36); ctx.fill();
+  ctx.fillStyle = NAVY;
+  ctx.fillText(cta, tx + 32, 497);
   ctx.fillStyle = "rgba(200,223,234,0.16)";
   [[0, 420], [0, 300], [40, 360], [40, 240], [0, 330]].forEach(([indent, width], i) => { ctx.beginPath(); ctx.roundRect(tx + indent, 580 + i * 34, width, 14, 7); ctx.fill(); });
   ctx.fillStyle = ACCENT;

@@ -8,7 +8,7 @@ A marca visível é **bycauãzin** no site e nos metadados. Consulte o [guia da 
 
 ## Título da home
 
-Edite a identificação “Cauã · desenvolvedor & professor” e o título principal em [page.js](page.js). A linha em destaque fica no elemento `<em>`. Confira a quebra do título em tela estreita.
+Edite a identificação “Cauã, desenvolvedor e professor” e o título principal em [page.js](page.js). A linha em destaque fica no elemento `<em>`: é a única ênfase colorida da página (nos títulos de seção o `<em>` fica da cor do texto). Os rótulos acima dos títulos ficam em frase normal, sem caixa-alta. Confira a quebra do título em tela estreita.
 
 ## Barra lateral
 
@@ -16,7 +16,7 @@ A home, o catálogo e os estudos de caso usam [a barra lateral](projetos/[slug]/
 
 ## Aulas particulares
 
-Ordem da home: topo (notebook 3D), **Tecnologias** (com os cartões de serviços), **Projetos em destaque** (pilha + roda "Mais projetos" com resumo), **Aulas particulares**, Sobre, Redes e Contato. O notebook 3D pousa em Tecnologias e Projetos (`data-notebook-dock`); o título de Projetos fica fixo enquanto a pilha sobe (`.featuredPin`). Os temas anunciados são Power BI, Python, JavaScript e SQL/PostgreSQL. Edite os temas e os materiais em [private-lessons.js](private-lessons.js). Os estilos da seção estão em [private-lessons.module.css](private-lessons.module.css).
+Ordem da home (redesign 2026-12-14): topo em dois cantos, no modelo que o usuário mostrou (em cima à esquerda o título em caixa-alta na fonte condensada Big Shoulders, `--font-big`, o texto curto e os botões; no meio o notebook 3D grande com brilho atrás; embaixo à direita "Ensino na prática." e uma linha sobre as aulas), cartão de vidro com os números logo abaixo do topo. No computador o topo e a barra de cima vão até perto das bordas (`--edge`/`--header-w`, só na home) e a barra de ícones da direita some enquanto a página está no topo (case-chrome.module.css), **Tecnologias** (com os cartões de serviços), **Projetos em destaque** (pilha + roda "Mais projetos"), **Como eu trabalho** em cartões com telinhas animadas ([process-stage.js](components/process-stage.js), sem prender a rolagem), **Aulas particulares**, Sobre (a frase acende palavra por palavra), **Perguntas comuns** e Contato. Cada título de seção tem uma palavra em vermelhão no `<em>`. Números e perguntas ficam em [home-sections.js](home-sections.js); os números são reais (passados pelo usuário), não troque sem ele. Tecnologias continua antes de Projetos porque o voo do notebook usa Tecnologias como gatilho das duas paradas.
 
 Os cartões de serviços em **Tecnologias** e os de materiais em **Aulas particulares** usam [detail-cards.module.css](detail-cards.module.css). São colunas abertas, sem caixa: linha fina em cima com um traço da cor de destaque, ícone solto, título e texto. Os cartões da home usam cantos de 6 a 10px (o usuário achou os cantos muito arredondados "cara de IA"); só botões e etiquetas continuam em pílula.
 
