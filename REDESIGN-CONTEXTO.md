@@ -35,8 +35,20 @@ npm run dev
   - embaixo à direita, "Ensino na **prática.**" grande, com uma linha sobre as aulas;
   - no computador o topo usa a tela inteira, até perto das bordas;
   - no celular é outro desenho, tudo em coluna.
-- **Números reais** num cartão de vidro logo abaixo do topo: "desde os 18 dando aula" (também foi coordenador de uma escola de cursos), "50+ alunos que eu já formei" e "5+ projetos no ar". Os contadores sobem de 0. São mais de 100 alunos, mas ele quis mostrar 50.
+- **Experiência** em cinco cartões baixos de cantos de 4 px e borda superior laranja. Cada ícone fica ao lado do número ou cargo, com uma descrição curta abaixo. A home destaca +2 anos em desenvolvimento web e Power BI, +4 anos dando aula desde os 18, +50 alunos formados, a experiência como ex-coordenador e o total de sites e apps no ar. Os contadores sobem de 0.
 - **Scroll suave com Lenis**, só com mouse e desligado para quem pede menos movimento ([smooth-scroll.js](app/components/smooth-scroll.js)).
+
+- **Títulos do topo** com o mesmo espaçamento de letras (de 1 a 2 px) e a mesma proporção entre linhas (1.06), que dá espaço ao acento de "prática". "Processos." e "prática." ficam em vermelhão.
+- **Contato** com "Gostou do que viu? *Me chama.*" em duas linhas. O texto convida a conversar sobre projetos, aulas e propostas de trabalho.
+- **Mais projetos** usa um painel único para a roda 3D e o resumo, capas maiores e indicadores clicáveis para escolher um projeto.
+- **Desktop a partir de 1360 px** com seções mais largas na home e no catálogo, incluindo espaço para a navegação lateral. A lista de projetos tem duas colunas a partir de 1600 px. O tema claro da home e do catálogo usa superfícies em azul-gelo.
+- **O notebook nunca passa por cima de nada.** No topo ele fica **no meio** (coluna central; as laterais têm a mesma largura, `--hero-side`) e o tamanho sai do palco. No voo ele passa por BAIXO de textos e cartões (canvas z-index 1 antes do `<main>`; o topo não isola camadas).
+
+- **Sobre logo depois do topo**, no estilo da landing da Vivi: "Muito prazer, eu sou o Cauã.", 22 anos, aula desde os 18, ex-coordenador de escola de cursos profissionalizantes, três pontos com ícone. Menu na ordem Sobre, Projetos, Aulas.
+- **Projetos em destaque**: título fixo abaixo da barra pílula e cartões com a altura da tela (cabem inteiros).
+- **Voo do notebook**: passa por cima dos cartões (canvas z-index 5). Entre Tecnologias e Projetos espera fora da tela, embaixo, e entra subindo com Projetos.
+- Cartão de sites mostra "+5 Sites no ar" (a conta real dá 6).
+- O traço decorativo da lateral esquerda (body::before em globals.css) fica encostado na borda.
 
 ## O que ele NÃO quer
 
@@ -53,13 +65,14 @@ npm run dev
 ## Pendente (perguntar a ele)
 
 - Os textos de **"Como eu trabalho"** e **"Perguntas comuns"** em [home-sections.js](app/home-sections.js) são rascunhos. Ele precisa confirmar.
-- **Qual é o 5º projeto no ar?** O catálogo marca só 4 como "no-ar" (Cacau, nuCorre, Caixa para barbearias e o portfólio).
+- **Marcelo Fotógrafo e Psi Estela** entram no total de sites e apps quando tiverem endereços públicos confirmados. O contador inclui Cacau, nuCorre, Caixa para barbearias, o portfólio e os sites públicos da VA Festas e do May_Kon.
 - A aprovação final do redesign, antes de levar para a `main` e publicar.
 
 ## Detalhes técnicos que pegam
 
 - Tecnologias precisa continuar antes de Projetos. O voo do notebook 3D usa Tecnologias como gatilho das duas paradas.
 - O lugar do notebook no topo é o `.heroVisual`, centralizado por margens e não por `transform`, porque o GSAP anima o transform dele na rolagem.
+- O palco `.heroStage` usa `container-type: size` com `flex: 1 0 260px`. Com `min-height` no lugar da base, o Chrome dá `cqh = 0` e o notebook some (aconteceu em 1280x720).
 - O título do topo entra letra por letra com SplitText (`[data-hero-line]`, em [home-motion.js](app/components/home-motion.js)). As máscaras têm uma folga para os acentos não serem cortados.
 - O contador de números usa IntersectionObserver. Com ScrollTrigger ele disparava tarde no celular, porque o topo encolhe quando o notebook assume o lugar.
 - A barra de ícones da direita some enquanto a página está no topo (`html[data-nav="top"]`, em `case-chrome.module.css`).

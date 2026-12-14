@@ -1,4 +1,4 @@
-.projectsHero, .catalogSection { position: relative; z-index: 1; width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+.projectsHero, .catalogSection { position: relative; z-index: 1; width: var(--desktop-content, min(1180px, calc(100% - 64px))); margin-inline: auto; }
 .projectsHero { padding: 110px 0 88px; }
 .projectsHero h1 { max-width: 850px; margin: 18px 0 28px; color: var(--paper); font-size: clamp(58px, 9vw, 112px); font-weight: 480; letter-spacing: -.055em; line-height: .92; }
 .projectsHero > p:not(:first-child) { max-width: 650px; color: var(--muted); font-size: 20px; font-weight: 420; line-height: 1.72; }

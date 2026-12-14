@@ -4,24 +4,56 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import RevealText from "./components/reveal-text";
 import ProcessStage from "./components/process-stage";
+import { onIntroReveal } from "./components/intro-script";
+import { projects } from "./data/projects";
 import { L, useT } from "./i18n/use-lang";
+import { Icon } from "./projetos/[slug]/case-icons";
 import styles from "./home-sections.module.css";
 
 
-// Números reais passados pelo usuário em 2026-12-14 (não inventar nem arredondar para cima):
-// dá aula desde os 18, ex-coordenador de escola de cursos, mais de 50 alunos FORMADOS por ele
-// (são mais de 100, ele preferiu 50), mais de 5 projetos no ar. Texto em primeira pessoa, como ele fala.
+// Sites públicos que ainda não têm um registro no catálogo.
+const publicSitesOutsideCatalog = [
+  "https://va-festas-rj.vercel.app",
+  "https://mayk0n.web.app",
+];
+
+const liveSiteCount = new Set([
+  ...projects
+    .filter((project) => project.status === "no-ar" && project.liveUrl)
+    .map((project) => project.liveUrl),
+  ...publicSitesOutsideCatalog,
+].map((url) => new URL(url).origin)).size;
+
 const proof = [
-  { prefix: L("desde os", "since I was"), value: 18, suffix: "", text: L("dando aula. No caminho, ainda virei coordenador de uma escola de cursos.", "teaching. Along the way, I even became the coordinator of a training school.") },
-  { value: 50, suffix: "+", text: L("alunos que eu já formei em programação e análise de dados.", "students I've already trained in programming and data analysis.") },
-  { value: 5, suffix: "+", text: L("projetos no ar, com link para ver funcionando.", "projects live, with a link to see them working.") },
+  {
+    icon: "code",
+    value: 2,
+    unit: L("anos", "years"),
+    text: L("Web e Power\u00a0BI", "Web and Power\u00a0BI"),
+  },
+  {
+    icon: "teaching",
+    value: 4,
+    unit: L("anos", "years"),
+    text: L("Aulas desde os\u00a018", "Teaching since 18"),
+  },
+  { icon: "learning", value: 50, text: L("Alunos formados", "Students trained") },
+  {
+    icon: "leadership",
+    title: L("Ex-coordenador", "Former coordinator"),
+    text: L("Escola profissionalizante", "Vocational training school"),
+  },
+  // pedido do usuário: mostrar "+5" (a conta dá 6, ver liveSiteCount; fica como piso, sem prometer o número exato)
+  { icon: "globe", value: Math.min(5, liveSiteCount), text: L("Sites no ar", "Live websites") },
 ];
 
 export function HomeProof() {
   const t = useT();
   const ref = useRef(null);
 
-  // Contador que sobe de 0 quando a faixa entra na tela. O número final já está no HTML.
+  // Contador que sobe de 0 quando os cartões aparecem. O número final já está no HTML.
+  // Eles ficam no topo: o contador espera a cortina da abertura subir e começa junto com a entrada
+  // dos cartões (home-motion.js, ~1,15 s depois). Se estiverem fora da tela (celular), espera chegar nela.
   // IntersectionObserver (e não ScrollTrigger): o topo muda de altura depois que o notebook 3D
   // assume o lugar da foto, e uma posição medida antes disparava tarde demais no celular.
   useEffect(() => {
@@ -32,26 +64,36 @@ export function HomeProof() {
       const counters = [...root.querySelectorAll("[data-count]")];
       counters.forEach((el) => { el.textContent = "0"; });
       const tweens = [];
+      let revealedAt = 0;
       const observer = new IntersectionObserver((entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
+        const delay = Math.max(0, 1.15 - (performance.now() - revealedAt) / 1000);
         counters.forEach((el) => {
           const state = { n: 0 };
-          tweens.push(gsap.to(state, { n: Number(el.dataset.count), duration: 1.4, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(state.n)); } }));
+          tweens.push(gsap.to(state, { n: Number(el.dataset.count), delay, duration: 1.4, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(state.n)); } }));
         });
-      }, { rootMargin: "0px 0px -12% 0px" });
-      observer.observe(root);
-      return () => { observer.disconnect(); tweens.forEach((tw) => tw.kill()); counters.forEach((el) => { el.textContent = el.dataset.count; }); };
+      });
+      const stopWaiting = onIntroReveal(() => { revealedAt = performance.now(); observer.observe(root); });
+      return () => { stopWaiting(); observer.disconnect(); tweens.forEach((tw) => tw.kill()); counters.forEach((el) => { el.textContent = el.dataset.count; }); };
     });
     return () => media.revert();
   }, []);
 
   return (
     <section className={styles.proof} ref={ref} aria-label={t("Em números", "In numbers")}>
-      <ul className={styles.proofList}>
+      <ul className={styles.proofList} role="list">
         {proof.map((item) => (
-          <li key={item.value}>
-            <strong className={styles.proofValue}>{item.prefix ? <small>{t(item.prefix)}</small> : <small className={styles.proofSpacer} aria-hidden="true">&nbsp;</small>}<span data-count={item.value}>{item.value}</span>{item.suffix}</strong>
+          <li key={item.icon}>
+            <Icon name={item.icon} className={styles.proofIcon} />
+            {item.title ? (
+              <strong className={styles.proofRole}>{t(item.title)}</strong>
+            ) : (
+              <strong className={styles.proofValue}>
+                {!item.exact && t("+", "")}<span data-count={item.value}>{item.value}</span>{!item.exact && t("", "+")}
+                {item.unit && <> <small>{t(item.unit)}</small></>}
+              </strong>
+            )}
             <p>{t(item.text)}</p>
           </li>
         ))}

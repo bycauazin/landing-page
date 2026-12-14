@@ -753,8 +753,9 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
           from = stops[i];
           const to = stops[Math.min(i + 1, stops.length - 1)];
           es = clamp(flight.pos - i);
-          // parada abaixo da tela (Projetos ainda não subiu): espera na parte de baixo e sobe junto quando ela chegar
-          const restY = (stop, index) => (index === 0 ? stop.y : Math.min(stop.y, H - stop.size * 0.55));
+          // parada abaixo da tela (Projetos ainda não subiu): espera FORA da tela, logo abaixo da borda,
+          // e entra subindo junto com ela (pedido do usuário: não pode ficar parado à vista esperando)
+          const restY = (stop, index) => (index === 0 ? stop.y : Math.min(stop.y, H + stop.size * 0.8));
           const fromY = Math.max(restY(from, i), -H * 0.2);
           const toY = restY(to, i + 1);
           sizeNow = Math.exp(lerp(Math.log(Math.max(from.size, 30)), Math.log(Math.max(to.size, 30)), es));

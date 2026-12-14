@@ -13,7 +13,7 @@ import styles from "./project-ring.module.css";
  * Carrossel em roda (3D, só CSS transform) com os projetos que não estão na pilha de destaques.
  * - Arrastar (mouse ou dedo) gira a roda com embalo e para encaixada num cartão.
  * - Setas do teclado, botões ← → e o foco (Tab) também giram; sem mexer por ~3 s, gira sozinha
- *   (pausa com o mouse sobre o cartão da frente).
+ *   (pausa com mouse ou foco no carrossel, nos controles ou no resumo).
  * - Um clique logo depois de arrastar não abre o projeto.
  * - Ao lado, o resumo do projeto que está de frente (muda junto com a roda).
  * - "Reduzir movimento": sem giro automático e sem embalo (pula direto para o cartão).
@@ -35,6 +35,7 @@ export default function ProjectRing() {
     const stage = stageRef.current;
     const ring = ringRef.current;
     if (!stage || !ring) return undefined;
+    const carousel = stage.closest("section");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const items = [...ring.children];
     let lastFront = -1;
@@ -83,8 +84,8 @@ export default function ProjectRing() {
           target = snap(angle + velocity * 10);
         } else {
           velocity = 0;
-          // gira sozinha a cada ~3 s; pausa só com o mouse no cartão da frente ou com o foco do teclado na roda
-          if (!reduced && visible && !stage.querySelector("[data-front=\"true\"]:hover") && !stage.matches(":focus-within") && now - lastInput > 3000) {
+          // Não troca o projeto enquanto o visitante usa os controles ou lê o resumo.
+          if (!reduced && visible && !carousel?.matches(":hover, :focus-within") && now - lastInput > 3000) {
             target = snap(target) + STEP;
             lastInput = now;
           }
@@ -104,7 +105,9 @@ export default function ProjectRing() {
       moved = 0;
       lastX = event.clientX;
       velocity = 0;
-      stage.setPointerCapture?.(event.pointerId);
+      // Captura no próprio link para que um clique curto continue abrindo o projeto.
+      const capture = event.target.closest("a") ?? stage;
+      capture.setPointerCapture?.(event.pointerId);
       start();
     };
     const move = (event) => {
@@ -131,17 +134,24 @@ export default function ProjectRing() {
       if (event.key === "ArrowRight") { event.preventDefault(); go(snap(target) + STEP); }
       if (event.key === "ArrowLeft") { event.preventDefault(); go(snap(target) - STEP); }
     };
-    const focus = (event) => {
-      const index = items.findIndex((item) => item.contains(event.target));
-      if (index < 0) return;
-      // gira pelo caminho mais curto até o cartão focado
+    const goToIndex = (index) => {
+      // Gira pelo caminho mais curto até o cartão escolhido.
       const current = snap(target);
       const relative = ((index * STEP - current) % 360 + 540) % 360 - 180;
       go(current + relative);
     };
+    const focus = (event) => {
+      const index = items.findIndex((item) => item.contains(event.target));
+      if (index >= 0) goToIndex(index);
+    };
     const buttons = (event) => {
-      const button = event.target.closest("[data-ring-step]");
-      if (button) go(snap(target) + Number(button.dataset.ringStep) * STEP);
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.ringIndex !== undefined) {
+        goToIndex(Number(button.dataset.ringIndex));
+      } else {
+        go(snap(target) + Number(button.dataset.ringStep) * STEP);
+      }
     };
 
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) { lastInput = performance.now(); start(); } }, { rootMargin: "100px 0px" });
@@ -175,10 +185,10 @@ export default function ProjectRing() {
 
   const current = list[front];
   return (
-    <div className={styles.wrap}>
+    <section className={styles.wrap} aria-labelledby="more-projects-title">
       <div className={styles.heading}>
-        <h3>{t("Mais projetos", "More projects")}</h3>
-        <p>{t("Arraste a roda para girar e veja o resumo de cada projeto.", "Drag the wheel to spin it and see a summary of each project.")}</p>
+        <h3 id="more-projects-title">{t(<>Mais <em>projetos</em></>, <>More <em>projects</em></>)}</h3>
+        <p>{t("Arraste os cartões ou use as setas para explorar.", "Drag the cards or use the arrows to explore.")}</p>
       </div>
       <div className={styles.layout}>
         <div className={styles.wheel}>
@@ -189,7 +199,7 @@ export default function ProjectRing() {
                   <Link className={styles.card} href={`/projetos/${project.slug}`} draggable={false} aria-label={`${project.title}. ${t("Ver página do projeto.", "See the project page.")}`}>
                     <span className={styles.shot}>
                       {project.image
-                        ? <Image src={project.image} alt="" width={640} height={400} sizes="280px" draggable={false} />
+                        ? <Image src={project.image} alt="" width={720} height={450} sizes="(max-width: 760px) 68vw, (max-width: 1024px) 256px, (max-width: 1440px) 25vw, 360px" draggable={false} />
                         : <span className={styles.icons}>{project.technologies.slice(0, 4).map((id) => <TechnologyIcon technology={id} size="md" decorative key={id} />)}</span>}
                     </span>
                     <span className={styles.copy}>
@@ -202,9 +212,13 @@ export default function ProjectRing() {
             </ul>
           </div>
           <div className={styles.controls} data-ring-controls="">
-            <button type="button" data-ring-step="-1" aria-label={t("Projeto anterior", "Previous project")}>←</button>
-            <span className={styles.dots} aria-hidden="true">{others.map((project, index) => <i className={index === front ? styles.dotOn : ""} key={project.slug} />)}</span>
-            <button type="button" data-ring-step="1" aria-label={t("Próximo projeto", "Next project")}>→</button>
+            <button className={styles.step} type="button" data-ring-step="-1" aria-label={t("Projeto anterior", "Previous project")}>←</button>
+            <div className={styles.dots}>
+              {list.map((project, index) => (
+                <button type="button" data-ring-index={index} aria-current={index === front || undefined} aria-label={t(`Selecionar ${project.title}`, `Select ${project.title}`)} key={project.slug} />
+              ))}
+            </div>
+            <button className={styles.step} type="button" data-ring-step="1" aria-label={t("Próximo projeto", "Next project")}>→</button>
           </div>
         </div>
         <article className={styles.summary} aria-live="polite" key={current.slug}>
@@ -218,6 +232,6 @@ export default function ProjectRing() {
           <Link className={styles.summaryLink} href={`/projetos/${current.slug}`}>{t("Ver o projeto", "See the project")} <span aria-hidden="true">→</span></Link>
         </article>
       </div>
-    </div>
+    </section>
   );
 }

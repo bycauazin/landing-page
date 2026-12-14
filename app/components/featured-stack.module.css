@@ -43,6 +43,15 @@
 .more span { transition: transform 200ms ease; }
 .card:hover .more span { transform: translateX(4px); }
 
+/* Computador: o cartão tem a altura do espaço que sobra embaixo do título fixo (cabe inteiro na tela, com folga
+   para os 20px de degrau de cada cartão da pilha). A imagem cobre a metade dela sem empurrar a altura. */
+@media (min-width: 901px) {
+  .card { height: clamp(360px, calc(100svh - var(--head, 150px) - 72px), 600px); min-height: 0; }
+  .shot img { position: absolute; inset: 0; }
+  .copy { overflow: hidden; padding: clamp(24px, 3vw, 48px); }
+  .copy p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+}
+
 @media (max-width: 900px) {
   .item { top: calc(var(--head, 24px) + var(--i) * 12px); }
   .item + .item { margin-top: 6vh; }

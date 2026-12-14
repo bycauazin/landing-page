@@ -1,68 +1,93 @@
 /* Faixa de números, "Como eu trabalho" e "Perguntas comuns" da home (home-sections.js). */
 
-/* Cartão de vidro com os números, logo abaixo do topo. */
-.proof {
-  position: relative;
-  z-index: 3;
-  padding: 22px 26px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: rgb(var(--tint-rgb) / 0.06);
-  box-shadow: inset 0 1px 0 rgb(var(--tint-rgb) / 0.12), 0 24px 60px rgb(0 0 0 / 0.18);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-}
+/* Números do topo, com duas colunas quando o espaço fica estreito. */
+.proof { position: relative; container-type: inline-size; }
 
 .proofList {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.4cqw, 12px);
   list-style: none;
 }
 
 .proofList li {
   display: grid;
-  gap: 8px;
-  align-content: start;
-  padding: 0 18px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  gap: 3px clamp(8px, 1.25cqw, 13px);
+  padding: 10px clamp(10px, 1.4cqw, 15px);
+  border: 1px solid var(--line);
+  border-top-color: var(--blue);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
 }
 
-.proofList li + li { border-left: 1px solid var(--line); }
-.proofList li:first-child { padding-left: 0; }
+/* em duas colunas sobra um cartão: o "Ex-coordenador" (texto mais longo) vai para o fim e ocupa a linha inteira */
+@container (width < 730px) {
+  .proofList li:nth-child(4) { order: 1; grid-column: 1 / -1; }
+}
+
+@container (min-width: 730px) {
+  .proofList { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+
+.proofList .proofIcon {
+  grid-row: span 2;
+  width: clamp(26px, 3.5cqw, 36px);
+  height: clamp(26px, 3.5cqw, 36px);
+  color: var(--blue-light);
+}
+
+.proofValue, .proofRole {
+  color: var(--paper);
+}
 
 .proofValue {
-  color: var(--paper);
+  display: block;
   font-family: var(--font-big);
-  font-size: clamp(44px, 4.2vw, 62px);
+  font-size: clamp(28px, 3.6cqw, 38px);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 0.9;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* "desde os" pequeno em cima do 18: o número continua sendo o destaque */
 .proofValue small {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--blue-light);
+  color: var(--muted);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.2;
 }
 
-/* linha vazia do mesmo tamanho nos números sem "desde os", para os três ficarem alinhados */
-.proofSpacer { visibility: hidden; }
+.proofRole {
+  font-family: var(--font-big);
+  font-size: clamp(18px, 2.15cqw, 23px);
+  font-weight: 800;
+  line-height: 1.05;
+}
 
 .proofList p {
   color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: clamp(12px, 1.4cqw, 14px);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+@container (width < 310px) {
+  .proofList .proofIcon { grid-row: auto; }
+  .proofList p { grid-column: 1 / -1; }
 }
 
 .section {
   position: relative;
   z-index: 1;
-  width: min(1180px, calc(100% - 64px));
+  width: var(--desktop-content, min(1180px, calc(100% - 64px)));
   margin: 0 auto;
   padding: 120px 0;
   border-top: 1px solid var(--line);
@@ -187,6 +212,17 @@
 .faq summary span::after { transform: rotate(90deg); }
 .faq details[open] summary span::after { transform: rotate(0deg); }
 
+@media (min-width: 1360px) {
+  .section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(40px, 5vw, 100px);
+    align-items: start;
+  }
+  .title { margin: 0; }
+  .faq { max-width: none; }
+}
+
 .faq details p {
   max-width: 62ch;
   padding: 0 0 26px;
@@ -208,12 +244,6 @@
 
 @media (max-width: 760px) {
   .section { width: min(100% - 40px, 560px); }
-  .proof { padding: 18px; }
-  .proofList { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .proofList li { grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 14px; padding: 0; }
-  .proofList li + li { border-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
-  .proofValue { font-size: 52px; }
-  .proofSpacer { display: none !important; }
   .section { padding: 80px 0; }
   .title { margin-bottom: 32px; font-size: clamp(42px, 12vw, 64px); }
   .steps { grid-template-columns: minmax(0, 1fr); gap: 28px; }

@@ -146,7 +146,7 @@ export default function ProjectExplorer({ featuredOnly = false, showFilters = tr
                   {project.image ? (
                     // A print of the live site in place of the technology icons (they stay as tags below).
                     <figure className={styles.caseShot}>
-                      <Image src={project.image} alt={`${t("Tela do", "Screenshot of")} ${project.title}`} width={1280} height={800} sizes="(max-width: 760px) 100vw, 290px" />
+                      <Image src={project.image} alt={`${t("Tela do", "Screenshot of")} ${project.title}`} width={1280} height={800} sizes="(max-width: 760px) 100vw, (min-width: 1875px) 300px, (min-width: 1600px) 16vw, (min-width: 1360px) 26vw, 290px" />
                       <span className={styles.caseShotCta}>{t("Ver o projeto", "See the project")} →</span>
                     </figure>
                   ) : (

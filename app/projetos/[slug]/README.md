@@ -10,4 +10,6 @@ A marca nos rodapés é **bycauãzin**. Os endereços seguem os identificadores 
 
 [case-rail.js](case-rail.js) desenha a navegação lateral dos estudos de caso, da [home](../../page.js) e do [catálogo](../../components/projects-page.js). Sem `fitSelector`, mede a folga a partir da primeira seção. [case-chrome.module.css](case-chrome.module.css) posiciona a barra à direita, e [globals.css](../../globals.css) posiciona o circuito à esquerda.
 
+[case-icons.js](case-icons.js) fornece os ícones em traço da navegação, dos estudos de caso e dos [cartões de experiência da home](../../home-sections.js).
+
 Use `npm run lint` e `npm run build` e confira as páginas exportadas em `out/projetos/`.

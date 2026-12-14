@@ -10,13 +10,13 @@
 /* Circuito vivo atrás da página inteira (fixo na tela, abaixo de todo o conteúdo) */
 .pageField { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 900ms ease; }
 .pageField[data-ready] { opacity: 1; }
-/* Tema claro: fundo azul-gelo claro (#e3edf3), cartões brancos, laranja mais fechado (não estoura no claro) */
+/* A home e o catálogo usam azul-gelo nas áreas amplas do tema claro. */
 .light {
-  --light-bg: #e3edf3;
-  --light-bg-rgb: 227 237 243;
+  --light-bg: #cfdfeb;
+  --light-bg-rgb: 207 223 235;
   --accent-rgb: 207 74 44;
   --ink: var(--light-bg);
-  --surface: #fff;
+  --surface: #e1edf5;
   --paper: var(--midnight-ink);
   --muted: color-mix(in srgb, var(--midnight-ink) 74%, #fff);
   --line: rgb(var(--midnight-ink-rgb) / 0.12);
@@ -51,8 +51,8 @@
   --base-rgb: var(--light-bg-rgb);
 }
 /* Página clara: barra de rolagem e fundo do navegador (ao puxar além do fim) acompanham o tema */
-:global(html):has(.light) { color-scheme: light; background: #e3edf3; scrollbar-color: rgb(var(--midnight-ink-rgb) / 0.3) #e3edf3; }
-:global(body):has(.light) { background: #e3edf3; }
+:global(html):has(.light) { color-scheme: light; background: #cfdfeb; scrollbar-color: rgb(var(--midnight-ink-rgb) / 0.3) #cfdfeb; }
+:global(body):has(.light) { background: #cfdfeb; }
 .header { position: absolute; z-index: 6; top: 12px; right: 0; left: 0; display: flex; align-items: center; justify-content: space-between; height: 92px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--paper); font-size: 15px; font-weight: 650; }
 .brandMark { display: block; flex: none; }
@@ -112,7 +112,7 @@
 .heroCircuit span:nth-child(3) { top: 78%; }
 .avatarFrame { position: relative; z-index: 1; will-change: transform; backface-visibility: hidden; display: grid; width: min(86%, 340px); aspect-ratio: 1; place-items: center; overflow: hidden; border: 6px solid rgb(var(--ice-blue-rgb) / 0.9); border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 14px rgb(var(--ice-blue-rgb) / 0.08), 0 30px 80px rgb(0 0 0 / 0.45); }
 .profileImage { will-change: transform; object-fit: cover; object-position: center; display: block; width: 100%; height: 100%; border-radius: 50%; }
-.light .hero { background: var(--light-bg); box-shadow: inset 0 0 0 1px rgb(var(--midnight-ink-rgb) / 0.06); }
+.light .hero { background: linear-gradient(125deg, #e0ecf4, var(--light-bg) 48%, #c1d7e6); box-shadow: inset 0 0 0 1px rgb(var(--midnight-ink-rgb) / 0.06); }
 .light .heroBackground { filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(1.08); }
 .light .heroShade { background: linear-gradient(90deg, rgb(var(--light-bg-rgb) / 0.97) 0%, rgb(var(--light-bg-rgb) / 0.88) 48%, rgb(var(--light-bg-rgb) / 0.6) 100%), linear-gradient(0deg, rgb(var(--ice-blue-rgb) / 0.55), transparent 55%); }
 .light .nav, .light .themeToggle, .light .menuToggle, .light .eyebrow { background: rgb(255 255 255 / 0.82); backdrop-filter: blur(8px); box-shadow: 0 1px 2px rgb(var(--midnight-ink-rgb) / 0.06); }
@@ -246,7 +246,7 @@
 .techItem { display: inline-flex; min-height: 52px; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgb(var(--tint-rgb) / 0.04); color: var(--paper); font-size: 13px; transition: border-color 180ms ease, background 180ms ease, transform 180ms ease; }
 .techItem:hover { border-color: var(--blue); background: rgb(var(--tint-rgb) / 0.1); transform: translateY(-3px); }
 .contactSection { display: flex; flex-direction: column; align-items: center; margin: 0 12px 12px; padding: 140px 24px; border-radius: 32px; text-align: center; background: linear-gradient(140deg, var(--midnight-ink), color-mix(in srgb, var(--midnight-ink) 82%, var(--ice-blue))); }
-.light .contactSection { background: linear-gradient(140deg, #fff, color-mix(in srgb, var(--ice-blue) 60%, #fff)); box-shadow: inset 0 0 0 1px rgb(var(--midnight-ink-rgb) / 0.06); }
+.light .contactSection { background: linear-gradient(140deg, #bed5e5, var(--surface)); box-shadow: inset 0 0 0 1px rgb(var(--midnight-ink-rgb) / 0.09); }
 .contactSection h2 { max-width: 760px; margin: 18px 0 20px; color: var(--paper); font-size: clamp(38px, 5vw, 70px); font-weight: 480; line-height: 1; }
 .contactSection > p { max-width: 480px; text-wrap: pretty; }
 .contactButton { margin-top: 34px; padding: 18px 22px; }
@@ -405,9 +405,9 @@
   .techGrid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Tema claro: cartões brancos com sombra suave (em vez de cinza-azulado sobre o fundo claro) */
-.light :is(.caseItem, .aboutCopy, .serviceCard, .socialLink, .techCategory, .techItem) { border-color: rgb(var(--midnight-ink-rgb) / 0.09); background: #fff; box-shadow: 0 1px 2px rgb(var(--midnight-ink-rgb) / 0.04), 0 8px 24px rgb(var(--midnight-ink-rgb) / 0.05); }
-.light :is(.caseItem, .socialLink, .techItem):hover { border-color: rgb(var(--accent-rgb) / 0.45); background: #fff; box-shadow: 0 2px 4px rgb(var(--midnight-ink-rgb) / 0.05), 0 14px 32px rgb(var(--midnight-ink-rgb) / 0.08); }
+/* Superfícies mais claras, com a mesma base azul da página. */
+.light :is(.caseItem, .aboutCopy, .serviceCard, .socialLink, .techCategory, .techItem) { border-color: rgb(var(--midnight-ink-rgb) / 0.09); background: var(--surface); box-shadow: 0 1px 2px rgb(var(--midnight-ink-rgb) / 0.04), 0 8px 24px rgb(var(--midnight-ink-rgb) / 0.05); }
+.light :is(.caseItem, .socialLink, .techItem):hover { border-color: rgb(var(--accent-rgb) / 0.45); background: color-mix(in srgb, var(--surface) 75%, #fff); box-shadow: 0 2px 4px rgb(var(--midnight-ink-rgb) / 0.05), 0 14px 32px rgb(var(--midnight-ink-rgb) / 0.08); }
 
 /* Animações 3D da home (2026-12): notebook do topo, pilha de destaques e roda de projetos */
 /* Quando o notebook 3D (hero-notebook.js) desenha o primeiro quadro, a moldura da foto some; sem WebGL ela fica. */
@@ -432,7 +432,7 @@
 .notebookHeroSlot { display: none; }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   /* embaixo: espaço para a dica "arraste para girar" (hero-notebook.js) não ficar colada nos botões */
-  .notebookHeroSlot { display: block; width: 100%; height: 180px; margin: 18px 0 34px; pointer-events: none; }
+  .notebookHeroSlot { display: block; width: 100%; height: 180px; margin: 44px 0 34px; pointer-events: none; } /* folga em cima: o notebook desenhado é um pouco mais alto que o espaço e não pode encostar no texto */
   .page[data-notebook="on"] .heroVisual { display: none; }
 }
 /* Celular: os dois botões do topo lado a lado (sobra espaço para o notebook 3D acima deles) */
@@ -506,14 +506,45 @@
 
 /* ===== Redesign: topo em dois cantos (pedido do usuário, exemplo jorgewebpro) =====
    Em cima à esquerda: título em caixa-alta, texto curto e botões. No meio: o notebook 3D grande com um brilho atrás.
-   Embaixo à direita: "Ensino na prática." grande e uma linha sobre as aulas. Os números ficam logo abaixo do topo. */
+   Embaixo à direita: "Ensino na prática." grande e uma linha sobre as aulas. Os números ficam abaixo do notebook. */
 /* no computador o topo usa a tela inteira: o conteúdo vai até perto das bordas, não fica na coluna de 1180px */
 .page[data-home-motion] { --edge: clamp(28px, 4.5vw, 96px); --header-w: calc(100% - 24px - 2 * var(--edge)); }
-.hero { display: block; min-height: 100svh; padding-top: 128px; padding-bottom: 112px; }
+@media (min-width: 1360px) {
+  /* A margem mínima reserva o espaço da barra de navegação lateral. */
+  .page { --desktop-content: min(1700px, calc(100% - clamp(176px, 11vw, 220px))); }
+  .page[data-projects-motion] { --header-w: var(--desktop-content); }
+  .page :is(.footer, .techSection, .casesSection, .aboutSection) { width: var(--desktop-content); }
+  .page .footer { padding-inline-end: 88px; }
+  .aboutSection { grid-template-columns: minmax(0, 450px) minmax(0, 1fr); gap: clamp(48px, 7vw, 130px); }
+  .page[data-projects-motion] .caseItem { grid-template-columns: clamp(290px, 26vw, 430px) minmax(0, 1fr) 28px; }
+  .page[data-projects-motion] :is(.caseShot, .technologyGroup) { width: 100%; }
+}
+@media (min-width: 1600px) {
+  .page[data-projects-motion] .caseList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .page[data-projects-motion] .caseItem { grid-template-columns: clamp(220px, 16vw, 300px) minmax(0, 1fr) 20px; gap: 16px; padding: 22px; }
+  .page[data-projects-motion] .caseItem + .caseItem { margin-top: 0; }
+  .page[data-projects-motion] .projectMeta { flex-wrap: wrap; gap: 6px 12px; }
+}
+/* Camadas: o notebook 3D (canvas fixo, z-index 5) fica por cima do topo e das seções (z-index 1): no voo ele passa
+   por cima dos cartões (pedido do usuário). Parado no topo não cobre nada porque tem o palco do meio só para ele. */
+.hero { --hero-side: clamp(280px, 25vw, 470px); z-index: auto; isolation: auto; display: block; min-height: 100svh; padding-top: 120px; padding-bottom: 56px; }
+.heroField, .heroGlow { z-index: 0; }
+.casesSection, .contactSection { z-index: 1; }
 @media (min-width: 761px) { .hero { padding-inline: var(--edge); } }
-/* as duas partes dividem a mesma linha: a de cima presa no alto, a de baixo presa embaixo (não se empilham) */
-.heroCopy { display: grid; width: 100%; min-height: calc(100svh - 240px); grid-template-columns: minmax(0, 1fr) auto; gap: 40px; }
-.heroTop { align-self: start; width: min(100%, 32vw, 560px); }
+/* As laterais têm a mesma largura (--hero-side), deixando o notebook no centro.
+   Os números ficam em uma segunda linha do grid, também centralizados. */
+.heroCopy {
+  display: grid;
+  width: 100%;
+  min-height: calc(100svh - 176px);
+  grid-template-columns: var(--hero-side) minmax(0, 1fr) var(--hero-side);
+  column-gap: clamp(20px, 2vw, 36px);
+}
+.heroLeft, .heroCenter, .heroRight { display: flex; min-width: 0; flex-direction: column; gap: 24px; }
+.heroCenter { align-items: center; }
+/* folga embaixo à direita para o botão flutuante do WhatsApp não cobrir a linha das aulas */
+.heroRight { justify-content: flex-end; padding-bottom: 16px; }
+.heroTop { width: 100%; }
 .hero .heroDisplay, .heroStatement {
   position: relative;
   z-index: 0;
@@ -525,43 +556,60 @@
   font-family: var(--font-big);
   font-variation-settings: "opsz" 72;
   font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: 0.004em;
+  line-height: 1.06;
+  letter-spacing: clamp(1px, 0.1vw, 2px);
   text-transform: uppercase;
 }
-.hero .heroDisplay { font-size: clamp(46px, 4.6vw, 90px); }
+/* o tamanho também olha a altura da tela, para os números caberem no topo em notebooks baixos */
+.hero .heroDisplay { font-size: clamp(44px, min(4.6vw, 7svh), 90px); }
 .heroLine { display: block; width: max-content; max-width: 100%; }
 /* máscara de cada letra (SplitText): folga em cima para os acentos (Á, Ã) e embaixo para a vírgula */
 .heroLine > div > div { padding: 0.2em 0 0.06em; margin: -0.2em 0 -0.06em; }
 .heroLine > div { white-space: nowrap; }
 .heroLineAccent { color: var(--blue); }
-.hero .eyebrow { align-self: flex-start; margin-bottom: 24px; }
-.heroTop .heroText { max-width: 400px; margin: 22px 0 26px; font-size: 16.5px; text-wrap: pretty; }
-.heroBottom { align-self: end; justify-self: end; text-align: right; }
-.heroStatement { align-items: flex-end; font-size: clamp(60px, 6.4vw, 150px); }
-.heroNote { max-width: 340px; margin: 18px 0 0 auto; color: var(--muted); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
-/* brilho atrás do notebook (como a luz atrás da pessoa no exemplo) */
-.heroGlow { --glow: min(80vw, 1250px); position: absolute; z-index: -1; top: 47%; left: 50%; width: var(--glow); aspect-ratio: 1; margin: calc(var(--glow) / -2) 0 0 calc(var(--glow) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--tint-rgb) / 0.2), rgb(var(--tint-rgb) / 0.07) 48%, transparent 72%); pointer-events: none; }
-/* lugar do notebook no computador: no meio do topo */
-/* centralizado por margens (não por transform: a rolagem do GSAP usa o transform dele) */
-.hero .heroVisual { --nb: min(30vw, 560px); position: absolute; z-index: 2; top: 47%; left: 50%; width: var(--nb); margin: calc(var(--nb) / -1.76) 0 0 calc(var(--nb) / -2); justify-self: auto; }
-/* números logo abaixo do topo, no mesmo alinhamento do conteúdo */
-.heroProofWrap { padding: 28px max(20px, calc((100% - 1180px) / 2)) 0; }
-@media (max-width: 1100px) {
-  .heroTop { width: min(100%, 300px); }
-  .hero .heroVisual { --nb: min(36vw, 400px); left: 56%; }
+.hero .eyebrow { align-self: flex-start; margin-bottom: 18px; }
+.heroTop .heroText { max-width: 400px; margin: 18px 0 22px; font-size: 16.5px; text-wrap: pretty; }
+.heroBottom { align-self: flex-end; text-align: right; }
+.heroStatement { align-items: flex-end; font-size: clamp(52px, min(5.4vw, 10svh), 130px); }
+.heroNote { max-width: 340px; margin: 14px 0 0 auto; color: var(--muted); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+.heroProof { position: relative; z-index: 1; width: min(100%, 1100px); justify-self: center; }
+@media (min-width: 1070px) and (max-width: 1440px) {
+  .heroProof { width: min(100%, calc(100vw - 340px)); }
 }
+@media (min-width: 761px) {
+  .heroCopy {
+    grid-template-areas: "left center right" "proof proof proof";
+    grid-template-rows: minmax(260px, 1fr) auto;
+    row-gap: 18px;
+  }
+  .heroLeft { grid-area: left; }
+  .heroCenter { grid-area: center; }
+  .heroRight { grid-area: right; }
+  .heroProof { grid-area: proof; }
+}
+/* brilho atrás do notebook (como a luz atrás da pessoa no exemplo), no meio do topo */
+.heroGlow { --glow: min(72vw, 1150px); position: absolute; top: 45%; left: 50%; width: var(--glow); aspect-ratio: 1; margin: calc(var(--glow) / -2) 0 0 calc(var(--glow) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--tint-rgb) / 0.2), rgb(var(--tint-rgb) / 0.07) 48%, transparent 72%); pointer-events: none; }
+/* Palco do notebook no computador. O notebook desenhado ocupa ~1,2x a largura do lugar (girando, até ~1,3x)
+   e ~1x na altura: --nb sai do tamanho do palco (container query) com essa folga, então ele cabe sempre.
+   Centralizado por margens (não por transform: a rolagem do GSAP usa o transform dele). */
+.heroStage { position: relative; width: 100%; flex: 1 0 260px; container-type: size; }
+.hero .heroVisual { --nb: min(100cqw / 1.3, 100cqh / 1.04, 560px); position: absolute; z-index: 2; top: 50%; left: 50%; width: var(--nb); margin: calc(var(--nb) / -1.76) 0 0 calc(var(--nb) / -2); justify-self: auto; }
 @media (max-width: 760px) {
   .hero { padding-top: 108px; padding-bottom: 40px; }
-  .heroCopy { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 44px; }
-  .heroTop { width: 100%; }
+  .heroCopy { display: flex; min-height: 0; flex-direction: column; gap: 44px; }
+  /* celular: tudo em coluna, na ordem título, "Ensino na prática", números */
+  .heroLeft, .heroCenter, .heroRight, .heroStage { display: contents; }
+  .heroTop { order: 1; }
+  .heroVisual { order: 2; }
+  .heroBottom { order: 3; }
+  .heroProof { order: 4; }
   .heroTop .heroText { max-width: none; }
-  .hero .heroDisplay { font-size: clamp(42px, 13vw, 72px); line-height: 0.9; }
+  .hero .heroDisplay { font-size: clamp(42px, 13vw, 72px); }
   .heroLine { width: auto; }
   .heroStatement { font-size: clamp(54px, 17vw, 96px); }
+  .heroProof { width: calc(100% + 16px); align-self: center; margin-top: -12px; }
   .heroGlow { display: none; }
-  .hero .heroVisual { position: relative; top: auto; left: auto; width: min(100%, 320px); margin: 30px auto 0; }
-  .heroProofWrap { padding-top: 16px; }
+  .hero .heroVisual { position: relative; top: auto; left: auto; width: min(100%, 320px); margin: 0 auto; }
 }
 
 /* ===== Redesign: títulos de seção gigantes, condensados e em caixa-alta ===== */
@@ -576,8 +624,27 @@
 .sectionIntro h2, .sectionHeading h2, .techSection h2 { font-size: clamp(50px, 6.6vw, 108px); }
 .projectGroupHeader h2 { font-size: clamp(44px, 5vw, 76px); }
 .aboutCopy h2 { font-size: clamp(46px, 4.8vw, 80px); }
-.contactSection h2 { max-width: 1100px; font-size: clamp(56px, 9.6vw, 168px); line-height: 0.86; }
+.contactSection h2 { max-width: min(100%, 1400px); font-size: clamp(56px, 9.6vw, 168px); line-height: 0.86; text-wrap: balance; }
 @media (max-width: 760px) {
   .sectionIntro h2, .sectionHeading h2, .techSection h2 { font-size: clamp(42px, 12vw, 64px); }
   .contactSection h2 { font-size: clamp(46px, 14vw, 80px); }
+}
+
+/* ===== Sobre logo depois do topo ("Muito prazer, eu sou o Cauã."), no estilo do "Quem sou eu" da landing da Vivi ===== */
+.aboutPoints { display: grid; gap: 12px; margin: 26px 0 0; padding: 0; list-style: none; }
+.aboutPoints li { display: flex; align-items: center; gap: 14px; color: var(--paper); font-size: 16px; font-weight: 500; line-height: 1.4; }
+.aboutBadge { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid rgb(var(--tint-rgb) / 0.16); border-radius: 10px; color: var(--blue); background: rgb(var(--tint-rgb) / 0.06); }
+.aboutBadge svg { width: 20px; height: 20px; }
+.aboutCopy > .aboutInsta { margin-top: 24px; color: var(--muted); font-size: 15px; }
+@media (max-width: 760px) {
+  .aboutPoints li { font-size: 15px; gap: 12px; }
+  .aboutBadge { width: 36px; height: 36px; }
+}
+
+/* ===== Projetos em destaque: o título fixo fica abaixo da barra pílula (que mede ~80px) e é menor que os outros
+   títulos, para o cartão inteiro caber na tela embaixo dele (a altura do cartão está em featured-stack.module.css) ===== */
+@media (min-width: 761px) {
+  .featuredPin > .sectionHeading { padding-top: 96px; margin-bottom: 24px; }
+  .casesSection .sectionHeading h2 { font-size: clamp(44px, min(5vw, 9svh), 88px); }
+  .featuredPin .sectionSubtitle { margin-top: 10px; }
 }
