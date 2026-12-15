@@ -46,7 +46,9 @@
 }
 
 .proofValue {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-big);
   font-size: clamp(28px, 3.6cqw, 38px);
   font-weight: 800;
@@ -79,7 +81,15 @@
   text-wrap: pretty;
 }
 
+.proofList li:has(.proofValue small) .proofIcon { grid-row: auto; }
+.proofList li:has(.proofValue small) p {
+  grid-column: 1 / -1;
+  text-align: center;
+  text-wrap: wrap;
+}
+
 @container (width < 310px) {
+  .proofList li:has(.proofValue small) { padding-inline: 6px; }
   .proofList .proofIcon { grid-row: auto; }
   .proofList p { grid-column: 1 / -1; }
 }

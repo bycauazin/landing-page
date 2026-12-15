@@ -1,7 +1,5 @@
-/* Tela do notebook 3D (hero-notebook.js): cobre a janela e não recebe clique.
-   z-index 5: fica por cima dos textos e cartões (no voo passa por cima deles, pedido do usuário) e abaixo do cabeçalho (6).
-   No topo ele tem um palco próprio no meio (page.module.css), então parado não cobre nada. */
-.canvas { position: fixed; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
+/* O notebook e sua dica ficam entre o fundo e o conteúdo da home. */
+.canvas { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
 .canvas[data-on] { opacity: 1; }
 /* Celular: quadro pequeno preso à página (o JS dá tamanho e posição com transform); rola junto com o texto */
 .canvas.local { position: absolute; inset: auto; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
@@ -14,7 +12,7 @@
 .spinHit[data-on] { display: block; }
 /* Dica "arraste para girar" (o JS posiciona com transform logo abaixo do notebook; some depois do primeiro giro).
    Computador: fixa na tela, como o canvas. Celular: presa à página, como o quadro. Não recebe clique. */
-.spinHint { position: fixed; z-index: 5; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+.spinHint { position: fixed; z-index: 1; top: 0; left: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   font: 500 11px/1 var(--font-ui); letter-spacing: 0.02em; color: var(--paper); pointer-events: none;
   opacity: 0; transition: opacity 300ms ease; }
 .spinHint[data-on] { opacity: 0.5; transition: opacity 700ms ease 900ms; }

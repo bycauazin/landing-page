@@ -31,7 +31,7 @@ export default function HeroOutline() {
     const run = () => {
       const w = hero.clientWidth;
       const h = hero.clientHeight;
-      if (!w || !h || `${w}x${h}` === size) return;
+      if (!w || !h || !svg.getClientRects().length || `${w}x${h}` === size) return;
       size = `${w}x${h}`;
       const r = parseFloat(getComputedStyle(hero).borderTopLeftRadius) || 0;
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);

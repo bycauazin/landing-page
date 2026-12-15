@@ -64,6 +64,8 @@ export default function Home() {
   const [showAllTech, setShowAllTech] = useState(false);
   const t = useT();
   const themeLabel = lightMode ? t("Ativar tema escuro", "Switch to dark theme") : t("Ativar tema claro", "Switch to light theme");
+  const whatsappLabel = t("Chamar no WhatsApp", "Message me on WhatsApp");
+  const projectsHint = t("Projetos mais abaixo", "Projects further down");
   const links = mobileLinks.map((link) => ({ ...link, label: t(link.label) }));
 
   return (
@@ -80,25 +82,32 @@ export default function Home() {
       <header className={styles.header}>
         <a className={styles.brand} href="#inicio" aria-label={t("Voltar ao início", "Back to top")}><BrandLogo className={styles.brandMark} size={50} /><BrandName /></a>
         <nav className={styles.nav} aria-label={t("Navegação principal", "Main navigation")}><a href="#sobre">{t("Sobre", "About")}</a><a href="#projetos">{t("Projetos", "Projects")}</a><a href="#aulas">{t("Aulas", "Lessons")}</a></nav>
-        <div className={styles.headerActions}><LangToggle /><button className={styles.themeToggle} type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}><span aria-hidden="true">{lightMode ? "☾" : "☼"}</span></button><a className={styles.headerCta} href="#contato">{t("Vamos conversar", "Let's talk")} <span aria-hidden="true">↗</span></a><MobileMenu links={links} /></div>
+        <div className={styles.headerActions}>
+          <LangToggle />
+          <button className={styles.themeToggle} type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}><span aria-hidden="true">{lightMode ? "☾" : "☼"}</span></button>
+          <a className={`${styles.headerCta} ${styles.headerWhatsApp}`} href={whatsappUrl} target="_blank" rel="noreferrer" aria-label={whatsappLabel}>
+            <WhatsAppIcon size={20} />
+            <span>{whatsappLabel}</span>
+          </a>
+          <MobileMenu links={links} />
+        </div>
       </header>
 
       <main>
         <section className={styles.hero} id="inicio" aria-labelledby="hero-title">
-          {/* fundo do topo no celular, como era antes do redesign (foto do monitor desfocada + véu + contorno); no PC não aparece */}
+          {/* Fundo e contorno do topo no celular. */}
           <div className={styles.heroMobileBg} aria-hidden="true">
             <picture className={styles.heroPicture}><source media="(max-width: 760px)" srcSet="/hero/codigo-monitor-desfocado-mobile.jpg" /><img className={styles.heroBackground} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></picture>
             <span className={styles.heroShade} />
-            <HeroOutline />
           </div>
+          <HeroOutline />
           <HeroCircuitField className={styles.heroField} light={lightMode} />
           <div className={styles.heroGlow} aria-hidden="true" />
-          {/* topo em três colunas: à esquerda o título e os botões, no meio o notebook 3D e os números, à direita a frase das aulas */}
+          {/* topo em três colunas: sistemas à esquerda, notebook ao centro e aulas à direita */}
           <div className={styles.heroCopy}>
-            {/* coluna da esquerda: título, texto e botões em cima */}
+            {/* coluna da esquerda: título, texto e indicação de projetos */}
             <div className={styles.heroLeft}>
               <div className={styles.heroTop}>
-                <p className={styles.eyebrow}><span /> Cauã, {t("desenvolvedor e professor", "developer and teacher")}</p>
                 {/* letra por letra com SplitText (home-motion.js) */}
                 <h1 id="hero-title" className={styles.heroDisplay} aria-label={t("Desenvolvo sistemas e automatizo processos.", "I build systems and automate processes.")}>
                   <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Desenvolvo", "I build")}</span>
@@ -106,8 +115,8 @@ export default function Home() {
                   <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("automatizo", "automate")}</span>
                   <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("processos.", "processes.")}</span>
                 </h1>
-                <p className={styles.heroText}>{t("Sistemas web, automações e painéis de dados. Um deles cuida do caixa de uma barbearia todo dia.", "Web systems, automations and data dashboards. One of them runs a barbershop's till every day.")}</p>
-                <div className={styles.heroActions}><a className={styles.buttonPrimary} href={whatsappUrl} target="_blank" rel="noreferrer"><WhatsAppIcon size={18} /> {t("Chamar no WhatsApp", "Message me on WhatsApp")}</a><a className={styles.textLink} href="#projetos">{t("Ver projetos", "See projects")} <span aria-hidden="true">↓</span></a></div>
+                <p className={styles.heroText}>{t("Crio landing pages, sistemas web e dashboards. Também automatizo tarefas e conecto as ferramentas que você já usa.", "I build landing pages, web applications, and dashboards. I also automate tasks and connect the tools you already use.")}</p>
+                <p className={styles.heroProjectsHint}>{projectsHint} <span aria-hidden="true">↓</span></p>
               </div>
             </div>
             {/* coluna do meio: o notebook no centro do topo */}
@@ -136,7 +145,7 @@ export default function Home() {
             <RevealText as="h1" id="hero-title-mobile" label={t("Desenvolvimento de sistemas e automação de processos. Ensino na prática.", "Building systems and automating processes. Teaching hands-on.")} lines={[t("Desenvolvimento de sistemas e automação de processos.", "Building systems and automating processes."), <em key="teaching">{t("Ensino na prática.", "Teaching hands-on.")}</em>]} />
             <p className={styles.heroText}>{t("Desenvolvimento web, automação e dados para deixar negócios mais simples, conectados e eficientes.", "Web development, automation and data to make businesses simpler, more connected and more efficient.")}</p>
             <span className={styles.notebookHeroSlot} data-notebook-hero="" aria-hidden="true" />
-            <div className={styles.heroActions}><a className={styles.buttonPrimary} href="#contato">{t("Falar sobre um projeto", "Talk about a project")} <span aria-hidden="true">↗</span></a><a className={styles.textLink} href="#projetos">{t("Ver projetos", "See projects")} <span aria-hidden="true">↓</span></a></div>
+            <p className={styles.heroProjectsHint}>{projectsHint} <span aria-hidden="true">↓</span></p>
             <div className={styles.heroMobileProof}><HomeProof /></div>
           </div>
         </section>
@@ -185,7 +194,7 @@ export default function Home() {
           <p className={styles.kicker}>{t("Contato", "Contact")}</p>
           <RevealText id="contact-title" label={t("Gostou do que viu? Me chama.", "Like what you see? Let's talk.")} lines={t(["Gostou do que viu?", <em key="call">Me chama.</em>], ["Like what you see?", <em key="call">Let&apos;s talk.</em>])} />
           <p>{t("Me conta o que você tem em mente. Pode ser um projeto, uma aula ou uma proposta de trabalho.", "Tell me what you have in mind. It could be a project, a lesson or a job opportunity.")}</p>
-          <a className={styles.contactButton} href={whatsappUrl} target="_blank" rel="noreferrer"><WhatsAppIcon size={21} /> {t("Chamar no WhatsApp", "Message me on WhatsApp")}</a>
+          <a className={styles.contactButton} href={whatsappUrl} target="_blank" rel="noreferrer"><WhatsAppIcon size={21} /> {whatsappLabel}</a>
           <p className={styles.contactSocials}>{t("Ou me acha no", "Or find me on")} <a href="https://github.com/bycauazin" target="_blank" rel="noreferrer">GitHub</a>, <a href="https://www.instagram.com/bycauazin/" target="_blank" rel="noreferrer">Instagram</a> {t("e no", "and")} <a href="https://www.linkedin.com/in/caua-costa-santana/" target="_blank" rel="noreferrer">LinkedIn</a>.</p>
         </section>
       </main>

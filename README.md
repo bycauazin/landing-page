@@ -68,7 +68,7 @@ app/
 
 O tema claro/escuro e o idioma (português/inglês) valem no site inteiro e ficam guardados no navegador; a troca de tema e de idioma vem num círculo que cresce a partir do botão. `?lang=en` no endereço abre o site em inglês. Nas telas largas, a home, o catálogo e os estudos de caso usam o circuito decorativo à esquerda e uma barra de navegação por seções à direita. Os estudos de caso começam com "O projeto em um minuto" (em poucas palavras + parte técnica) e usam ícones no lugar de números.
 
-A home destaca a experiência em desenvolvimento e ensino e o total de sites e apps no ar. As [aulas particulares](app/README.md#aulas-particulares) vêm depois dos projetos em destaque. A seção “Mais projetos” reúne um carrossel 3D e o resumo do projeto selecionado. O conteúdo da home e do catálogo ganha largura em telas grandes, com superfícies em azul-gelo no tema claro.
+A home destaca a experiência com sites e dashboards e como professor nos [cartões de experiência](app/README.md#cartões-de-experiência) e mostra o total de sites e apps no ar. O [topo da home](app/README.md#título-da-home) apresenta os sistemas e as aulas, indica que há projetos mais abaixo e oferece contato pelo WhatsApp no cabeçalho. As [aulas particulares](app/README.md#aulas-particulares) vêm depois dos projetos em destaque. A seção “Mais projetos” reúne um carrossel 3D e o resumo do projeto selecionado. O notebook 3D acompanha a rolagem e voa por trás do conteúdo até Tecnologias e Projetos em destaque no desktop. O conteúdo da home e do catálogo ganha largura em telas grandes, com superfícies em azul-gelo no tema claro.
 
 ## Executando localmente
 

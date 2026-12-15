@@ -74,6 +74,7 @@
 .mobileMenuPanel a span { color: var(--blue-light); }
 .headerCta, .buttonPrimary, .contactButton { display: inline-flex; align-items: center; gap: 12px; border-radius: 999px; color: var(--on-accent); background: var(--blue); font-size: 13px; font-weight: 650; transition: background 180ms ease, transform 180ms ease; }
 .headerCta { padding: 12px 18px; }
+.headerWhatsApp { gap: 8px; white-space: nowrap; }
 .headerCta:hover, .buttonPrimary:hover, .contactButton:hover { color: var(--on-accent); background: color-mix(in srgb, var(--vermilion) 82%, #fff); transform: translateY(-2px); }
 
 .hero { position: relative; z-index: 1; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: center; gap: 48px; min-height: min(880px, calc(100svh - 24px)); margin: 12px; padding: 150px max(20px, calc((100% - 1180px) / 2 - 12px)) 90px; border-radius: 32px; color: var(--paper); background: var(--midnight-ink); }
@@ -95,11 +96,9 @@
 .hero h1 em { color: var(--blue); font-family: inherit; font-style: normal; font-weight: inherit; }
 .contactSection h2 em, .sectionIntro h2 em, .sectionHeading h2 em, .aboutCopy h2 em, .techSection h2 em, .socialsHeading h2 em, .casesSection h2 em { color: var(--blue); font-family: inherit; font-style: normal; font-weight: inherit; }
 .heroText { max-width: 540px; margin: 30px 0 36px; color: var(--muted); font-size: 18px; font-weight: 430; line-height: 1.6; }
-.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.heroProjectsHint { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.heroProjectsHint span { color: var(--blue-light); }
 .buttonPrimary { padding: 16px 24px; }
-.textLink { display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border: 1px solid rgb(var(--tint-rgb) / 0.35); border-radius: 999px; color: var(--paper); font-size: 13px; transition: background 180ms ease, border-color 180ms ease; }
-.textLink:hover { border-color: var(--paper); background: rgb(var(--tint-rgb) / 0.1); }
-.textLink span { color: var(--blue); }
 .heroVisual { position: relative; display: grid; will-change: transform; place-items: center; justify-self: end; width: min(100%, 400px); aspect-ratio: 0.88; }
 .visualGrid { position: absolute; inset: 0; opacity: 0.35; will-change: transform, opacity; background-image: linear-gradient(rgb(var(--ice-blue-rgb) / 0.22) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--ice-blue-rgb) / 0.22) 1px, transparent 1px); background-size: 36px 36px; -webkit-mask-image: linear-gradient(135deg, black, transparent 70%); mask-image: linear-gradient(135deg, black, transparent 70%); pointer-events: none; }
 .heroCircuit { position: absolute; top: 13%; will-change: transform, opacity; right: -14%; width: 100px; height: 74%; border-top: 1px solid rgb(var(--ice-blue-rgb) / 0.45); border-right: 1px solid rgb(var(--ice-blue-rgb) / 0.45); border-bottom: 1px solid rgb(var(--ice-blue-rgb) / 0.45); border-radius: 0 18px 18px 0; opacity: 0.85; pointer-events: none; }
@@ -188,7 +187,7 @@
 .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
 .caseArrow { align-self: center; font-size: 20px; }
 
-.brand, .nav a, .headerCta, .buttonPrimary, .contactButton, .textLink, .socialLink, .socials a, .techItem, .serviceCard li, .filterControls button, .projectMeta, .tags span, .footer {
+.brand, .nav a, .headerCta, .buttonPrimary, .contactButton, .socialLink, .socials a, .techItem, .serviceCard li, .filterControls button, .projectMeta, .tags span, .footer {
   font-family: var(--font-ui);
   font-weight: 500;
   letter-spacing: -.01em;
@@ -414,13 +413,34 @@
 .page[data-notebook="on"] .heroVisual { opacity: 0 !important; }
 /* enquanto o notebook 3D carrega, a foto de reserva fica escondida (data-nb-wait vem do script do <head>, intro-script.js) */
 :global(html[data-nb-wait]) .heroVisual { opacity: 0 !important; }
-/* Lugar onde o notebook pousa, ao lado do título de Projetos (vazio: o desenho é do canvas fixo) */
+/* Espaço onde o canvas posiciona o notebook ao lado dos títulos. */
 .sectionHeading, .techHeading { position: relative; }
-.notebookDock { flex: none; width: 200px; aspect-ratio: 1.25; align-self: center; }
+.notebookDock { flex: none; aspect-ratio: 1.65; align-self: center; }
 .techSection .skillStrip { margin: 0; }
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .techSection { gap: 28px; }
+  .techHeading, .featuredPin > .sectionHeading {
+    --dock-width: clamp(220px, min(29%, 43svh), 430px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--dock-width);
+    align-items: center;
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+  /* Em Projetos o título fica preso no alto: notebook menor para não encostar no cabeçalho. */
+  .featuredPin > .sectionHeading { --dock-width: clamp(170px, min(20%, 26svh), 290px); }
+  .featuredPin > .sectionHeading .notebookDock { align-self: end; translate: -40% -4%; }
+  .techHeading { row-gap: 14px; }
+  .techHeading > div { align-self: end; }
+  .notebookDock { translate: -10%; }
+  .techHeading .notebookDock { grid-column: 2; grid-row: 1 / span 2; }
+  .techHeading .techToggle { grid-column: 1; grid-row: 2; align-self: start; justify-self: start; }
+}
 @media (max-width: 760px) {
   /* celular: canto superior direito de Tecnologias, ao lado de "Ferramentas do dia a dia" (abaixo da linha da seção) */
-  .notebookDock { position: absolute; top: -56px; right: 0; width: 94px; }
+  .notebookDock { position: absolute; top: -67px; right: 0; width: 116px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notebookDock { display: none; }
 }
 /* Projetos em destaque: o título fica fixo no alto enquanto a pilha sobe (featured-stack.js mede a altura dele em --head) */
 .featuredPin > .sectionHeading { position: sticky; z-index: 0; top: 0; margin-bottom: 30px; padding-top: 26px; }
@@ -436,14 +456,6 @@
   /* embaixo: espaço para a dica "arraste para girar" (hero-notebook.js) não ficar colada nos botões */
   .notebookHeroSlot { display: block; width: 100%; height: 180px; margin: 44px 0 34px; pointer-events: none; } /* folga em cima: o notebook desenhado é um pouco mais alto que o espaço e não pode encostar no texto */
   .page[data-notebook="on"] .heroVisual { display: none; }
-}
-/* Celular: os dois botões do topo lado a lado (sobra espaço para o notebook 3D acima deles) */
-@media (max-width: 760px) {
-  .heroActions { flex-wrap: nowrap; gap: 8px; }
-  .heroActions > a { flex: 0 1 auto; justify-content: center; gap: 8px; padding: 14px 15px; white-space: nowrap; }
-}
-@media (max-width: 350px) {
-  .heroActions { flex-wrap: wrap; }
 }
 /* Celular: Tecnologias mais curta (menos rolagem do topo até Projetos).
    "O que eu faço" vira três linhas compactas: ícone à esquerda, título e texto à direita. */
@@ -502,6 +514,13 @@
   .header { top: 8px; width: calc(100% - 40px); height: 78px; }
   :global(html[data-nav="compact"]) .header { top: 8px; width: calc(100% - 16px); height: 60px; padding: 0 6px 0 12px; }
 }
+@media (max-width: 980px) {
+  .headerCta.headerWhatsApp { width: 42px; height: 42px; justify-content: center; padding: 0; }
+  .headerWhatsApp span { display: none; }
+}
+@media (max-width: 480px) {
+  .page[data-home-motion] .header .brand b { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .header, .header .brand b, .header .brandMark { transition: none; }
 }
@@ -527,11 +546,12 @@
   .page[data-projects-motion] .caseItem + .caseItem { margin-top: 0; }
   .page[data-projects-motion] .projectMeta { flex-wrap: wrap; gap: 6px 12px; }
 }
-/* Camadas: o notebook 3D (canvas fixo, z-index 5) fica por cima do topo e das seções (z-index 1): no voo ele passa
-   por cima dos cartões (pedido do usuário). Parado no topo não cobre nada porque tem o palco do meio só para ele. */
+/* O fundo do topo fica atrás do notebook. Textos, bordas e cartões ficam acima dele. */
 .hero { --hero-side: clamp(280px, 25vw, 470px); z-index: auto; isolation: auto; display: block; min-height: 100svh; padding-top: 120px; padding-bottom: 56px; }
 .heroField, .heroGlow { z-index: 0; }
 .casesSection, .contactSection { z-index: 1; }
+.page[data-home-motion] > main > section:not(.hero),
+.page[data-home-motion] :is(.heroCopy, .heroMobile) { z-index: 2; }
 @media (min-width: 761px) { .hero { padding-inline: var(--edge); } }
 /* As laterais têm a mesma largura (--hero-side), deixando o notebook no centro.
    Os números ficam em uma segunda linha do grid, também centralizados. */
@@ -563,7 +583,7 @@
   text-transform: uppercase;
 }
 /* o tamanho também olha a altura da tela, para os números caberem no topo em notebooks baixos */
-.hero .heroDisplay { font-size: clamp(44px, min(4.6vw, 7svh), 90px); }
+.hero .heroDisplay { font-size: clamp(47px, min(4.9vw, 7.4svh), 96px); }
 .heroLine { display: block; width: max-content; max-width: 100%; }
 /* máscara de cada letra (SplitText): folga em cima para os acentos (Á, Ã) e embaixo para a vírgula */
 .heroLine > div > div { padding: 0.2em 0 0.06em; margin: -0.2em 0 -0.06em; }
@@ -572,7 +592,7 @@
 .hero .eyebrow { align-self: flex-start; margin-bottom: 18px; }
 .heroTop .heroText { max-width: 400px; margin: 18px 0 22px; font-size: 16.5px; text-wrap: pretty; }
 .heroBottom { align-self: flex-end; text-align: right; }
-.heroStatement { align-items: flex-end; font-size: clamp(52px, min(5.4vw, 10svh), 130px); }
+.heroStatement { align-items: flex-end; font-size: clamp(49px, min(5.1vw, 9.4svh), 122px); }
 .heroNote { max-width: 340px; margin: 14px 0 0 auto; color: var(--muted); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
 .heroProof { position: relative; z-index: 1; width: min(100%, 1100px); justify-self: center; }
 @media (min-width: 1070px) and (max-width: 1440px) {
@@ -655,7 +675,7 @@
    No PC fica o topo novo (.heroCopy); no celular ele some e entra .heroMobile + o fundo antigo (.heroMobileBg). ===== */
 .heroMobileBg, .heroMobile { display: none; }
 @media (max-width: 760px) {
-  .hero { min-height: auto; padding: 112px 20px 48px; isolation: isolate; }
+  .hero { min-height: auto; padding: 112px 20px 48px; }
   .heroCopy { display: none; }
   /* o fundo é uma camada própria do tamanho do topo (o contorno animado mede o pai) */
   .heroMobileBg { position: absolute; z-index: 0; inset: 0; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; }

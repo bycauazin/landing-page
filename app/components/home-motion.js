@@ -30,10 +30,9 @@ export default function HomeMotion() {
         // A entrada do topo fica pausada até a cortina da abertura subir (site-intro.js).
         const entrance = gsap.timeline({ paused: true });
         entrance.add(gsap.timeline({ defaults: { ease: "power4.out" } })
-          .fromTo(find(`.${styles.eyebrow}`), { x: -18, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55 }, 0.14)
           .to(split.chars, { yPercent: 0, rotation: 0, duration: 0.95, stagger: 0.022 }, 0.25)
           .fromTo(find(`.${styles.heroText}`), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.95)
-          .fromTo(find(`.${styles.heroActions}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.1)
+          .fromTo(find(`.${styles.heroProjectsHint}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.1)
           .fromTo(find("[aria-label='Em números'], [aria-label='In numbers']"), { y: 30, opacity: 0, clipPath: "inset(0 0 100% 0 round 22px)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0 round 22px)", duration: 0.9, ease: "power3.out", clearProps: "clipPath" }, 1.15), 0);
 
         // Entrada e scroll nunca animam a mesma propriedade do mesmo elemento: se o visitante rolar
@@ -108,13 +107,21 @@ export default function HomeMotion() {
         });
         gsap.from(find("[data-motion-project-cta]"), { y: 20, opacity: 0, duration: 0.6, ease: "power3.out", scrollTrigger: { trigger: "[data-motion-project-cta]", start: "top 90%", once: true } });
 
-        const about = find(`.${styles.aboutSection}`);
-        gsap.timeline({ scrollTrigger: { trigger: about, start: "top 75%", once: true } })
-          .from(find("[data-motion-social-post]"), { x: -42, scale: 0.97, autoAlpha: 0, duration: 0.95, ease: "power3.out" })
-          .from(find(`[data-motion-about-copy] .${styles.kicker}`), { x: 24, autoAlpha: 0, duration: 0.46 }, "-=0.62")
-          .from(all("#about-title [data-motion-line]"), { xPercent: -10, autoAlpha: 0, filter: "blur(4px)", stagger: 0.12, duration: 0.86, ease: "power4.out" }, "-=0.28")
-          .from(all(`[data-motion-about-copy] > p:not(.${styles.kicker}):not(.${styles.aboutLead})`), { y: 16, autoAlpha: 0, stagger: 0.09, duration: 0.58 }, "-=0.4");
-        gsap.fromTo(find(`.${styles.socialMedia} img`), { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1.1, ease: "none", scrollTrigger: { trigger: about, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+        // No celular, o texto fica abaixo do vídeo. Cada bloco usa sua própria posição na tela.
+        const aboutKicker = find(`[data-motion-about-copy] .${styles.kicker}`);
+        const socialPost = find("[data-motion-social-post]");
+        const aboutPoints = find(`.${styles.aboutPoints}`);
+        const aboutTrigger = (trigger) => ({ trigger, start: "top 90%", once: true });
+        const aboutReveal = { y: 24, opacity: 0, duration: 0.65, ease: "power3.out", clearProps: "transform,opacity" };
+
+        gsap.from(socialPost, { ...aboutReveal, scrollTrigger: aboutTrigger(socialPost) });
+        gsap.timeline({ scrollTrigger: aboutTrigger(aboutKicker) })
+          .from(aboutKicker, { ...aboutReveal, duration: 0.5 })
+          .from(all("#about-title [data-motion-line]"), { ...aboutReveal, y: 0, yPercent: 100, stagger: 0.1 }, 0.1);
+        all(`[data-motion-about-copy] > p:not(.${styles.kicker}):not(.${styles.aboutLead})`).forEach((paragraph) => {
+          gsap.from(paragraph, { ...aboutReveal, scrollTrigger: aboutTrigger(paragraph) });
+        });
+        gsap.from(aboutPoints.children, { ...aboutReveal, stagger: 0.09, scrollTrigger: aboutTrigger(aboutPoints) });
 
         const contact = find("[data-motion-contact]");
         gsap.timeline({ scrollTrigger: { trigger: contact, start: "top 76%", once: true } })

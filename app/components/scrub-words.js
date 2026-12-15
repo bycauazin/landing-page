@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 // Frase que "acende" palavra por palavra no começo do "Sobre mim". NÃO fica presa à rolagem (pedido do usuário:
-// ficava apagada enquanto ele lia): quando a frase chega na metade da tela, acende inteira sozinha, rápido, uma vez.
+// ficava apagada enquanto ele lia): assim que a frase entra na tela, acende inteira sozinha, rápido, uma vez.
 // O texto inteiro fica no HTML (leitor de tela e sem JS leem normal);
 // com "reduzir movimento" as palavras já aparecem acesas.
 export default function ScrubWords({ text, className, as: Tag = "p" }) {
@@ -24,7 +24,7 @@ export default function ScrubWords({ text, className, as: Tag = "p" }) {
         ease: "power1.out",
         duration: 0.35,
         stagger: 0.025,
-        scrollTrigger: { trigger: el, start: "top 50%", once: true },
+        scrollTrigger: { trigger: el, start: "top 90%", once: true },
       });
       return () => tween.scrollTrigger?.kill();
     });

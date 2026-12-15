@@ -29,13 +29,13 @@ const proof = [
     icon: "dashboard",
     value: 2,
     unit: L("anos", "years"),
-    text: L("Web e Power\u00a0BI", "Web and Power\u00a0BI"),
+    text: L("Sites e dashboards", "Websites and dashboards"),
   },
   {
     icon: "teaching",
     value: 4,
     unit: L("anos", "years"),
-    text: L("Aulas desde os\u00a018", "Teaching since 18"),
+    text: L("Como professor", "As a teacher"),
   },
   { icon: "learning", value: 50, text: L("Alunos formados", "Students trained") },
   {
@@ -90,7 +90,7 @@ export function HomeProof() {
               <strong className={styles.proofRole}>{t(item.title)}</strong>
             ) : (
               <strong className={styles.proofValue}>
-                {!item.exact && t("+", "")}<span data-count={item.value}>{item.value}</span>{!item.exact && t("", "+")}
+                <span>{!item.exact && t("+", "")}<span data-count={item.value}>{item.value}</span>{!item.exact && t("", "+")}</span>
                 {item.unit && <> <small>{t(item.unit)}</small></>}
               </strong>
             )}
