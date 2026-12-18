@@ -40,14 +40,14 @@
 
 .card :is(h3, h4) {
   margin-bottom: 4px;
-  font-size: 17px;
+  font-size: var(--fs-lead);
   font-weight: 600;
   letter-spacing: -0.015em;
 }
 
 .card p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.55;
 }
 

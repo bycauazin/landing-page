@@ -102,12 +102,12 @@ export function HomeProof() {
   );
 }
 
-// Rascunho para o usuário revisar: é como ele trabalha, então ele confirma cada passo.
+// Textos aprovados pelo usuário (2026-12-18): uma ou duas linhas por etapa, para o celular não ficar longo.
 const steps = [
-  { title: L("Conversa", "Conversation"), text: L("Você conta o que trava no dia a dia. Eu pergunto até entender o problema, não só a tela que você imaginou.", "You tell me what slows your day down. I ask until I understand the problem, not just the screen you pictured.") },
-  { title: L("Proposta", "Proposal"), text: L("Escopo, prazo e valor por escrito, antes de começar.", "Scope, timeline and price in writing, before anything starts.") },
-  { title: L("Construção", "Building"), text: L("Entrego em partes que você já consegue testar, com link no ar desde cedo.", "I deliver in pieces you can already test, with a live link early on.") },
-  { title: L("Entrega e suporte", "Launch and support"), text: L("Publico, explico como usar e continuo por perto para os ajustes.", "I publish it, show you how to use it and stay around for adjustments.") },
+  { title: L("Conversa", "Conversation"), text: L("Você me conta o que precisa, sem compromisso.", "Tell me what you need, no strings attached.") },
+  { title: L("Proposta", "Proposal"), text: L("Valor fechado e prazo por escrito antes de começar.", "Fixed price and timeline in writing before we start.") },
+  { title: L("Desenvolvimento", "Development"), text: L("Entrego em partes e você acompanha cada etapa.", "I deliver in parts and you follow every step.") },
+  { title: L("Entrega", "Launch"), text: L("Site no ar, com suporte depois.", "Site live, with support afterwards.") },
 ];
 
 // Palco animado no computador, lista no celular (components/process-stage.js).

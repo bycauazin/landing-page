@@ -46,36 +46,20 @@
   pointer-events: none;
 }
 
-/* Borda curva que acompanha a cortina quando ela sobe. */
-.intro::after {
-  position: absolute;
-  top: calc(100% - 1px);
-  left: -10%;
-  width: 120%;
-  height: 16vh;
-  content: "";
-  background: var(--ink);
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  box-shadow: 0 6px 0 -2px rgb(var(--vermilion-rgb) / 0.85);
-  transform: scaleY(0);
-  transform-origin: 50% 0;
-  pointer-events: none;
-}
-
 .stack {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 22px;
-  transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.45s ease;
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.3s ease;
 }
 
 .markWrap {
   position: relative;
   transform: translateY(calc(0.625em + 30px));
   font-size: clamp(30px, 7vw, 54px);
-  transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .mark {
@@ -170,10 +154,12 @@
   background: var(--blue);
   transform: scaleX(0);
   transform-origin: 0 50%;
-  animation: progress 2.3s cubic-bezier(0.5, 0, 0.2, 1) both;
+  animation: progress 1.45s cubic-bezier(0.5, 0, 0.2, 1) both;
+  transition: opacity 0.15s ease;
 }
 
-/* Fases (data-phase): logo → type → done → lift. */
+/* Fases (data-phase): logo → type → done → lift.
+   Saída: a tela inteira sobe reta, de uma vez (antes havia uma borda curva por baixo que parecia "puxar"). */
 .intro:not([data-phase="logo"]) .markWrap {
   transform: none;
 }
@@ -189,13 +175,9 @@
 }
 
 .intro[data-phase="lift"] {
-  transform: translateY(calc(-100% - 16vh));
-  transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1);
+  transform: translateY(-100%);
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
   pointer-events: none;
-}
-
-.intro[data-phase="lift"]::after {
-  animation: curve 0.72s cubic-bezier(0.76, 0, 0.24, 1) both;
 }
 
 .intro[data-phase="lift"] .stack {
@@ -206,6 +188,7 @@
 .intro[data-phase="lift"] .progress {
   animation: none;
   transform: scaleX(1);
+  opacity: 0;
 }
 
 @keyframes markIn {
@@ -240,12 +223,6 @@
 
 @keyframes progress {
   to { transform: scaleX(0.92); }
-}
-
-@keyframes curve {
-  0% { transform: scaleY(0); }
-  45% { transform: scaleY(1); }
-  100% { transform: scaleY(0.35); }
 }
 
 @media (max-width: 560px) {

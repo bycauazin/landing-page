@@ -10,14 +10,14 @@
 .heading h3 {
   color: var(--paper);
   font-family: var(--font-big);
-  font-size: clamp(44px, 6.2vw, 100px);
+  font-size: var(--fs-section);
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 0.95;
   text-transform: uppercase;
 }
 .heading h3 em { color: var(--blue); font-style: normal; }
-.heading p { max-width: 350px; padding-bottom: 2px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.heading p { max-width: 350px; padding-bottom: 2px; color: var(--muted); font-size: var(--fs-caption); line-height: 1.5; }
 
 /* A roda e o resumo dividem o mesmo painel. As cartas laterais ficam atrás da carta ativa. */
 .layout {
@@ -60,7 +60,7 @@
 .icons { display: flex; height: 100%; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(ellipse at center, rgb(var(--tint-rgb) / 0.16), transparent 75%); }
 .copy { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 18px 20px; }
 .category { color: var(--blue); font-size: 12px; font-weight: 600; }
-.copy strong { color: var(--paper); font-size: clamp(17px, 1.65vw, 24px); font-weight: 650; line-height: 1.18; }
+.copy strong { color: var(--paper); font-size: var(--fs-lead); font-weight: 650; line-height: 1.18; }
 
 .controls { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px 16px; border-top: 1px solid var(--line); }
 .dots { display: flex; flex-wrap: wrap; justify-content: center; }
@@ -75,8 +75,8 @@
 @keyframes summaryIn { from { opacity: 0; transform: translateY(14px); } }
 .summaryMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--blue); font-size: 13px; font-weight: 600; }
 .status { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 9px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
-.summary h4 { margin: 16px 0 12px; color: var(--paper); font-size: clamp(26px, 3.1vw, 48px); font-weight: 550; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; }
-.summary p { max-width: 50ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.summary h4 { margin: 16px 0 12px; color: var(--paper); font-size: var(--fs-card); font-weight: 550; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; }
+.summary p { max-width: 50ch; color: var(--muted); font-size: var(--fs-body); line-height: 1.6; }
 .summaryTech { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
 .techPill { padding: 5px 11px 5px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--paper); font-size: 11px; }
 .summaryLink { display: inline-flex; align-self: flex-start; gap: 8px; margin-top: 24px; padding: 11px 18px; border-radius: 999px; color: var(--on-accent); background: var(--blue); font-size: 14px; font-weight: 650; }
@@ -101,5 +101,5 @@
   .stage { height: calc(var(--card-height) + 58px); }
   .ring { top: 20px; }
   .copy { padding: 14px 16px; }
-  .summary p { font-size: 15px; }
+
 }

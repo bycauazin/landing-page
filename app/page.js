@@ -95,7 +95,7 @@ export default function Home() {
 
       <main>
         <section className={styles.hero} id="inicio" aria-labelledby="hero-title">
-          {/* Fundo e contorno do topo no celular. */}
+          {/* Fundo do topo no celular (no PC fica escondido). */}
           <div className={styles.heroMobileBg} aria-hidden="true">
             <picture className={styles.heroPicture}><source media="(max-width: 760px)" srcSet="/hero/codigo-monitor-desfocado-mobile.jpg" /><img className={styles.heroBackground} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></picture>
             <span className={styles.heroShade} />
@@ -103,11 +103,14 @@ export default function Home() {
           <HeroOutline />
           <HeroCircuitField className={styles.heroField} light={lightMode} />
           <div className={styles.heroGlow} aria-hidden="true" />
-          {/* topo em três colunas: sistemas à esquerda, notebook ao centro e aulas à direita */}
+          {/* Topo único para todas as telas (mesmo texto no celular e no PC; só o layout muda em page.module.css).
+              PC: três colunas, sistemas à esquerda, notebook ao centro e aulas à direita.
+              Celular: coluna com título, texto, números, "Ensino na prática" e o notebook. */}
           <div className={styles.heroCopy}>
             {/* coluna da esquerda: título, texto e indicação de projetos */}
             <div className={styles.heroLeft}>
               <div className={styles.heroTop}>
+                <p className={styles.eyebrow}><span /> Cauã · {t("desenvolvedor & professor", "developer & teacher")}</p>
                 {/* letra por letra com SplitText (home-motion.js) */}
                 <h1 id="hero-title" className={styles.heroDisplay} aria-label={t("Desenvolvo sistemas e automatizo processos.", "I build systems and automate processes.")}>
                   <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Desenvolvo", "I build")}</span>
@@ -123,6 +126,8 @@ export default function Home() {
             <div className={styles.heroCenter}>
               {/* palco do notebook: o tamanho dele sai do tamanho do palco (container query), então nunca encosta no texto */}
               <div className={styles.heroStage}>
+                {/* celular: espaço onde o notebook 3D fica no topo (no PC ele usa o lugar da foto) */}
+                <span className={styles.notebookHeroSlot} data-notebook-hero="" aria-hidden="true" />
                 <div className={styles.heroVisual} aria-label={t("Foto de perfil de Cauã", "Profile photo of Cauã")}><div className={styles.visualGrid} aria-hidden="true" /><div className={styles.heroCircuit} aria-hidden="true"><span /><span /><span /></div><div className={styles.avatarFrame}><Image className={styles.profileImage} src="/foto-perfil-web.jpg" alt={t("Cauã usando fones de ouvido", "Cauã wearing headphones")} fill preload sizes="(max-width: 760px) 300px, 360px" /></div></div>
               </div>
             </div>
@@ -137,16 +142,6 @@ export default function Home() {
               </div>
             </div>
             <div className={styles.heroProof}><HomeProof /></div>
-          </div>
-          {/* Topo do CELULAR: o desenho de antes do redesign (pedido do usuário), com os cartões de números embaixo.
-              O de cima (.heroCopy) é só do PC. O notebook 3D usa o [data-notebook-hero] que estiver visível. */}
-          <div className={styles.heroMobile}>
-            <p className={styles.eyebrow}><span /> Cauã · {t("desenvolvedor & professor", "developer & teacher")}</p>
-            <RevealText as="h1" id="hero-title-mobile" label={t("Desenvolvimento de sistemas e automação de processos. Ensino na prática.", "Building systems and automating processes. Teaching hands-on.")} lines={[t("Desenvolvimento de sistemas e automação de processos.", "Building systems and automating processes."), <em key="teaching">{t("Ensino na prática.", "Teaching hands-on.")}</em>]} />
-            <p className={styles.heroText}>{t("Desenvolvimento web, automação e dados para deixar negócios mais simples, conectados e eficientes.", "Web development, automation and data to make businesses simpler, more connected and more efficient.")}</p>
-            <span className={styles.notebookHeroSlot} data-notebook-hero="" aria-hidden="true" />
-            <p className={styles.heroProjectsHint}>{projectsHint} <span aria-hidden="true">↓</span></p>
-            <div className={styles.heroMobileProof}><HomeProof /></div>
           </div>
         </section>
 

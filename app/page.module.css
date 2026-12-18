@@ -126,25 +126,25 @@
 
 .servicesSection, .casesSection, .techSection { width: min(1180px, calc(100% - 64px)); margin: 0 auto; padding: 120px 0; border-top: 1px solid var(--line); }
 .sectionIntro { display: flex; align-items: end; justify-content: space-between; margin-bottom: 52px; }
-.sectionIntro h2, .sectionHeading h2, .aboutCopy h2, .techSection h2 { max-width: 570px; margin-top: 14px; color: var(--paper); font-size: clamp(32px, 4vw, 56px); font-weight: 480; line-height: 1.02; }
+.sectionIntro h2, .sectionHeading h2, .aboutCopy h2, .techSection h2 { max-width: 570px; margin-top: 14px; color: var(--paper); font-size: var(--fs-section); font-weight: 480; line-height: 1.02; }
 .serviceGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .serviceCard { min-height: 330px; padding: 30px; border: 1px solid rgb(var(--tint-rgb) / 0.1); border-radius: 10px; background: rgb(var(--tint-rgb) / 0.05); transition: border-color 220ms ease, transform 220ms ease; }
 .serviceCard:hover { border-color: rgb(var(--tint-rgb) / 0.7); transform: translateY(-5px); }
 .cardTop { display: flex; justify-content: flex-end; color: var(--blue); font-size: 12px; }
 .serviceIcon { display: grid; width: 52px; height: 52px; margin-top: 42px; place-items: center; border: 1px solid rgb(var(--tint-rgb) / 0.55); border-radius: 50%; color: var(--blue-light); font-family: var(--font-geist-mono), monospace; font-size: 18px; }
 .serviceIcon svg { width: 32px; height: 32px; }
-.serviceCard h3 { margin: 22px 0 14px; color: var(--paper); font-size: 23px; font-weight: 500; }
-.serviceCard p, .caseContent > p, .aboutCopy > p, .contactSection > p { color: var(--muted); font-size: 18px; font-weight: 420; line-height: 1.72; }
+.serviceCard h3 { margin: 22px 0 14px; color: var(--paper); font-size: var(--fs-card); font-weight: 500; }
+.serviceCard p, .caseContent > p, .aboutCopy > p { color: var(--muted); font-size: var(--fs-body); font-weight: 420; line-height: 1.72; }
 .serviceCard ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding: 0; list-style: none; }
 .serviceCard li, .tags span, .techItem { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--paper); font-size: 11px; }
 
 .sectionHeading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 58px; }
-.sectionAside { max-width: 340px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.sectionAside { max-width: 340px; color: var(--muted); font-size: var(--fs-caption); line-height: 1.5; }
 .skillStrip { margin: -26px 0 40px; }
 @media (max-width: 760px) {
   .skillStrip { margin-top: -20px; }
 }
-.sectionSubtitle { max-width: 520px; margin-top: 16px; color: var(--muted); font-size: clamp(16px, 2vw, 21px); line-height: 1.45; }
+.sectionSubtitle { max-width: 520px; margin-top: 16px; color: var(--muted); font-size: var(--fs-lead); line-height: 1.45; }
 .filterControls { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; margin: -18px 0 36px; }
 .filterControls button { display: inline-flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--ink); font: inherit; font-size: 12px; cursor: pointer; transition: color 180ms ease, border-color 180ms ease, background 180ms ease; }
 .filterControls button:hover, .filterControls .activeFilter { border-color: var(--blue); color: var(--paper); background: color-mix(in srgb, var(--blue) 10%, var(--ink)); }
@@ -157,8 +157,8 @@
 .filterPopover button { width: 100%; }
 .projectGroup + .projectGroup { margin-top: 88px; }
 .projectGroupHeader { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 26px; }
-.projectGroupHeader h2 { color: var(--paper); font-size: clamp(30px, 4vw, 44px); font-weight: 480; letter-spacing: -.035em; }
-.projectGroupHeader p { max-width: 430px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.projectGroupHeader h2 { color: var(--paper); font-size: var(--fs-section); font-weight: 480; letter-spacing: -.035em; }
+.projectGroupHeader p { max-width: 430px; color: var(--muted); font-size: var(--fs-body); line-height: 1.6; }
 .caseItem { display: grid; width: 100%; grid-template-columns: 290px 1fr 28px; gap: 22px; padding: 28px; border: 1px solid rgb(var(--tint-rgb) / 0.1); border-radius: 10px; color: inherit; background: rgb(var(--tint-rgb) / 0.04); font: inherit; text-align: left; cursor: pointer; transition: background 200ms ease, border-color 200ms ease; }
 .caseItem + .caseItem { margin-top: 12px; }
 .caseItem:hover { border-color: rgb(var(--tint-rgb) / 0.28); background: rgb(var(--tint-rgb) / 0.08); }
@@ -177,7 +177,7 @@
 .technologyGroup[data-count="1"] .technologyIcon { width: 88px; height: 88px; flex-basis: 88px; margin-left: 0; }
 .remainingTechnologies { color: var(--blue-light); font-size: 12px; }
 
-.caseContent h3 { margin: 12px 0 10px; color: var(--paper); font-size: 28px; font-weight: 480; }
+.caseContent h3 { margin: 12px 0 10px; color: var(--paper); font-size: var(--fs-card); font-weight: 480; }
 .caseContent > p { max-width: 560px; }
 .projectMeta { display: flex; align-items: center; gap: 12px; }
 .projectStatus { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; }
@@ -215,13 +215,13 @@
 .aboutCopy .kicker { color: var(--blue); }
 .aboutCopy h2 { margin-bottom: 28px; }
 /* Frase que acende palavra por palavra ao rolar (components/scrub-words.js) */
-.aboutCopy > .aboutLead { max-width: 30ch; margin-top: 0; color: var(--paper); font-size: clamp(22px, 2.3vw, 30px); font-weight: 480; letter-spacing: -0.015em; line-height: 1.25; }
+.aboutCopy > .aboutLead { max-width: 30ch; margin-top: 0; color: var(--paper); font-size: var(--fs-lead); font-weight: 480; letter-spacing: -0.015em; line-height: 1.25; }
 .aboutCopy > p { max-width: 560px; margin-top: 18px; }
 .aboutCopy > p strong { color: var(--paper); font-weight: 600; }
 .socialsSection { position: relative; z-index: 1; width: min(1180px, calc(100% - 64px)); margin: 0 auto; padding: 0 0 120px; }
 .socialsHeading { margin-bottom: 38px; }
-.socialsHeading h2 { color: var(--paper); font-size: clamp(40px, 5vw, 68px); font-weight: 480; line-height: 1.02; }
-.socialsSubtitle { margin-top: 14px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.socialsHeading h2 { color: var(--paper); font-size: var(--fs-section); font-weight: 480; line-height: 1.02; }
+.socialsSubtitle { margin-top: 14px; color: var(--muted); font-size: var(--fs-lead); line-height: 1.5; }
 .socialLinks {
   display: grid;
   grid-auto-flow: column;
@@ -246,10 +246,11 @@
 .techItem:hover { border-color: var(--blue); background: rgb(var(--tint-rgb) / 0.1); transform: translateY(-3px); }
 .contactSection { display: flex; flex-direction: column; align-items: center; margin: 0 12px 12px; padding: 140px 24px; border-radius: 32px; text-align: center; background: linear-gradient(140deg, var(--midnight-ink), color-mix(in srgb, var(--midnight-ink) 82%, var(--ice-blue))); }
 .light .contactSection { background: linear-gradient(140deg, #bed5e5, var(--surface)); box-shadow: inset 0 0 0 1px rgb(var(--midnight-ink-rgb) / 0.09); }
-.contactSection h2 { max-width: 760px; margin: 18px 0 20px; color: var(--paper); font-size: clamp(38px, 5vw, 70px); font-weight: 480; line-height: 1; }
+.contactSection > p { color: var(--muted); font-size: var(--fs-lead); line-height: 1.6; }
+.contactSection h2 { max-width: 760px; margin: 18px 0 20px; color: var(--paper); font-size: var(--fs-section); font-weight: 480; line-height: 1; }
 .contactSection > p { max-width: 480px; text-wrap: pretty; }
 .contactButton { margin-top: 34px; padding: 18px 22px; }
-.contactSection > .contactSocials { margin-top: 26px; color: var(--muted); font-size: 15px; }
+.contactSection > .contactSocials { margin-top: 26px; color: var(--muted); font-size: var(--fs-body); }
 .contactSocials a { color: var(--paper); text-decoration: underline; text-decoration-color: rgb(var(--tint-rgb) / 0.4); text-underline-offset: 4px; transition: color 180ms ease, text-decoration-color 180ms ease; }
 .contactSocials a:hover { color: var(--blue-light); text-decoration-color: currentColor; }
 .footer { display: flex; justify-content: space-between; align-items: center; min-height: 88px; color: var(--muted); font-size: 11px; }
@@ -291,7 +292,6 @@
   .caseContent { grid-column: 1; }
   .caseShot { width: 100%; margin-bottom: 16px; grid-column: 1; }
   .caseArrow { grid-column: 2; grid-row: 1 / span 2; }
-  .caseContent h3 { font-size: 23px; }
   .projectGroup + .projectGroup { margin-top: 68px; }
   .projectGroupHeader { display: block; margin-bottom: 22px; }
   .projectGroupHeader p { margin-top: 10px; }
@@ -299,7 +299,6 @@
   .projectsCtaWrap { justify-content: stretch; }
   .projectsCtaWrap .buttonPrimary { justify-content: space-between; width: 100%; }
   .aboutSection { gap: 45px; padding: 90px 0; }
-  .serviceCard p, .caseContent > p, .aboutCopy > p, .contactSection > p { font-size: 17px; }
   .socialPost { width: min(100%, 360px); margin: 0 auto; }
   .socialsSection { width: min(100% - 40px, 560px); padding-bottom: 84px; }
   .techSection { width: min(100% - 40px, 560px); padding: 84px 0; }
@@ -315,7 +314,9 @@
   .brand > span, .brand > b { display: none; }
 }
 
-.page :global(.motion-mask-line) { display: block; overflow: hidden; padding: .055em 0; margin: -.055em 0; perspective: 900px; }
+/* folga em cima para os acentos das maiúsculas (Ã, Õ, Á, É) e embaixo para Ç e vírgula; a margem negativa
+   compensa, então o título fica no mesmo lugar */
+.page :global(.motion-mask-line) { display: block; overflow: hidden; padding: .22em 0 .1em; margin: -.22em 0 -.1em; perspective: 900px; }
 .page :global(.motion-mask-inner) { display: block; transform-origin: 50% 100%; }
 
 
@@ -369,7 +370,6 @@
 
 @media (min-width: 901px) and (max-width: 1100px) {
   .serviceCard { padding: 22px; }
-  .serviceCard p { font-size: 16px; }
 }
 
 @media (max-width: 900px) {
@@ -436,8 +436,8 @@
   .techHeading .techToggle { grid-column: 1; grid-row: 2; align-self: start; justify-self: start; }
 }
 @media (max-width: 760px) {
-  /* celular: canto superior direito de Tecnologias, ao lado de "Ferramentas do dia a dia" (abaixo da linha da seção) */
-  .notebookDock { position: absolute; top: -67px; right: 0; width: 116px; }
+  /* celular: à direita de "Mostrar tudo", abaixo do título (antes ficava em cima da linha da seção e colado ao cabeçalho) */
+  .notebookDock { position: absolute; right: 0; bottom: -16px; width: 118px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .notebookDock { display: none; }
@@ -454,7 +454,7 @@
 .notebookHeroSlot { display: none; }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   /* embaixo: espaço para a dica "arraste para girar" (hero-notebook.js) não ficar colada nos botões */
-  .notebookHeroSlot { display: block; width: 100%; height: 180px; margin: 44px 0 34px; pointer-events: none; } /* folga em cima: o notebook desenhado é um pouco mais alto que o espaço e não pode encostar no texto */
+  .notebookHeroSlot { display: block; width: 100%; height: 180px; margin: 12px 0 34px; pointer-events: none; } /* folga em cima: o notebook desenhado é um pouco mais alto que o espaço e não pode encostar no texto */
   .page[data-notebook="on"] .heroVisual { display: none; }
 }
 /* Celular: Tecnologias mais curta (menos rolagem do topo até Projetos).
@@ -468,8 +468,8 @@
   .techSection .skillStrip > li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 14px; align-items: start; padding: 14px 0; }
   .techSection .skillStrip > li::before { width: 28px; }
   .techSection .skillStrip > li > span svg { width: 22px; height: 22px; margin-top: 1px; }
-  .techSection .skillStrip h3 { margin-bottom: 2px; font-size: 15.5px; }
-  .techSection .skillStrip p { font-size: 13.5px; line-height: 1.45; }
+  .techSection .skillStrip h3 { margin-bottom: 2px; font-size: var(--fs-body); }
+  .techSection .skillStrip p { font-size: var(--fs-caption); line-height: 1.45; }
 }
 .socialIcon svg { width: 28px; height: 28px; }
 
@@ -551,7 +551,7 @@
 .heroField, .heroGlow { z-index: 0; }
 .casesSection, .contactSection { z-index: 1; }
 .page[data-home-motion] > main > section:not(.hero),
-.page[data-home-motion] :is(.heroCopy, .heroMobile) { z-index: 2; }
+.page[data-home-motion] .heroCopy { z-index: 2; }
 @media (min-width: 761px) { .hero { padding-inline: var(--edge); } }
 /* As laterais têm a mesma largura (--hero-side), deixando o notebook no centro.
    Os números ficam em uma segunda linha do grid, também centralizados. */
@@ -618,20 +618,22 @@
 .hero .heroVisual { --nb: min(100cqw / 1.3, 100cqh / 1.04, 560px); position: absolute; z-index: 2; top: 50%; left: 50%; width: var(--nb); margin: calc(var(--nb) / -1.76) 0 0 calc(var(--nb) / -2); justify-self: auto; }
 @media (max-width: 760px) {
   .hero { padding-top: 108px; padding-bottom: 40px; }
-  .heroCopy { display: flex; min-height: 0; flex-direction: column; gap: 44px; }
-  /* celular: tudo em coluna, na ordem título, "Ensino na prática", números */
+  .heroCopy { display: flex; min-height: 0; flex-direction: column; gap: 32px; }
+  /* celular: tudo em coluna. Título, texto e números primeiro (cabem na primeira tela),
+     depois "Ensino na prática" e o notebook */
   .heroLeft, .heroCenter, .heroRight, .heroStage { display: contents; }
   .heroTop { order: 1; }
-  .heroVisual { order: 2; }
+  .heroProof { order: 2; }
   .heroBottom { order: 3; }
-  .heroProof { order: 4; }
-  .heroTop .heroText { max-width: none; }
-  .hero .heroDisplay { font-size: clamp(42px, 13vw, 72px); }
+  .heroVisual, .notebookHeroSlot { order: 4; }
+  .heroTop .heroText { max-width: none; margin: 18px 0 20px; }
+  .hero .heroDisplay { font-size: clamp(40px, 12vw, 64px); }
   .heroLine { width: auto; }
-  .heroStatement { font-size: clamp(54px, 17vw, 96px); }
-  .heroProof { width: calc(100% + 16px); align-self: center; margin-top: -12px; }
+  .heroBottom { align-self: stretch; }
+  .heroStatement { font-size: clamp(40px, 12vw, 64px); }
+  .heroProof { width: 100%; align-self: center; }
   .heroGlow { display: none; }
-  .hero .heroVisual { position: relative; top: auto; left: auto; width: min(100%, 320px); margin: 0 auto; }
+  .hero .heroVisual { position: relative; top: auto; left: auto; width: min(100%, 300px); margin: 0 auto; }
 }
 
 /* ===== Redesign: títulos de seção gigantes, condensados e em caixa-alta ===== */
@@ -643,23 +645,17 @@
   line-height: 0.9;
   text-transform: uppercase;
 }
-.sectionIntro h2, .sectionHeading h2, .techSection h2 { font-size: clamp(50px, 6.6vw, 108px); }
-.projectGroupHeader h2 { font-size: clamp(44px, 5vw, 76px); }
-.aboutCopy h2 { font-size: clamp(46px, 4.8vw, 80px); }
-.contactSection h2 { max-width: min(100%, 1400px); font-size: clamp(56px, 9.6vw, 168px); line-height: 0.86; text-wrap: balance; }
-@media (max-width: 760px) {
-  .sectionIntro h2, .sectionHeading h2, .techSection h2 { font-size: clamp(42px, 12vw, 64px); }
-  .contactSection h2 { font-size: clamp(46px, 14vw, 80px); }
-}
+/* tamanho: --fs-section (globals.css), igual em todas as seções */
+.contactSection h2 { max-width: min(100%, 1400px); text-wrap: balance; }
 
 /* ===== Sobre logo depois do topo ("Muito prazer, eu sou o Cauã."), no estilo do "Quem sou eu" da landing da Vivi ===== */
 .aboutPoints { display: grid; gap: 12px; margin: 26px 0 0; padding: 0; list-style: none; }
-.aboutPoints li { display: flex; align-items: center; gap: 14px; color: var(--paper); font-size: 16px; font-weight: 500; line-height: 1.4; }
+.aboutPoints li { display: flex; align-items: center; gap: 14px; color: var(--paper); font-size: var(--fs-body); font-weight: 500; line-height: 1.4; }
 .aboutBadge { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid rgb(var(--tint-rgb) / 0.16); border-radius: 10px; color: var(--blue); background: rgb(var(--tint-rgb) / 0.06); }
 .aboutBadge svg { width: 20px; height: 20px; }
-.aboutCopy > .aboutInsta { margin-top: 24px; color: var(--muted); font-size: 15px; }
+.aboutCopy > .aboutInsta { margin-top: 24px; color: var(--muted); font-size: var(--fs-body); }
 @media (max-width: 760px) {
-  .aboutPoints li { font-size: 15px; gap: 12px; }
+  .aboutPoints li { gap: 12px; }
   .aboutBadge { width: 36px; height: 36px; }
 }
 
@@ -667,20 +663,28 @@
    títulos, para o cartão inteiro caber na tela embaixo dele (a altura do cartão está em featured-stack.module.css) ===== */
 @media (min-width: 761px) {
   .featuredPin > .sectionHeading { padding-top: 96px; margin-bottom: 24px; }
-  .casesSection .sectionHeading h2 { font-size: clamp(44px, min(5vw, 9svh), 88px); }
+  .casesSection .sectionHeading h2 { font-size: min(var(--fs-section), 10svh); } /* título preso: limita pela altura da tela */
   .featuredPin .sectionSubtitle { margin-top: 10px; }
 }
 
-/* ===== Topo do CELULAR como era antes do redesign (pedido do usuário 2026-12-14), com os cartões de números embaixo.
-   No PC fica o topo novo (.heroCopy); no celular ele some e entra .heroMobile + o fundo antigo (.heroMobileBg). ===== */
-.heroMobileBg, .heroMobile { display: none; }
+/* ===== Celular: o mesmo topo do PC (.heroCopy) em coluna, sobre a foto de fundo de código (.heroMobileBg). ===== */
+.heroMobileBg { display: none; }
 @media (max-width: 760px) {
-  .hero { min-height: auto; padding: 112px 20px 48px; }
-  .heroCopy { display: none; }
+  .hero { min-height: auto; padding: 104px 20px 40px; }
+  .hero .eyebrow { margin-bottom: 18px; }
   /* o fundo é uma camada própria do tamanho do topo (o contorno animado mede o pai) */
   .heroMobileBg { position: absolute; z-index: 0; inset: 0; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; }
   .heroMobileBg .heroBackground { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .heroMobile { position: relative; z-index: 1; display: block; }
-  .heroMobile .heroText { margin: 24px 0 0; font-size: 17px; }
-  .heroMobileProof { margin-top: 32px; }
+}
+
+/* ===== Notebooks e telas baixas (até 920 px de altura, ex.: 1280×720, 1366×768, 1440×900) =====
+   Menos folga entre as seções e o vídeo de "Quem sou eu" limitado pela altura da tela (antes passava de 700 px). */
+@media (min-width: 761px) {
+  .socialPost { width: min(100%, calc((84svh - 110px) * 0.5625)); justify-self: center; }
+}
+@media (min-width: 761px) and (max-height: 920px) {
+  .aboutSection, .servicesSection, .casesSection, .techSection { padding-top: 88px; padding-bottom: 88px; }
+  .contactSection { padding-top: 96px; padding-bottom: 96px; }
+  /* notebook pousado em Projetos: mais baixo, longe da barra do cabeçalho */
+  .featuredPin > .sectionHeading .notebookDock { translate: -40% 14%; }
 }

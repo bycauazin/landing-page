@@ -6,9 +6,13 @@ O site tem português e inglês (seletor PT | EN no cabeçalho; [i18n/](i18n/REA
 
 A marca visível é **bycauãzin** no site e nos metadados. Consulte o [guia da marca](../brand/README.md#nome-e-abreviação) para a grafia da assinatura e dos endereços.
 
+## Tamanhos de letra
+
+A escala única fica no `:root` de [globals.css](globals.css): `--fs-section` (título de seção), `--fs-card` (título de cartão ou projeto), `--fs-lead` (subtítulo, lead e perguntas), `--fs-body` (texto) e `--fs-caption` (legenda). Use só essas variáveis nas seções; o título do topo e os números dos cartões têm tamanho próprio. Em telas de até 920 px de altura, as seções têm 88 px de folga em cima e embaixo.
+
 ## Título da home
 
-O topo em desktop começa pelo título e pela descrição de landing pages, sistemas web, dashboards, automação e integração em [page.js](page.js). O topo do celular exibe a identificação “Cauã · desenvolvedor & professor”. Em desktop, os títulos têm tamanhos próprios que se ajustam à largura e à altura da tela em [page.module.css](page.module.css), com “Ensino na prática” maior. Cada título tem um destaque em vermelhão. Confira a entrada dos títulos em desktop e a quebra em tela estreita.
+O topo é um bloco só no HTML para todas as telas (um único `<h1>` e um único bloco de números) em [page.js](page.js): identificação “Cauã · desenvolvedor & professor”, título, descrição, indicação de projetos, números e “Ensino na prática”. Só o layout muda: no PC são três colunas com o notebook no meio; no celular, uma coluna na ordem título → números → “Ensino na prática” → notebook, sobre a foto de fundo `.heroMobileBg`. Em desktop, os títulos têm tamanhos próprios que se ajustam à largura e à altura da tela em [page.module.css](page.module.css), com “Ensino na prática” maior. Cada título tem um destaque em vermelhão. Confira a entrada dos títulos em desktop e a quebra em tela estreita.
 
 “Projetos mais abaixo” aparece no topo como texto com seta. O botão “Chamar no WhatsApp” abre o contato pelo cabeçalho. Abaixo de 981 px o botão mostra o ícone e mantém o nome acessível. Até 480 px a marca aparece só com o símbolo para acomodar os controles. Confira a indicação no topo e os controles do cabeçalho em desktop e no celular.
 

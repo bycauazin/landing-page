@@ -30,6 +30,7 @@ export default function HomeMotion() {
         // A entrada do topo fica pausada até a cortina da abertura subir (site-intro.js).
         const entrance = gsap.timeline({ paused: true });
         entrance.add(gsap.timeline({ defaults: { ease: "power4.out" } })
+          .fromTo(find(`.${styles.hero} .${styles.eyebrow}`), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.1)
           .to(split.chars, { yPercent: 0, rotation: 0, duration: 0.95, stagger: 0.022 }, 0.25)
           .fromTo(find(`.${styles.heroText}`), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.95)
           .fromTo(find(`.${styles.heroProjectsHint}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.1)
