@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onIntroReveal } from "./intro-script";
 import styles from "./hero-notebook.module.css";
 
@@ -232,7 +232,22 @@ function drawScreen(ctx, photo) {
 const ICON_MOUSE = `<svg viewBox="0 0 36 24" width="27" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12H2.5M5 9.5 2.5 12 5 14.5M27 12h6.5M31 9.5l2.5 2.5-2.5 2.5"/><rect x="13" y="4" width="10" height="16" rx="5"/><path d="M18 7.5v3"/></svg>`;
 const ICON_FINGER = `<svg viewBox="0 0 36 24" width="27" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12H2.5M5 9.5 2.5 12 5 14.5M27 12h6.5M31 9.5l2.5 2.5-2.5 2.5"/><path transform="translate(6 1)" d="M9 13V5.5a1.5 1.5 0 0 1 3 0V11l4.2.9a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.7H11a2 2 0 0 1-1.6-.8L6.3 15.3a1.4 1.4 0 0 1 2-2L9 14"/></svg>`;
 
-export default function HeroNotebook({ anchorSelector, dockSelector }) {
+// O modo (mouse = canvas fixo na tela; toque = quadro preso à página) é escolhido uma vez, ao montar. Se o tipo de
+// ponteiro mudar com a página aberta (notebook com tela de toque, tablet com teclado, ou o modo celular do
+// Inspecionar), o notebook é recriado do zero com um canvas novo (key), senão ficava preso no modo antigo e as
+// alturas usadas pelas animações da página saíam erradas.
+export default function HeroNotebook(props) {
+  const [mode, setMode] = useState(0);
+  useEffect(() => {
+    const query = matchMedia("(hover: hover) and (pointer: fine)");
+    const change = () => setMode((value) => value + 1);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  return <NotebookCanvas key={mode} {...props} />;
+}
+
+function NotebookCanvas({ anchorSelector, dockSelector }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -696,7 +711,7 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         if (document.hidden) return;
         const t = nowMs / 1000;
         if (revealed && enterAt < 0) enterAt = t;
-        // Paradas: o lugar da foto no topo e cada [data-notebook-dock] da página, na ordem (Tecnologias, Projetos).
+        // Paradas: o lugar da foto no topo e cada [data-notebook-dock] da página, na ordem do HTML (Projetos, Tecnologias).
         // Em cada parada fica preso ao lugar dele (rola junto com o texto, sem passar por cima de nada)
         // e espera um pouco antes de seguir para a próxima.
         // Depois da última (Projetos em destaque, que fica fixo enquanto a pilha sobe), sai junto com o título.
@@ -713,13 +728,14 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         // O voo não é preso à rolagem: a rolagem só diz para onde ele deve ir (target) e ele vai sozinho,
         // no tempo dele, até completar o trajeto. Voltar a rolagem para cima faz o caminho de volta.
         // Cada gatilho tem uma folga (10% da tela) para não ficar indo e voltando perto do ponto.
-        // Computador: posição 0 = topo, 1 = Tecnologias, 2 = Projetos.
-        //   Vai para Tecnologias quando ela passa de 85% da tela; para Projetos quando Tecnologias sobe até 20%.
+        // Computador: posição 0 = topo, depois cada [data-notebook-dock] na ordem do HTML (hoje Projetos e Tecnologias).
+        //   Vai para cada parada quando ela passa de 85% da tela (antes as duas usavam a primeira parada; com
+        //   Projetos primeiro, cujo título fica preso, a segunda nunca disparava).
         // Celular: 0 = topo, 0,5 = fora da tela pela direita, 1 = Tecnologias.
         //   Sai quando o espaço do topo sobe até 35% da tela; entra quando Tecnologias chega a 80%.
         const steps = local
           ? [[stops[0].y, 0.35], [stops[stops.length - 1].y, 0.8]]
-          : stops.slice(1).map((stop, index) => [stops[1].y, index === 0 ? 0.85 : 0.2]);
+          : stops.slice(1).map((stop) => [stop.y, 0.85]); // cada parada pelo seu próprio lugar: vai quando ela passa de 85% da tela
         const unitStep = local ? 0.5 : 1;
         // em sequência: um gatilho só vale se os anteriores também valem (voltou o topo, volta para o topo)
         let target = 0;

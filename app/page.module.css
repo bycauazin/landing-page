@@ -358,17 +358,10 @@
 .techToggle:hover { border-color: var(--paper); background: rgb(var(--tint-rgb) / 0.08); }
 .techToggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .techToggle span { color: var(--blue); }
-.techGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.techGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } /* um grupo só com todas as tecnologias */
 .techCategory { padding: 24px; border: 1px solid rgb(var(--tint-rgb) / 0.1); border-radius: 10px; background: rgb(var(--tint-rgb) / 0.04); }
 .techCategory h3 { margin-bottom: 18px; color: var(--muted); font-family: var(--font-ui); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .techCategoryItems { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Ferramentas: Desenvolvimento em destaque (2/3), Automação e dados secundário (1/3, mais discreto) */
-.techGrid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.techCategorySecondary { background: transparent; }
-.techCategorySecondary .techItem, .techSecondary .techItem { min-height: 42px; padding: 6px 14px 6px 8px; font-size: var(--fs-caption); opacity: 0.85; }
-.techSecondary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
-.techSecondary h3 { color: var(--muted); font-family: var(--font-ui); font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-.techSecondary > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .techAppear { display: inline-flex; animation: techAppear 420ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 40ms); }
 @keyframes techAppear { from { opacity: 0; transform: translateY(12px) scale(0.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .techItem:hover { transform: translateY(-4px) scale(1.035); }
@@ -448,6 +441,12 @@
 .page[data-notebook="on"] .heroVisual { opacity: 0 !important; }
 /* enquanto o notebook 3D carrega, a foto de reserva fica escondida (data-nb-wait vem do script do <head>, intro-script.js) */
 :global(html[data-nb-wait]) .heroVisual { opacity: 0 !important; }
+/* celular: a foto também não ocupa espaço enquanto espera. Antes ela ocupava e sumia (display: none) quando o
+   notebook carregava; o topo encolhia depois de as animações de rolagem medirem a página, e tudo abaixo
+   aparecia meia tela atrasado (tela azul ao rolar). Assim o topo já nasce na altura final. */
+@media (max-width: 760px) {
+  :global(html[data-nb-wait]) .heroVisual { display: none; }
+}
 /* Espaço onde o canvas posiciona o notebook ao lado dos títulos. */
 .sectionHeading, .techHeading { position: relative; }
 .notebookDock { flex: none; aspect-ratio: 1.65; align-self: center; }
@@ -455,19 +454,19 @@
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .techSection { gap: 28px; }
   .techHeading, .featuredPin > .sectionHeading {
-    --dock-width: clamp(220px, min(29%, 43svh), 430px);
+    --dock-width: clamp(200px, min(24%, 34svh), 360px); /* o desenho ocupa ~1,2x isto: menor para não passar da linha de cima da seção */
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--dock-width);
     align-items: center;
     column-gap: clamp(24px, 4vw, 64px);
   }
   /* Em Projetos o título fica preso no alto: notebook menor para não encostar no cabeçalho. */
-  .featuredPin > .sectionHeading { --dock-width: clamp(170px, min(20%, 26svh), 290px); }
+  .featuredPin > .sectionHeading { --dock-width: clamp(150px, min(16%, 21svh), 240px); }
   .featuredPin > .sectionHeading .notebookDock { align-self: end; translate: -40% -4%; }
   .techHeading { row-gap: 14px; }
   .techHeading > div { align-self: end; }
   .notebookDock { translate: -10%; }
-  .techHeading .notebookDock { grid-column: 2; grid-row: 1 / span 2; }
+  .techHeading .notebookDock { grid-column: 2; grid-row: 1 / span 2; align-self: end; } /* embaixo, longe da linha da seção */
   .techHeading .techToggle { grid-column: 1; grid-row: 2; align-self: start; justify-self: start; }
 }
 @media (max-width: 760px) {
@@ -745,8 +744,8 @@
 @media (min-width: 761px) and (max-height: 920px) {
   .aboutSection, .servicesSection, .casesSection, .techSection { padding-top: 88px; padding-bottom: 88px; }
   .contactSection { padding-top: 96px; padding-bottom: 96px; }
-  /* notebook pousado em Projetos: mais baixo, longe da barra do cabeçalho */
-  .featuredPin > .sectionHeading .notebookDock { translate: -40% 14%; }
+  /* notebook pousado em Projetos: sem descer até o primeiro cartão (antes 14% abaixo encostava nele) */
+  .featuredPin > .sectionHeading .notebookDock { translate: -40% 0%; }
 }
 
 /* Topo em notebooks baixos (1280×720, 1366×768): título, botões e os 5 cartões cabem na primeira tela.
