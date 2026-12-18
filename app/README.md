@@ -42,7 +42,7 @@ Nas tecnologias da home, teste **Mostrar tudo** e **Voltar ao carrossel**. Em te
 
 ## Cartões de experiência
 
-Ordem e legendas aprovadas em 2026-12-18 ficam em [home-sections.js](home-sections.js): +2 anos criando sites, sistemas e dashboards; +5 sites e sistemas no ar; +50 alunos; +4 anos ensinando programação; ex-coordenador. Os números aparecem já no valor final, sem contador. [home-sections.module.css](home-sections.module.css) dá a mesma altura a todos os cartões (`grid-auto-rows: 1fr`): cinco colunas no PC e duas no celular, com o último na linha inteira.
+Textos em [home-sections.js](home-sections.js) (números reais, passados pelo usuário): +4 anos criando planilhas, dashboards e sistemas; +5 sites e sistemas no ar e em uso; +50 alunos; +4 anos de aulas de programação, Power BI, Excel e SQL; ex-coordenador. Os números aparecem já no valor final. As legendas têm tamanho parecido de propósito: todas ficam com o mesmo número de linhas (`text-wrap: balance` e espaço de 2 linhas). Cada cartão é um container (`container-type`), e a faixa é o container `proof`: use `@container proof (...)` para regras de largura da faixa. “Ex-coordenador” nunca quebra: o tamanho sai da largura do cartão. Todos têm a mesma altura (`grid-auto-rows: 1fr`), com cinco colunas no PC e duas no celular. No celular, o último cartão ocupa a linha inteira, com a legenda ao lado do ícone. Confira de 360 a 1920 px, em PT e EN.
 
 ## Entrada de Quem sou eu
 

@@ -1,7 +1,8 @@
 /* Faixa de números, "Como eu trabalho" e "Perguntas comuns" da home (home-sections.js). */
 
 /* Números do topo, com duas colunas quando o espaço fica estreito. */
-.proof { position: relative; container-type: inline-size; }
+/* container com nome: as regras de largura da faixa usam "proof" (cada cartão também é um container) */
+.proof { position: relative; container: proof / inline-size; }
 
 .proofList {
   display: grid;
@@ -12,6 +13,10 @@
 }
 
 .proofList li {
+  /* cada cartão é um container: ícone, número, legenda e "Ex-coordenador" medem a largura do próprio cartão
+     (padding e gap abaixo ainda medem a faixa inteira, .proof). --v = altura da linha do número em todos. */
+  container-type: inline-size;
+  --v: clamp(24px, 17cqi, 38px);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto 1fr;
@@ -27,17 +32,20 @@
 }
 
 /* em duas colunas sobra um cartão: o último ("Ex-coordenador") ocupa a linha inteira */
-@container (width < 730px) {
-  .proofList li:last-child { grid-column: 1 / -1; }
+@container proof (width < 730px) {
+  /* cartão largo: ícone à esquerda, título e legenda ao lado, no meio da altura (sem linha vazia embaixo) */
+  .proofList li:last-child { grid-column: 1 / -1; grid-template-rows: auto auto; align-content: center; }
+  .proofList li:last-child .proofIcon { grid-row: span 2; }
+  .proofList li:last-child p { grid-column: 2; min-height: 0; }
 }
 
-@container (min-width: 730px) {
+@container proof (min-width: 730px) {
   .proofList { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .proofList .proofIcon {
-  width: clamp(26px, 3.5cqw, 36px);
-  height: clamp(26px, 3.5cqw, 36px);
+  width: clamp(22px, 16cqi, 36px);
+  height: clamp(22px, 16cqi, 36px);
   color: var(--blue-light);
 }
 
@@ -50,7 +58,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-big);
-  font-size: clamp(28px, 3.6cqw, 38px);
+  font-size: var(--v);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -69,32 +77,38 @@
 
 .proofRole {
   font-family: var(--font-big);
-  font-size: clamp(18px, 2.15cqw, 23px);
+  /* nunca quebra: o tamanho sai da largura do cartão (menos o ícone), até 23px */
+  font-size: clamp(13px, calc((100cqi - 50px) / 7.2), 23px);
+  white-space: nowrap;
+  display: flex;
+  min-height: var(--v); /* mesma altura da linha dos números: as legendas começam alinhadas */
+  align-items: center;
   font-weight: 800;
   line-height: 1.05;
 }
 
 .proofList p {
   color: var(--muted);
-  font-size: clamp(12px, 1.4cqw, 14px);
+  font-size: clamp(12px, 7cqi, 14px);
   line-height: 1.3;
   text-wrap: pretty;
 }
 
-/* legenda embaixo do ícone e do número, na largura do cartão */
-.proofList p { grid-column: 1 / -1; align-self: start; text-wrap: pretty; }
+/* legenda embaixo do ícone e do número, na largura do cartão: linhas equilibradas (sem palavra sozinha
+   na linha de baixo) e sempre o espaço de 2 linhas, para todos os cartões ficarem alinhados */
+.proofList p { grid-column: 1 / -1; align-self: start; min-height: calc(2em * 1.3); text-wrap: balance; }
 
-@container (width < 310px) {
+@container proof (width < 310px) {
   .proofList li { padding-inline: 8px; }
+  .proofList p { font-size: 11px; }
 }
 
 /* celular (duas colunas): cartões mais baixos, para caberem na primeira tela com o título e os botões */
-@container (width < 730px) {
+@container proof (width < 730px) {
   .proofList { gap: 8px; }
   .proofList li { gap: 4px 8px; padding: 8px 10px; }
   .proofList .proofIcon { width: 24px; height: 24px; }
-  .proofValue { font-size: 28px; }
-  .proofRole { font-size: 19px; }
+  .proofList li { --v: 28px; }
   .proofList p { font-size: 12px; line-height: 1.25; }
 }
 
@@ -276,8 +290,8 @@
   .proofList { gap: 6px; }
   .proofList li { gap: 2px 6px; padding: 6px 8px; }
   .proofList .proofIcon { width: 20px; height: 20px; }
-  .proofValue { gap: 6px; font-size: 24px; }
+  .proofList li { --v: 24px; }
+  .proofValue { gap: 6px; }
   .proofValue small { font-size: 11px; }
-  .proofRole { font-size: 17px; }
   .proofList p { font-size: 11.5px; line-height: 1.2; }
 }

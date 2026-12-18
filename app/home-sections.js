@@ -20,14 +20,15 @@ const liveSiteCount = new Set([
   ...publicSitesOutsideCatalog,
 ].map((url) => new URL(url).origin)).size;
 
-// Ordem e legendas aprovadas pelo usuário em 2026-12-18. Os números são reais (passados por ele), não troque sem ele.
+// Números reais passados pelo usuário (não troque sem ele). 2026-12-18: cria projetos há 4 anos, em escada
+// (Excel → Power BI → automação com Python → sites) e dá aula há 4 anos. Legendas de tamanho parecido: todas em 2 linhas.
 const proof = [
-  { icon: "dashboard", value: 2, unit: L("anos", "years"), text: L("Criando sites, sistemas e dashboards", "Building websites, systems and dashboards") },
+  { icon: "dashboard", value: 4, unit: L("anos", "years"), text: L("Criando planilhas, dashboards e sistemas", "Building spreadsheets, dashboards and systems") },
   // pedido do usuário: mostrar "+5" (a conta dá 6, ver liveSiteCount; fica como piso, sem prometer o número exato)
-  { icon: "globe", value: Math.min(5, liveSiteCount), text: L("Sites e sistemas no ar", "Websites and systems live") },
+  { icon: "globe", value: Math.min(5, liveSiteCount), text: L("Sites e sistemas no ar e em uso", "Websites and systems live and in use") },
   { icon: "learning", value: 50, text: L("Alunos já passaram pelas minhas aulas", "Students have taken my classes") },
-  { icon: "teaching", value: 4, unit: L("anos", "years"), text: L("Ensinando programação", "Teaching programming") },
-  { icon: "leader", title: L("Ex-coordenador", "Former coordinator"), text: L("De escola de cursos profissionalizantes", "At a vocational training school") },
+  { icon: "teaching", value: 4, unit: L("anos", "years"), text: L("Aulas de programação, Power BI, Excel e SQL", "Teaching programming, Power BI, Excel and SQL") },
+  { icon: "leader", title: L("Ex-coordenador", "Former coordinator"), text: L("De escola de cursos profissionalizantes", "At a school of vocational training courses") },
 ];
 
 // Os números aparecem já no valor final (sem contar a partir do zero); a entrada dos cartões fica em home-motion.js.
