@@ -152,6 +152,8 @@ export default function Home() {
                   <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("prática.", "hands-on.")}</span>
                 </p>
                 <p className={styles.heroNote}>{t("Aulas particulares de programação e análise de dados, com um projeto de verdade sendo montado desde a primeira aula.", "Private lessons in programming and data analysis, building a real project from the very first class.")}</p>
+                {/* só no celular: resumo curto no lugar dos dois textos longos (o do título e o de "Ensino na prática") */}
+                <p className={styles.heroSummary}>{t("Sites, sistemas e dashboards sob medida. Aulas particulares com projeto de verdade.", "Custom websites, systems and dashboards. Private lessons with a real project.")}</p>
                 {/* redes do lado direito (pedido do usuário): a esquerda fica só com Ver projetos e WhatsApp */}
                 <div className={styles.heroSocials} aria-label={t("Redes sociais", "Social media")}>
                   <a className={styles.heroIconLink} href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><SocialIcon social="github" /></a>

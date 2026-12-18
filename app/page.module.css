@@ -159,7 +159,8 @@
 .serviceIcon { display: grid; width: 52px; height: 52px; margin-top: 42px; place-items: center; border: 1px solid rgb(var(--tint-rgb) / 0.55); border-radius: 50%; color: var(--blue-light); font-family: var(--font-geist-mono), monospace; font-size: 18px; }
 .serviceIcon svg { width: 32px; height: 32px; }
 .serviceCard h3 { margin: 22px 0 14px; color: var(--paper); font-size: var(--fs-card); font-weight: 500; }
-.serviceCard p, .caseContent > p, .aboutCopy > p { color: var(--muted); font-size: var(--fs-body); font-weight: 420; line-height: 1.72; }
+.serviceCard p, .caseContent > p { color: var(--muted); font-size: var(--fs-body); font-weight: 420; line-height: 1.72; }
+.aboutCopy > p { color: var(--muted); font-size: var(--fs-body); font-weight: 420; line-height: 1.65; }
 .serviceCard ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding: 0; list-style: none; }
 .serviceCard li, .tags span, .techItem { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--paper); font-size: 11px; }
 
@@ -240,7 +241,9 @@
 .aboutCopy .kicker { color: var(--blue); }
 .aboutCopy h2 { margin-bottom: 28px; }
 /* Frase que acende palavra por palavra ao rolar (components/scrub-words.js) */
-.aboutCopy > .aboutLead { max-width: 30ch; margin-top: 0; color: var(--paper); font-size: var(--fs-lead); font-weight: 480; letter-spacing: -0.015em; line-height: 1.25; }
+/* "Quem sou eu": todos os parágrafos no mesmo padrão (pedido do usuário: tamanhos diferentes ficavam estranhos).
+   A hierarquia fica no título; o primeiro parágrafo só se destaca pela palavra que acende (ScrubWords). */
+.aboutCopy > .aboutLead { margin-top: 0; }
 .aboutCopy > p { max-width: 560px; margin-top: 18px; }
 .aboutCopy > p strong { color: var(--paper); font-weight: 600; }
 .socialsSection { position: relative; z-index: 1; width: min(1180px, calc(100% - 64px)); margin: 0 auto; padding: 0 0 120px; }
@@ -631,7 +634,7 @@
 /* última linha do título em duas peças ("e" + "automações."): ficam lado a lado como uma linha só */
 .heroLineRow { display: block; white-space: nowrap; }
 .heroLineRow .heroLine { display: inline-block; width: auto; }
-/* etiqueta "Cauã · desenvolvedor & professor": só no celular; no PC o notebook do meio já mostra nome e função */
+/* etiqueta "Cauã · desenvolvedor & professor": escondida no PC e no celular (o notebook já mostra nome e função) */
 .hero .eyebrow { display: none; align-self: flex-start; margin-bottom: 18px; }
 .heroTop .heroText { max-width: 400px; margin: 18px 0 22px; font-size: 16.5px; text-wrap: pretty; }
 .heroBottom { align-self: flex-end; text-align: right; }
@@ -668,12 +671,17 @@
   .heroLeft, .heroCenter, .heroRight, .heroStage { display: contents; }
   .heroTop { order: 1; }
   .heroProof { order: 2; }
-  .heroBottom { order: 3; }
-  .heroVisual, .notebookHeroSlot { order: 4; }
+  /* notebook logo depois dos cartões, antes de "Ensino na prática" (pedido do usuário) */
+  .heroVisual, .notebookHeroSlot { order: 3; }
+  .heroBottom { order: 4; }
   .heroTop .heroText { max-width: none; margin: 18px 0 20px; }
   .hero .heroDisplay { font-size: clamp(40px, 12vw, 64px); }
   .heroLine { width: auto; }
-  .heroBottom { align-self: stretch; }
+  /* "Ensino na prática", texto e redes à esquerda, como o resto do celular */
+  .heroBottom { align-self: stretch; text-align: left; }
+  .heroBottom .heroStatement { align-items: flex-start; }
+  .heroBottom .heroNote { margin-left: 0; }
+  .heroSocials { justify-content: flex-start; }
   .heroStatement { font-size: clamp(40px, 12vw, 64px); }
   .heroProof { width: 100%; align-self: center; }
   .heroGlow { display: none; }
@@ -697,7 +705,7 @@
 .aboutPoints li { display: flex; align-items: center; gap: 14px; color: var(--paper); font-size: var(--fs-body); font-weight: 500; line-height: 1.4; }
 .aboutBadge { display: grid; flex: none; width: 40px; height: 40px; place-items: center; border: 1px solid rgb(var(--tint-rgb) / 0.16); border-radius: 10px; color: var(--blue); background: rgb(var(--tint-rgb) / 0.06); }
 .aboutBadge svg { width: 20px; height: 20px; }
-.aboutCopy > .aboutInsta { margin-top: 24px; color: var(--muted); font-size: var(--fs-body); }
+.aboutCopy > .aboutInsta { margin-top: 24px; }
 @media (max-width: 760px) {
   .aboutPoints li { gap: 12px; }
   .aboutBadge { width: 36px; height: 36px; }
@@ -715,8 +723,6 @@
 .heroMobileBg { display: none; }
 @media (max-width: 760px) {
   .hero { min-height: auto; padding: 94px 20px 36px; }
-  /* letra maior e borda mais justa: a pílula não fica grande para o texto */
-  .hero .eyebrow { display: inline-flex; gap: 8px; margin-bottom: 14px; padding: 5px 12px; font-size: 14px; }
   /* o título quebra entre palavras (3 linhas em vez de 4), para botões e números caberem na primeira tela */
   .hero .heroDisplay { display: block; }
   .hero .heroDisplay .heroLine { display: inline; }
@@ -724,7 +730,8 @@
   .heroCopy { gap: 22px; }
   .heroTop .heroText { margin: 14px 0 18px; }
   .heroActions { gap: 8px; }
-  .heroPrimary, .heroSecondary { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 0 14px; font-size: 13.5px; }
+  /* os dois botões com a mesma largura */
+  .heroPrimary, .heroSecondary { flex: 1 1 0; justify-content: center; min-height: 44px; padding: 0 14px; font-size: 13.5px; }
   /* o fundo é uma camada própria do tamanho do topo (o contorno animado mede o pai) */
   .heroMobileBg { position: absolute; z-index: 0; inset: 0; display: block; overflow: hidden; border-radius: inherit; pointer-events: none; }
   .heroMobileBg .heroBackground { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -759,11 +766,34 @@
    caberem na primeira tela. Os cartões ficam em home-sections.module.css (mesma regra de altura). */
 @media (max-width: 760px) and (max-height: 780px) {
   .hero { padding-top: 84px; padding-bottom: 24px; }
-  .hero .eyebrow { margin-bottom: 10px; padding: 4px 11px; font-size: 13px; }
   .hero .heroDisplay { font-size: clamp(34px, 10.4vw, 48px); }
   .heroCopy { gap: 14px; }
   .heroTop .heroText { margin: 10px 0 12px; font-size: 14.5px; line-height: 1.45; }
   .heroActions { gap: 6px; }
-  .heroPrimary, .heroSecondary { flex: 0 1 auto; min-height: 38px; padding: 0 12px; font-size: 13px; gap: 6px; }
+  .heroPrimary, .heroSecondary { flex: 1 1 0; min-height: 38px; padding: 0 12px; font-size: 13px; gap: 6px; }
   .heroIconLink { width: 38px; height: 38px; }
+}
+
+/* ===== Celular, topo com o mesmo impacto do PC (pedido do usuário, 2026-12-18): a diagonal do PC em coluna.
+   Título à esquerda, notebook no meio (maior), "Ensino na prática" à direita e do mesmo tamanho do título,
+   depois um resumo curto, os botões e os cartões. Os dois textos longos e as redes não aparecem no celular;
+   .heroTop e .heroBottom viram "contents" para os itens de dentro entrarem na ordem. PC não muda. ===== */
+.heroSummary { display: none; }
+@media (max-width: 760px) {
+  .heroTop, .heroBottom { display: contents; }
+  .hero .heroDisplay { order: 1; }
+  .heroVisual, .notebookHeroSlot { order: 2; }
+  .hero .heroStatement { order: 3; align-self: stretch; align-items: flex-end; text-align: right; font-size: clamp(40px, 12vw, 64px); }
+  .heroSummary { order: 4; display: block; max-width: 36ch; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .heroActions { order: 5; }
+  .heroProof { order: 6; }
+  .heroTop .heroText, .heroBottom .heroNote, .heroBottom .heroSocials { display: none; }
+  .hero .heroVisual { width: min(100%, 340px); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  /* notebook maior entre os dois títulos; embaixo, espaço para a dica "arraste para girar" */
+  .notebookHeroSlot { height: 230px; margin: 8px 0 14px; }
+}
+@media (max-width: 760px) and (max-height: 780px) {
+  .hero .heroStatement { font-size: clamp(34px, 10.4vw, 48px); } /* mesmo tamanho do título nos celulares baixos */
 }
