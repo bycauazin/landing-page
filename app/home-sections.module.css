@@ -6,6 +6,7 @@
 .proofList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr; /* todos com a mesma altura, mesmo com a legenda em 2 linhas */
   gap: clamp(8px, 1.4cqw, 12px);
   list-style: none;
 }
@@ -13,10 +14,10 @@
 .proofList li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  align-content: center;
+  grid-template-rows: auto 1fr;
+  align-content: start;
   align-items: center;
-  gap: 3px clamp(8px, 1.25cqw, 13px);
+  gap: 6px clamp(8px, 1.25cqw, 12px);
   padding: 10px clamp(10px, 1.4cqw, 15px);
   border: 1px solid var(--line);
   border-top-color: var(--blue);
@@ -25,17 +26,16 @@
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
 }
 
-/* em duas colunas sobra um cartão: o "Ex-coordenador" (texto mais longo) vai para o fim e ocupa a linha inteira */
+/* em duas colunas sobra um cartão: o último ("Ex-coordenador") ocupa a linha inteira */
 @container (width < 730px) {
-  .proofList li:nth-child(4) { order: 1; grid-column: 1 / -1; }
+  .proofList li:last-child { grid-column: 1 / -1; }
 }
 
 @container (min-width: 730px) {
-  .proofList { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr) minmax(0, 1fr); }
+  .proofList { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 .proofList .proofIcon {
-  grid-row: span 2;
   width: clamp(26px, 3.5cqw, 36px);
   height: clamp(26px, 3.5cqw, 36px);
   color: var(--blue-light);
@@ -81,17 +81,21 @@
   text-wrap: pretty;
 }
 
-.proofList li:has(.proofValue small) .proofIcon { grid-row: auto; }
-.proofList li:has(.proofValue small) p {
-  grid-column: 1 / -1;
-  text-align: center;
-  text-wrap: wrap;
-}
+/* legenda embaixo do ícone e do número, na largura do cartão */
+.proofList p { grid-column: 1 / -1; align-self: start; text-wrap: pretty; }
 
 @container (width < 310px) {
-  .proofList li:has(.proofValue small) { padding-inline: 6px; }
-  .proofList .proofIcon { grid-row: auto; }
-  .proofList p { grid-column: 1 / -1; }
+  .proofList li { padding-inline: 8px; }
+}
+
+/* celular (duas colunas): cartões mais baixos, para caberem na primeira tela com o título e os botões */
+@container (width < 730px) {
+  .proofList { gap: 8px; }
+  .proofList li { gap: 4px 8px; padding: 8px 10px; }
+  .proofList .proofIcon { width: 24px; height: 24px; }
+  .proofValue { font-size: 28px; }
+  .proofRole { font-size: 19px; }
+  .proofList p { font-size: 12px; line-height: 1.25; }
 }
 
 .section {

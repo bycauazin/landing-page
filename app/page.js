@@ -29,8 +29,9 @@ import LangToggle from "./i18n/lang-toggle";
 import { L, useT } from "./i18n/use-lang";
 import PrivateLessons from "./private-lessons";
 import CaseRail from "./projetos/[slug]/case-rail";
+import SocialIcon from "./components/social-icon";
+import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, whatsappLink, whatsappMessages } from "./data/contact";
 
-const whatsappUrl = "https://wa.me/5521988120757";
 
 const mobileLinks = [
   { href: "#sobre", label: L("Sobre", "About") },
@@ -52,11 +53,12 @@ const skillIcons = {
   data: <><path d="M3 20h18" /><path d="M6.5 16v-3" /><path d="M11 16V9" /><path d="M15.5 16v-5" /><path d="M20 16V5" /></>,
 };
 
+// Desenvolvimento (linguagens, frameworks e banco) em destaque; automação e dados como grupo secundário.
 const technologyGroups = [
-  { id: "web", title: L("Desenvolvimento web", "Web development"), items: ["html", "css", "javascript", "react", "nextjs", "nodejs"] },
-  { id: "data", title: L("Dados e dashboards", "Data & dashboards"), items: ["python", "postgresql", "power-bi", "excel"] },
-  { id: "automation", title: L("Automação e Microsoft 365", "Automation & Microsoft 365"), items: ["power-automate", "sharepoint"] },
+  { id: "dev", title: L("Desenvolvimento", "Development"), items: ["javascript", "typescript", "python", "html", "css", "react", "nextjs", "nodejs", "postgresql", "prisma"] },
+  { id: "automation", title: L("Automação e dados", "Automation & data"), items: ["power-automate", "power-bi", "sharepoint", "excel"], secondary: true },
 ];
+const [devTechnologies, automationTechnologies] = technologyGroups;
 const homepageTechnologies = technologyGroups.flatMap((group) => group.items);
 
 export default function Home() {
@@ -65,7 +67,7 @@ export default function Home() {
   const t = useT();
   const themeLabel = lightMode ? t("Ativar tema escuro", "Switch to dark theme") : t("Ativar tema claro", "Switch to light theme");
   const whatsappLabel = t("Chamar no WhatsApp", "Message me on WhatsApp");
-  const projectsHint = t("Projetos mais abaixo", "Projects further down");
+  const whatsappTop = whatsappLink(t(whatsappMessages.top));
   const links = mobileLinks.map((link) => ({ ...link, label: t(link.label) }));
 
   return (
@@ -85,7 +87,7 @@ export default function Home() {
         <div className={styles.headerActions}>
           <LangToggle />
           <button className={styles.themeToggle} type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel}><span aria-hidden="true">{lightMode ? "☾" : "☼"}</span></button>
-          <a className={`${styles.headerCta} ${styles.headerWhatsApp}`} href={whatsappUrl} target="_blank" rel="noreferrer" aria-label={whatsappLabel}>
+          <a className={`${styles.headerCta} ${styles.headerWhatsApp}`} href={whatsappTop} target="_blank" rel="noreferrer" aria-label={whatsappLabel}>
             <WhatsAppIcon size={20} />
             <span>{whatsappLabel}</span>
           </a>
@@ -112,14 +114,21 @@ export default function Home() {
               <div className={styles.heroTop}>
                 <p className={styles.eyebrow}><span /> Cauã · {t("desenvolvedor & professor", "developer & teacher")}</p>
                 {/* letra por letra com SplitText (home-motion.js) */}
-                <h1 id="hero-title" className={styles.heroDisplay} aria-label={t("Desenvolvo sistemas e automatizo processos.", "I build systems and automate processes.")}>
-                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Desenvolvo", "I build")}</span>
-                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("sistemas e", "systems and")}</span>
-                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("automatizo", "automate")}</span>
-                  <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("processos.", "processes.")}</span>
+                {/* O h1 tem a frase inteira no aria-label (leitores de tela) e no próprio HTML (Google): as linhas
+                    terminam com espaço, então o texto do h1 é "Criação de sites, sistemas e automações." */}
+                <h1 id="hero-title" className={styles.heroDisplay} aria-label={t("Criação de sites, sistemas e automações.", "Building websites, systems and automations.")}>
+                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Criação de ", "Building ")}</span>
+                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("sites, ", "websites, ")}</span>
+                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("sistemas e ", "systems and ")}</span>
+                  <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("automações.", "automations.")}</span>
                 </h1>
                 <p className={styles.heroText}>{t("Crio landing pages, sistemas web e dashboards. Também automatizo tarefas e conecto as ferramentas que você já usa.", "I build landing pages, web applications, and dashboards. I also automate tasks and connect the tools you already use.")}</p>
-                <p className={styles.heroProjectsHint}>{projectsHint} <span aria-hidden="true">↓</span></p>
+                <div className={styles.heroActions}>
+                  <a className={styles.heroPrimary} href="#projetos">{t("Ver projetos", "See projects")} <span aria-hidden="true">↓</span></a>
+                  <a className={styles.heroSecondary} href={whatsappTop} target="_blank" rel="noreferrer"><WhatsAppIcon size={19} /> {t("Falar no WhatsApp", "Message on WhatsApp")}</a>
+                  <a className={styles.heroIconLink} href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><SocialIcon social="github" /></a>
+                  <a className={styles.heroIconLink} href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><SocialIcon social="linkedin" /></a>
+                </div>
               </div>
             </div>
             {/* coluna do meio: o notebook no centro do topo */}
@@ -135,7 +144,7 @@ export default function Home() {
             <div className={styles.heroRight}>
               <div className={styles.heroBottom}>
                 <p className={styles.heroStatement} aria-label={t("Ensino na prática.", "I teach hands-on.")}>
-                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Ensino na", "I teach")}</span>
+                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Ensino na ", "I teach ")}</span>
                   <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("prática.", "hands-on.")}</span>
                 </p>
                 <p className={styles.heroNote}>{t("Aulas particulares de programação e análise de dados, com um projeto de verdade sendo montado desde a primeira aula.", "Private lessons in programming and data analysis, building a real project from the very first class.")}</p>
@@ -151,9 +160,12 @@ export default function Home() {
           <div className={styles.techHeading}><div><p className={styles.kicker} data-motion-tech-label="">{t("Ferramentas do dia a dia", "Everyday tools")}</p><RevealText id="tech-title" label={t("O que eu uso para tirar ideias do papel.", "What I use to get ideas off the ground.")} lines={t(["O que eu uso para", <span key="paper">tirar ideias do <em>papel.</em></span>], ["What I use to", <span key="paper">get ideas off the <em>ground.</em></span>])} /></div><span className={styles.notebookDock} data-notebook-dock="" aria-hidden="true" /><button className={styles.techToggle} type="button" aria-expanded={showAllTech} aria-controls="tech-list" onClick={() => setShowAllTech(!showAllTech)}>{showAllTech ? t("Voltar ao carrossel", "Back to carousel") : `${t("Mostrar tudo", "Show all")} (${homepageTechnologies.length})`}<span aria-hidden="true">{showAllTech ? "↺" : "↓"}</span></button></div>
           <div id="tech-list">
             {showAllTech ? (
-              <div className={styles.techGrid}>{technologyGroups.map((group, groupIndex) => <div className={styles.techCategory} key={group.id}><h3>{t(group.title)}</h3><div className={styles.techCategoryItems}>{group.items.map((technology, index) => <span className={styles.techAppear} style={{ "--i": groupIndex * 3 + index }} key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div></div>)}</div>
+              <div className={styles.techGrid}>{technologyGroups.map((group, groupIndex) => <div className={`${styles.techCategory} ${group.secondary ? styles.techCategorySecondary : ""}`} key={group.id}><h3>{t(group.title)}</h3><div className={styles.techCategoryItems}>{group.items.map((technology, index) => <span className={styles.techAppear} style={{ "--i": groupIndex * 3 + index }} key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div></div>)}</div>
             ) : (
-              <div className={styles.techCarousel}><div className={styles.techTrack}>{[0, 1].map((copy) => <div className={styles.techGroup} aria-hidden={copy === 1 ? true : undefined} key={copy}>{homepageTechnologies.map((technology) => <span data-motion-tech="" key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div>)}</div></div>
+              <>
+              <div className={styles.techCarousel} aria-label={t(devTechnologies.title)}><div className={styles.techTrack}>{[0, 1].map((copy) => <div className={styles.techGroup} aria-hidden={copy === 1 ? true : undefined} key={copy}>{devTechnologies.items.map((technology) => <span data-motion-tech="" key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div>)}</div></div>
+              <div className={styles.techSecondary}><h3>{t(automationTechnologies.title)}</h3><div>{automationTechnologies.items.map((technology) => <span data-motion-tech="" key={technology}><TechnologyIcon className={styles.techItem} technology={technology} size="sm" showLabel /></span>)}</div></div>
+              </>
             )}
           </div>
           <ul className={`${cards.list} ${styles.skillStrip}`} id="servicos" aria-label={t("O que eu faço", "What I do")}>
@@ -189,8 +201,8 @@ export default function Home() {
           <p className={styles.kicker}>{t("Contato", "Contact")}</p>
           <RevealText id="contact-title" label={t("Gostou do que viu? Me chama.", "Like what you see? Let's talk.")} lines={t(["Gostou do que viu?", <em key="call">Me chama.</em>], ["Like what you see?", <em key="call">Let&apos;s talk.</em>])} />
           <p>{t("Me conta o que você tem em mente. Pode ser um projeto, uma aula ou uma proposta de trabalho.", "Tell me what you have in mind. It could be a project, a lesson or a job opportunity.")}</p>
-          <a className={styles.contactButton} href={whatsappUrl} target="_blank" rel="noreferrer"><WhatsAppIcon size={21} /> {whatsappLabel}</a>
-          <p className={styles.contactSocials}>{t("Ou me acha no", "Or find me on")} <a href="https://github.com/bycauazin" target="_blank" rel="noreferrer">GitHub</a>, <a href="https://www.instagram.com/bycauazin/" target="_blank" rel="noreferrer">Instagram</a> {t("e no", "and")} <a href="https://www.linkedin.com/in/caua-costa-santana/" target="_blank" rel="noreferrer">LinkedIn</a>.</p>
+          <a className={styles.contactButton} href={whatsappLink(t(whatsappMessages.quote))} target="_blank" rel="noreferrer"><WhatsAppIcon size={21} /> {whatsappLabel}</a>
+          <p className={styles.contactSocials}>{t("Ou me acha no", "Or find me on")} <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>, <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a> {t("e no", "and")} <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">LinkedIn</a>. {t("Por e-mail:", "By email:")} <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
         </section>
       </main>
 

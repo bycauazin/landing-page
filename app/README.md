@@ -6,6 +6,14 @@ O site tem português e inglês (seletor PT | EN no cabeçalho; [i18n/](i18n/REA
 
 A marca visível é **bycauãzin** no site e nos metadados. Consulte o [guia da marca](../brand/README.md#nome-e-abreviação) para a grafia da assinatura e dos endereços.
 
+## Contato e WhatsApp
+
+[data/contact.js](data/contact.js) guarda o número, as mensagens prontas do WhatsApp (topo, botão flutuante, contato e páginas de projeto, em PT e EN) os links do GitHub, do LinkedIn e do Instagram e o e-mail (`EMAIL`, mostrado no Contato com `mailto:`). Monte os links com `whatsappLink(texto)`, que usa `encodeURIComponent`. A mensagem das aulas continua em [private-lessons.js](private-lessons.js).
+
+## SEO
+
+[robots.js](robots.js) e [sitemap.js](sitemap.js) geram `robots.txt` e `sitemap.xml` no build (home, catálogo e cada `/projetos/<slug>/`). [not-found.js](not-found.js) vira `404.html`, que o Firebase Hosting serve para endereços que não existem. Título e descrição do site ficam em `SITE_TITLE` e `SITE_DESCRIPTION` de [layout.js](layout.js), repetidos no Open Graph e no Twitter.
+
 ## Tamanhos de letra
 
 A escala única fica no `:root` de [globals.css](globals.css): `--fs-section` (título de seção), `--fs-card` (título de cartão ou projeto), `--fs-lead` (subtítulo, lead e perguntas), `--fs-body` (texto) e `--fs-caption` (legenda). Use só essas variáveis nas seções; o título do topo e os números dos cartões têm tamanho próprio. Em telas de até 920 px de altura, as seções têm 88 px de folga em cima e embaixo.
@@ -14,7 +22,7 @@ A escala única fica no `:root` de [globals.css](globals.css): `--fs-section` (t
 
 O topo é um bloco só no HTML para todas as telas (um único `<h1>` e um único bloco de números) em [page.js](page.js): identificação “Cauã · desenvolvedor & professor”, título, descrição, indicação de projetos, números e “Ensino na prática”. Só o layout muda: no PC são três colunas com o notebook no meio; no celular, uma coluna na ordem título → números → “Ensino na prática” → notebook, sobre a foto de fundo `.heroMobileBg`. Em desktop, os títulos têm tamanhos próprios que se ajustam à largura e à altura da tela em [page.module.css](page.module.css), com “Ensino na prática” maior. Cada título tem um destaque em vermelhão. Confira a entrada dos títulos em desktop e a quebra em tela estreita.
 
-“Projetos mais abaixo” aparece no topo como texto com seta. O botão “Chamar no WhatsApp” abre o contato pelo cabeçalho. Abaixo de 981 px o botão mostra o ícone e mantém o nome acessível. Até 480 px a marca aparece só com o símbolo para acomodar os controles. Confira a indicação no topo e os controles do cabeçalho em desktop e no celular.
+O topo tem os botões “Ver projetos” (âncora para #projetos) e “Falar no WhatsApp”, com ícones do GitHub e do LinkedIn ao lado. O `<h1>` “Criação de sites, sistemas e automações.” tem a frase inteira no `aria-label` e no HTML (as letras animadas ficam com `aria-hidden`). No celular o título quebra entre palavras e os cartões ficam compactos, para os botões e os números caberem na primeira tela (375×812 e 390×844). O botão “Chamar no WhatsApp” fica no cabeçalho. Abaixo de 981 px ele mostra só o ícone e mantém o nome acessível. Até 480 px a marca aparece só com o símbolo para acomodar os controles.
 
 ## Barra lateral
 
@@ -34,7 +42,7 @@ Nas tecnologias da home, teste **Mostrar tudo** e **Voltar ao carrossel**. Em te
 
 ## Cartões de experiência
 
-Os descritivos começam com maiúscula nos dois idiomas e ficam em [home-sections.js](home-sections.js). [home-sections.module.css](home-sections.module.css) centraliza a unidade “anos” ao lado do número e os descritivos na largura dos cartões. A idade em que comecei a dar aula aparece em “Quem sou eu”, em [page.js](page.js). Confira o alinhamento e se “Sites e dashboards” e “Como professor” ficam em uma linha em desktop e no celular.
+Ordem e legendas aprovadas em 2026-12-18 ficam em [home-sections.js](home-sections.js): +2 anos criando sites, sistemas e dashboards; +5 sites e sistemas no ar; +50 alunos; +4 anos ensinando programação; ex-coordenador. Os números aparecem já no valor final, sem contador. [home-sections.module.css](home-sections.module.css) dá a mesma altura a todos os cartões (`grid-auto-rows: 1fr`): cinco colunas no PC e duas no celular, com o último na linha inteira.
 
 ## Entrada de Quem sou eu
 

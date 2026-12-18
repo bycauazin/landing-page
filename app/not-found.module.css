@@ -1,0 +1,53 @@
+/* Página 404 (not-found.js), no visual da home: fundo do tema, título condensado em caixa alta com uma palavra em vermelhão. */
+.page {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: min(100% - 40px, 960px);
+  margin: 0 auto;
+  padding: 96px 0;
+  color: var(--paper);
+}
+
+.brand { margin-bottom: 40px; }
+
+.code {
+  color: var(--blue);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.title {
+  margin: 14px 0 20px;
+  padding-top: 0.12em; /* folga para os acentos em caixa alta */
+  font-family: var(--font-big);
+  font-size: var(--fs-section);
+  font-weight: 800;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.title em { color: var(--blue); font-style: normal; }
+
+.text { max-width: 46ch; color: var(--muted); font-size: var(--fs-lead); line-height: 1.55; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+.primary, .secondary {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.primary { color: var(--on-accent); background: var(--blue); }
+.secondary { border: 1px solid var(--line); color: var(--paper); background: rgb(var(--tint-rgb) / 0.06); }
+.primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

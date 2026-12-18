@@ -15,6 +15,43 @@ export const statusLabelsEn = {
 };
 
 export const projectsEn = {
+  "va-festas": {
+    title: "VA Festas: catering website",
+    group: "Client website",
+    type: "Landing page",
+    description: "Website for Vivi's catering and gourmet stations in Rio de Janeiro. Visitors from Instagram see the parties, build a combo and ask for a quote on WhatsApp in a few taps.",
+    liveLabel: "Open the website",
+    screens: [
+      { label: "Top", caption: "The offer, the starting price and the WhatsApp button on the first screen." },
+      { label: "Parties", caption: "Real party photos, optimized to load fast on mobile." },
+      { label: "How it works", caption: "From the first \"hi\" to the party in four steps, ending on WhatsApp." },
+      { label: "On mobile", caption: "Designed mobile-first, where Instagram visitors land." },
+    ],
+    guide: {
+      plain: [
+        "Vivi runs a catering and gourmet station business for parties in Rio. Clients came from Instagram and every quote happened in chat, with photos sent one by one.",
+        "I built a website for her Instagram bio link: it shows the parties, the stations and the starting price, and goes straight to WhatsApp with the message already started.",
+      ],
+      technical: [
+        "Next.js with static export, deployed on Vercel",
+        "GSAP for entrances and three.js for the confetti, all turned off with \"reduce motion\"",
+        "AVIF and WebP photos in several sizes: on mobile, scrolling went from 5.2 MB to 1 MB",
+        "Light and dark theme, texts and prices in a single file for quick edits",
+      ],
+    },
+    flow: [
+      { note: "Bio link" },
+      { label: "Website", note: "Parties, stations and price" },
+      { note: "Quote with Vivi" },
+    ],
+    sections: {
+      problem: "Clients came from Instagram and every quote meant sending photos and explaining the stations one by one on WhatsApp.",
+      solution: "A fast mobile website with the parties, the station menu and the starting price, with every button leading to WhatsApp.",
+      result: "Live on a temporary address (no custom domain yet). Every quote request goes straight to Vivi's WhatsApp.",
+      role: "My project from brief to launch: structure, copy, photos, animations and deployment.",
+      evidence: "Live, at the website address.",
+    },
+  },
   cacau: {
     title: "Cacau: personal finance tracker",
     group: "Personal project",

@@ -1,10 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import RevealText from "./components/reveal-text";
 import ProcessStage from "./components/process-stage";
-import { onIntroReveal } from "./components/intro-script";
 import { projects } from "./data/projects";
 import { L, useT } from "./i18n/use-lang";
 import { Icon } from "./projetos/[slug]/case-icons";
@@ -13,7 +10,6 @@ import styles from "./home-sections.module.css";
 
 // Sites públicos que ainda não têm um registro no catálogo.
 const publicSitesOutsideCatalog = [
-  "https://va-festas-rj.vercel.app",
   "https://mayk0n.web.app",
 ];
 
@@ -24,64 +20,21 @@ const liveSiteCount = new Set([
   ...publicSitesOutsideCatalog,
 ].map((url) => new URL(url).origin)).size;
 
+// Ordem e legendas aprovadas pelo usuário em 2026-12-18. Os números são reais (passados por ele), não troque sem ele.
 const proof = [
-  {
-    icon: "dashboard",
-    value: 2,
-    unit: L("anos", "years"),
-    text: L("Sites e dashboards", "Websites and dashboards"),
-  },
-  {
-    icon: "teaching",
-    value: 4,
-    unit: L("anos", "years"),
-    text: L("Como professor", "As a teacher"),
-  },
-  { icon: "learning", value: 50, text: L("Alunos formados", "Students trained") },
-  {
-    icon: "leader",
-    title: L("Ex-coordenador", "Former coordinator"),
-    text: L("Escola profissionalizante", "Vocational training school"),
-  },
+  { icon: "dashboard", value: 2, unit: L("anos", "years"), text: L("Criando sites, sistemas e dashboards", "Building websites, systems and dashboards") },
   // pedido do usuário: mostrar "+5" (a conta dá 6, ver liveSiteCount; fica como piso, sem prometer o número exato)
-  { icon: "globe", value: Math.min(5, liveSiteCount), text: L("Sites no ar", "Live websites") },
+  { icon: "globe", value: Math.min(5, liveSiteCount), text: L("Sites e sistemas no ar", "Websites and systems live") },
+  { icon: "learning", value: 50, text: L("Alunos já passaram pelas minhas aulas", "Students have taken my classes") },
+  { icon: "teaching", value: 4, unit: L("anos", "years"), text: L("Ensinando programação", "Teaching programming") },
+  { icon: "leader", title: L("Ex-coordenador", "Former coordinator"), text: L("De escola de cursos profissionalizantes", "At a vocational training school") },
 ];
 
+// Os números aparecem já no valor final (sem contar a partir do zero); a entrada dos cartões fica em home-motion.js.
 export function HomeProof() {
   const t = useT();
-  const ref = useRef(null);
-
-  // Contador que sobe de 0 quando os cartões aparecem. O número final já está no HTML.
-  // Eles ficam no topo: o contador espera a cortina da abertura subir e começa junto com a entrada
-  // dos cartões (home-motion.js, ~1,15 s depois). Se estiverem fora da tela (celular), espera chegar nela.
-  // IntersectionObserver (e não ScrollTrigger): o topo muda de altura depois que o notebook 3D
-  // assume o lugar da foto, e uma posição medida antes disparava tarde demais no celular.
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return undefined;
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const counters = [...root.querySelectorAll("[data-count]")];
-      counters.forEach((el) => { el.textContent = "0"; });
-      const tweens = [];
-      let revealedAt = 0;
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        const delay = Math.max(0, 1.15 - (performance.now() - revealedAt) / 1000);
-        counters.forEach((el) => {
-          const state = { n: 0 };
-          tweens.push(gsap.to(state, { n: Number(el.dataset.count), delay, duration: 1.4, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(state.n)); } }));
-        });
-      });
-      const stopWaiting = onIntroReveal(() => { revealedAt = performance.now(); observer.observe(root); });
-      return () => { stopWaiting(); observer.disconnect(); tweens.forEach((tw) => tw.kill()); counters.forEach((el) => { el.textContent = el.dataset.count; }); };
-    });
-    return () => media.revert();
-  }, []);
-
   return (
-    <section className={styles.proof} ref={ref} aria-label={t("Em números", "In numbers")}>
+    <section className={styles.proof} aria-label={t("Em números", "In numbers")}>
       <ul className={styles.proofList} role="list">
         {proof.map((item) => (
           <li key={item.icon}>
@@ -90,7 +43,7 @@ export function HomeProof() {
               <strong className={styles.proofRole}>{t(item.title)}</strong>
             ) : (
               <strong className={styles.proofValue}>
-                <span>{!item.exact && t("+", "")}<span data-count={item.value}>{item.value}</span>{!item.exact && t("", "+")}</span>
+                <span>{t("+", "")}{item.value}{t("", "+")}</span>
                 {item.unit && <> <small>{t(item.unit)}</small></>}
               </strong>
             )}
@@ -117,7 +70,7 @@ export function HomeProcess() {
 
 // Rascunho para o usuário revisar: sem preço nem prazo inventado, só como ele combina as coisas.
 const questions = [
-  { q: L("Quanto custa?", "How much does it cost?"), a: L("Depende do tamanho do projeto. Depois da primeira conversa eu mando uma proposta com valor e prazo fechados.", "It depends on the size of the project. After our first conversation I send a proposal with a fixed price and timeline.") },
+  { q: L("Quanto custa?", "How much does it cost?"), a: L("Cada projeto tem valor fechado, combinado depois de uma conversa rápida sobre o que você precisa. Você recebe a proposta com prazo antes de começar, sem surpresa no meio do caminho.", "Every project has a fixed price, agreed after a quick chat about what you need. You get the proposal with a timeline before we start, with no surprises along the way.") },
   { q: L("Quanto tempo leva?", "How long does it take?"), a: L("O prazo vai na proposta, junto com o valor. No meio do caminho você já recebe partes funcionando para testar.", "The timeline comes in the proposal, along with the price. Along the way you get working pieces to test.") },
   { q: L("Preciso entender de programação?", "Do I need to know how to code?"), a: L("Não. Você explica o problema com as suas palavras e eu traduzo isso em sistema.", "No. You explain the problem in your own words and I turn it into a system.") },
   { q: L("Depois de pronto, tem suporte?", "Is there support after launch?"), a: L("Tem. Ajustes e dúvidas logo depois da entrega fazem parte. Para manutenção contínua, a gente combina uma mensalidade, como no caixa da barbearia.", "Yes. Adjustments and questions right after launch are included. For ongoing maintenance we agree on a monthly fee, like the barbershop till.") },

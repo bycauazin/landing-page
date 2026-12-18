@@ -37,16 +37,20 @@ const ogImage = {
   url: "https://bycauazin.com.br/og-image.png", // gerada por brand/make-og-image.mjs
   width: 1200,
   height: 630,
-  alt: "bycauãzin, desenvolvedor full-stack e professor: sistemas web, automação e dados",
+  alt: "Cauã (bycauãzin): sites, sistemas, automações e aulas de programação no Rio de Janeiro",
 };
+
+// Título e descrição iguais na aba, no Google, no WhatsApp/Facebook (og) e no X (twitter).
+const SITE_TITLE = "Cauã | Sites, sistemas e aulas de programação no Rio de Janeiro";
+const SITE_DESCRIPTION = "Criação de sites, sistemas e automações no Rio de Janeiro, e aulas particulares de programação e análise de dados. Valor fechado e prazo combinado antes de começar.";
 
 export const metadata = {
   metadataBase: new URL("https://bycauazin.com.br"),
-  title: "Cauã, desenvolvedor e professor | Sistemas, automação e dados",
-  description: "Sistemas web, automações e painéis de dados para negócios que cansaram de trabalho repetido. E aulas particulares de programação e análise de dados.",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   openGraph: {
-    title: "Cauã, desenvolvedor e professor | Sistemas, automação e dados",
-    description: "Sistemas web, automações e painéis de dados para negócios que cansaram de trabalho repetido. E aulas particulares de programação e análise de dados.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: "https://bycauazin.com.br",
     siteName: "Cauã | bycauãzin",
     images: [ogImage],
@@ -54,8 +58,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Cauã, desenvolvedor e professor | Sistemas, automação e dados",
-    description: "Sistemas web, automações e painéis de dados para negócios que cansaram de trabalho repetido. E aulas particulares de programação e análise de dados.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: [ogImage],
   },
   icons: {

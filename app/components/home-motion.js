@@ -33,7 +33,7 @@ export default function HomeMotion() {
           .fromTo(find(`.${styles.hero} .${styles.eyebrow}`), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.1)
           .to(split.chars, { yPercent: 0, rotation: 0, duration: 0.95, stagger: 0.022 }, 0.25)
           .fromTo(find(`.${styles.heroText}`), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7 }, 0.95)
-          .fromTo(find(`.${styles.heroProjectsHint}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.1)
+          .fromTo(find(`.${styles.heroActions}`), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, 1.1)
           .fromTo(find("[aria-label='Em números'], [aria-label='In numbers']"), { y: 30, opacity: 0, clipPath: "inset(0 0 100% 0 round 22px)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0 round 22px)", duration: 0.9, ease: "power3.out", clearProps: "clipPath" }, 1.15), 0);
 
         // Entrada e scroll nunca animam a mesma propriedade do mesmo elemento: se o visitante rolar

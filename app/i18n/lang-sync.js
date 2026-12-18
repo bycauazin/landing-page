@@ -10,7 +10,8 @@ import { useLang } from "./use-lang";
 function titleFor(pathname, lang) {
   const en = lang === "en";
   const path = pathname.replace(/\/$/, "") || "/";
-  if (path === "/") return en ? "Cauã, developer and teacher | Systems, automation and data" : "Cauã, desenvolvedor e professor | Sistemas, automação e dados";
+  // o português é o mesmo SITE_TITLE de app/layout.js
+  if (path === "/") return en ? "Cauã | Websites, systems and programming lessons in Rio de Janeiro" : "Cauã | Sites, sistemas e aulas de programação no Rio de Janeiro";
   if (path === "/projetos") return en ? "My projects | Cauã" : "Meus projetos | Cauã";
   const slug = path.match(/^\/projetos\/([^/]+)$/)?.[1];
   const project = slug && localizeProject(getProject(slug), lang);

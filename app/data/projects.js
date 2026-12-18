@@ -1,4 +1,4 @@
-import { siCss, siExpress, siHtml5, siJavascript, siMoodle, siMysql, siNextdotjs, siNodedotjs, siPostgresql, siPrisma, siReact, siSequelize, siTailwindcss, siVite } from "simple-icons";
+import { siCss, siExpress, siGsap, siHtml5, siJavascript, siMoodle, siMysql, siNextdotjs, siNodedotjs, siPostgresql, siPrisma, siReact, siSequelize, siTailwindcss, siThreedotjs, siTypescript, siVite, siVitest } from "simple-icons";
 
 export const categoryLabels = {
   desenvolvimento: "Desenvolvimento",
@@ -16,6 +16,7 @@ export const technologies = {
   html: { id: "html", label: "HTML", icon: siHtml5, filterable: true },
   css: { id: "css", label: "CSS", icon: siCss, filterable: true },
   javascript: { id: "javascript", label: "JavaScript", icon: siJavascript, filterable: true },
+  typescript: { id: "typescript", label: "TypeScript", icon: siTypescript, filterable: false },
   react: { id: "react", label: "React", icon: siReact, filterable: true },
   nextjs: { id: "nextjs", label: "Next.js", icon: siNextdotjs, filterable: true },
   nodejs: { id: "nodejs", label: "Node.js", icon: siNodedotjs, filterable: true },
@@ -23,6 +24,9 @@ export const technologies = {
   tailwind: { id: "tailwind", label: "Tailwind", icon: siTailwindcss, filterable: false },
   express: { id: "express", label: "Express", icon: siExpress, filterable: false },
   prisma: { id: "prisma", label: "Prisma", icon: siPrisma, filterable: false },
+  vitest: { id: "vitest", label: "Vitest", icon: siVitest, filterable: false },
+  gsap: { id: "gsap", label: "GSAP", icon: siGsap, filterable: false },
+  threejs: { id: "threejs", label: "Three.js", icon: siThreedotjs, filterable: false },
   python: { id: "python", label: "Python", icon: "/technology-icons/python.svg", filterable: true },
   postgresql: { id: "postgresql", label: "PostgreSQL", icon: siPostgresql, filterable: true },
   mysql: { id: "mysql", label: "MySQL", icon: siMysql, filterable: false },
@@ -40,6 +44,54 @@ export const technologyFilters = technologyFilterOrder.map((id) => technologies[
 
 export const projects = [
   {
+    // Cliente pagante (buffet da Viviane, RJ). Rascunho dos textos montado a partir do projeto
+    // ../landing-page-va-festas em 2026-12-18: o usuário revisa. Telas capturadas do site no ar.
+    id: "va-festas",
+    slug: "va-festas",
+    title: "VA Festas: site do buffet",
+    group: "Site para cliente",
+    type: "Landing page",
+    status: "no-ar",
+    category: "desenvolvimento",
+    technologies: ["nextjs", "react", "javascript", "gsap", "threejs"],
+    featured: true,
+    featuredOrder: 1,
+    image: "/project-images/va-festas-app.jpg",
+    description: "Site do buffet e das estações gourmet da Vivi, no Rio de Janeiro. Quem chega pelo Instagram vê as festas, monta o combo e pede orçamento no WhatsApp em poucos toques.",
+    liveUrl: "https://va-festas-rj.vercel.app",
+    liveLabel: "Abrir o site",
+    screens: [
+      { src: "/project-images/va-festas/topo.jpg", label: "Topo", icon: "screen", caption: "A oferta, o preço de partida e o botão do WhatsApp já na primeira tela." },
+      { src: "/project-images/va-festas/festas.jpg", label: "Festas", icon: "eye", caption: "Fotos reais das festas, otimizadas para abrir rápido no celular." },
+      { src: "/project-images/va-festas/como-funciona.jpg", label: "Como funciona", icon: "list", caption: "Do primeiro \"oi\" à festa em quatro passos, terminando no WhatsApp." },
+      { src: "/project-images/va-festas/celular.jpg", label: "No celular", icon: "phone", caption: "Pensado primeiro para o celular, onde chega quem vem do Instagram.", phone: true },
+    ],
+    guide: {
+      plain: [
+        "A Vivi monta buffet e estações gourmet para festas no Rio. Os clientes chegavam pelo Instagram e o orçamento era todo na conversa, com muita foto mandada uma a uma.",
+        "Fiz um site para o link da bio: mostra as festas, as estações e o preço de partida, e leva direto ao WhatsApp com a conversa começada.",
+      ],
+      technical: [
+        "Next.js com exportação estática, publicado na Vercel",
+        "GSAP nas entradas e three.js nos confetes, tudo desligado com \"reduzir movimento\"",
+        "Fotos em AVIF e WebP em vários tamanhos: no celular, a rolagem caiu de 5,2 MB para 1 MB",
+        "Tema claro e escuro, textos e preços num arquivo só para editar rápido",
+      ],
+    },
+    flow: [
+      { icon: "phone", label: "Instagram", note: "Link da bio" },
+      { icon: "screen", label: "Site", note: "Festas, estações e preço" },
+      { icon: "bot", label: "WhatsApp", note: "Orçamento com a Vivi" },
+    ],
+    sections: {
+      problem: "Os clientes chegavam pelo Instagram e o orçamento dependia de mandar foto e explicar as estações uma a uma no WhatsApp.",
+      solution: "Um site rápido no celular, com as festas, o cardápio de estações e o preço de partida, e todos os botões levando ao WhatsApp.",
+      result: "No ar, ainda no endereço provisório (sem domínio próprio). Todo pedido de orçamento chega direto no WhatsApp da Vivi.",
+      role: "Projeto meu, do briefing ao site publicado: estrutura, textos, fotos, animações e publicação.",
+      evidence: "No ar, no endereço do site.",
+    },
+  },
+  {
     id: "cacau",
     slug: "cacau",
     title: "Cacau: controle financeiro",
@@ -47,9 +99,10 @@ export const projects = [
     type: "Aplicativo web",
     status: "no-ar",
     category: "desenvolvimento",
-    technologies: ["javascript", "react", "nodejs", "postgresql"],
+    // Prisma e Vitest conferidos no repositório (finance-back e finance-front), 2026-12-18
+    technologies: ["javascript", "react", "nodejs", "postgresql", "prisma", "vitest"],
     featured: true,
-    featuredOrder: 1,
+    featuredOrder: 3,
     description: "Contas fixas, cartões, empréstimos, reserva e relatórios num lugar só. Para anotar um gasto, basta mandar uma mensagem no Telegram.",
     liveUrl: "https://cacau.bycauazin.com.br",
     image: "/project-images/cacau-app.jpg",
@@ -218,7 +271,7 @@ export const projects = [
     featured: true,
     // Capa 16:10 tirada da demonstração (public/demos/). Ao trocar a imagem, suba o ?v=.
     image: "/project-images/planner-power-bi.jpg?v=2",
-    featuredOrder: 2,
+    featuredOrder: 4,
     description: "Das planilhas Excel preenchidas à mão a um painel web com histórico: coleta automática com Power Automate e SharePoint, dashboard no Power BI, painel dentro do Moodle e coleta nova em Node.js.",
     flow: ["Planilhas à mão", "Power Automate", "Power BI", "Painel web", "Coleta com histórico"],
     publication: "Estudo de caso + documentação",
@@ -270,11 +323,11 @@ export const projects = [
     type: "Aplicativo web",
     status: "no-ar",
     category: "desenvolvimento",
-    technologies: ["react", "vite", "tailwind", "nodejs", "express", "prisma", "postgresql"],
+    technologies: ["typescript", "react", "vite", "tailwind", "nodejs", "express", "prisma", "postgresql"],
     featured: true,
     // Capa 16:10: topo da landing publicada, no tema escuro. Ao trocar, suba o ?v=.
     image: "/project-images/barbearia-app.jpg?v=3",
-    featuredOrder: 4,
+    featuredOrder: 2,
     description: "O caixa da Barbearia dos Crias, em uso todo dia. Cada barbeiro lança os atendimentos pelo Telegram ou pelo app e vê só o próprio dinheiro, e as contas da casa se dividem entre os sócios, como no Splitwise.",
     liveUrl: "https://caixadoscrias.vercel.app",
     // Telas da demonstração (barbearia e sócios fictícios), no tema escuro. O bot é a conversa da landing do app.
@@ -334,9 +387,9 @@ export const projects = [
     type: "Aplicativo web",
     status: "no-ar",
     category: "desenvolvimento",
-    technologies: ["javascript", "react", "nodejs", "postgresql"],
-    featured: true,
-    featuredOrder: 3,
+    // Prisma e Vitest conferidos no repositório (routine-back e routine-front), 2026-12-18
+    technologies: ["javascript", "react", "nodejs", "postgresql", "prisma", "vitest"],
+    featured: false,
     description: "No formato da planilha da semana: cada dia vira uma lista em ordem de horário, com um check para cada coisa feita. Tem relatórios, controle de água e um bot no Telegram.",
     liveUrl: "https://nucorre.bycauazin.com.br",
     image: "/project-images/nucorre-app.jpg",
