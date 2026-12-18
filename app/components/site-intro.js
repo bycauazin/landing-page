@@ -25,9 +25,14 @@ const FRAMES = [
 ];
 const TYPE_AT = 280;     // a logo sobe e a linha de digitação aparece
 const DONE_AT = 1080;    // marca completa: entra a legenda
-const LIFT_AT = 1400;    // a tela começa a subir (espera o load da página, se ainda não terminou)
-const LIFT_MS = 500;     // igual à transição de .intro[data-phase="lift"]
-const MAX_WAIT = 420;    // espera máxima pelo load depois de LIFT_AT: termina em até ~2,5 s
+const LIFT_MS = 500;     // igual à transition de .intro[data-phase="lift"]
+const MAX_WAIT = 300;    // espera máxima pelo load depois da hora de subir
+// Pedido do usuário (2026-12-18): o nome digitava rápido demais e a logo ficava parada muito tempo; a abertura
+// inteira tem ~2,5 s. A digitação começa logo que o React monta (a logo sozinha só fica o tempo da montagem)
+// e corre 1,25× mais devagar que os tempos acima; a tela sobe às 2 s desde o início (+0,5 s de subida).
+const TYPE_PACE = 1.25;
+const HOLD_MS = 350;     // a marca completa fica parada pelo menos isto antes de subir
+const TOTAL_MS = 2500;   // fim da abertura, contado do início da navegação
 
 export default function SiteIntro() {
   const [phase, setPhase] = useState("logo");
@@ -42,9 +47,11 @@ export default function SiteIntro() {
 
     const timers = [];
     // A cortina aparece no primeiro quadro (script do <head>), mas o React monta depois (~0,5-1 s).
-    // A digitação é comprimida pelo tempo que já passou, para a abertura terminar perto de 2 s desde o início.
-    const pace = Math.min(1, Math.max(0.55, (LIFT_AT - performance.now()) / LIFT_AT));
-    const at = (ms, fn) => timers.push(setTimeout(fn, ms * pace));
+    // A digitação começa já na montagem (tempos deslocados para o 1º quadro cair em ~0,1 s) e não é comprimida.
+    const shift = TYPE_AT - 40;
+    const at = (ms, fn) => timers.push(setTimeout(fn, Math.max(0, ms - shift) * TYPE_PACE));
+    const doneIn = (DONE_AT - shift) * TYPE_PACE;
+    const liftIn = Math.max(doneIn + HOLD_MS, TOTAL_MS - LIFT_MS - performance.now());
     let lifted = false;
 
     const lift = () => {
@@ -65,11 +72,11 @@ export default function SiteIntro() {
     at(TYPE_AT, () => setPhase("type"));
     FRAMES.forEach(([ms], index) => at(ms, () => setFrame(index)));
     at(DONE_AT, () => setPhase("done"));
-    at(LIFT_AT, () => {
+    timers.push(setTimeout(() => {
       if (document.readyState === "complete") lift();
       else window.addEventListener("load", lift, { once: true });
-    });
-    at(LIFT_AT + MAX_WAIT, lift); // não espera o load para sempre: no máximo ~2,5 s de abertura
+    }, liftIn));
+    timers.push(setTimeout(lift, liftIn + MAX_WAIT)); // não espera o load para sempre
 
     const skip = (event) => {
       if (event.type === "keydown" && ["Shift", "Control", "Alt", "Meta"].includes(event.key)) return;

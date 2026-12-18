@@ -582,6 +582,20 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
       // Celular: uma área de toque própria (hitEl), menor que o quadro e só no meio do notebook, para não cobrir
       // links vizinhos; touch-action: none (gira em 360°; rolar começando em cima dele não rola a página).
       const spin = { q: spinner.quaternion, vx: 0, vy: 0, drag: false, lastX: 0, lastY: 0, id: null };
+      // dica de girar: caixa do notebook projetada na tela, para a dica ficar logo abaixo da borda real
+      const hintBox = new THREE.Box3();
+      const hintCorner = new THREE.Vector3();
+      const bottomOnScreen = () => {
+        holder.updateMatrixWorld(true);
+        hintBox.setFromObject(lean);
+        const r = canvas.getBoundingClientRect();
+        let maxY = -Infinity;
+        for (let i = 0; i < 8; i++) {
+          hintCorner.set(i & 1 ? hintBox.max.x : hintBox.min.x, i & 2 ? hintBox.max.y : hintBox.min.y, i & 4 ? hintBox.max.z : hintBox.min.z).project(camera);
+          maxY = Math.max(maxY, r.top + (1 - hintCorner.y) / 2 * r.height);
+        }
+        return maxY;
+      };
       const axisX = new THREE.Vector3(1, 0, 0);
       const axisY = new THREE.Vector3(0, 1, 0);
       const qTmp = new THREE.Quaternion();
@@ -812,7 +826,9 @@ export default function HeroNotebook({ anchorSelector, dockSelector }) {
         // dica de girar: logo abaixo do notebook (computador: na tela; celular: na página, como o quadro)
         const hintOn = !spun && open > 0.95 && atTop > 0.98 && free > 0.9;
         const hx = local ? sx - page.getBoundingClientRect().left : sx;
-        const hy = (local ? sy - page.getBoundingClientRect().top : sy) + sizeNow * (local ? 0.44 : 0.42);
+        // abaixo da caixa projetada do notebook (a caixa já inclui a inclinação), com 10 px de folga
+        const bottom = hintOn ? bottomOnScreen() + 10 : sy + sizeNow * 0.42;
+        const hy = local ? bottom - page.getBoundingClientRect().top : bottom;
         const hint = `${hintOn}|${Math.round(hx)}|${Math.round(hy)}`;
         if (hint !== lastHint) {
           lastHint = hint;

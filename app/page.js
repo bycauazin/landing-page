@@ -118,16 +118,20 @@ export default function Home() {
                     terminam com espaço, então o texto do h1 é "Criação de sites, sistemas e automações." */}
                 <h1 id="hero-title" className={styles.heroDisplay} aria-label={t("Criação de sites, sistemas e automações.", "Building websites, systems and automations.")}>
                   <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("Criação de ", "Building ")}</span>
-                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("sites, ", "websites, ")}</span>
-                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("sistemas e ", "systems and ")}</span>
-                  <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("automações.", "automations.")}</span>
+                  {/* quebras escolhidas pelo usuário: "Criação de / sites, sistemas / e automações." (sem "sites," sozinho) */}
+                  <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("sites, sistemas ", "websites, systems ")}</span>
+                  {/* cada [data-hero-line] tem um texto só (o SplitText troca o nó; com dois, a troca de idioma falha):
+                      "e" e "automações." são duas peças lado a lado na mesma linha */}
+                  <span className={styles.heroLineRow}>
+                    <span className={styles.heroLine} data-hero-line="" aria-hidden="true">{t("e ", "and ")}</span>{" "}
+                    <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("automações.", "automations.")}</span>
+                  </span>
                 </h1>
                 <p className={styles.heroText}>{t("Crio landing pages, sistemas web e dashboards. Também automatizo tarefas e conecto as ferramentas que você já usa.", "I build landing pages, web applications, and dashboards. I also automate tasks and connect the tools you already use.")}</p>
                 <div className={styles.heroActions}>
                   <a className={styles.heroPrimary} href="#projetos">{t("Ver projetos", "See projects")} <span aria-hidden="true">↓</span></a>
-                  <a className={styles.heroSecondary} href={whatsappTop} target="_blank" rel="noreferrer"><WhatsAppIcon size={19} /> {t("Falar no WhatsApp", "Message on WhatsApp")}</a>
-                  <a className={styles.heroIconLink} href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><SocialIcon social="github" /></a>
-                  <a className={styles.heroIconLink} href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><SocialIcon social="linkedin" /></a>
+                  {/* em espaço estreito o texto encurta para "WhatsApp" (container query em page.module.css): tudo numa linha */}
+                  <a className={styles.heroSecondary} href={whatsappTop} target="_blank" rel="noreferrer" aria-label={t("Falar no WhatsApp", "Message on WhatsApp")}><WhatsAppIcon size={19} /> <span className={styles.waLong}>{t("Falar no WhatsApp", "Message on WhatsApp")}</span><span className={styles.waShort} aria-hidden="true">WhatsApp</span></a>
                 </div>
               </div>
             </div>
@@ -148,6 +152,12 @@ export default function Home() {
                   <span className={`${styles.heroLine} ${styles.heroLineAccent}`} data-hero-line="" aria-hidden="true">{t("prática.", "hands-on.")}</span>
                 </p>
                 <p className={styles.heroNote}>{t("Aulas particulares de programação e análise de dados, com um projeto de verdade sendo montado desde a primeira aula.", "Private lessons in programming and data analysis, building a real project from the very first class.")}</p>
+                {/* redes do lado direito (pedido do usuário): a esquerda fica só com Ver projetos e WhatsApp */}
+                <div className={styles.heroSocials} aria-label={t("Redes sociais", "Social media")}>
+                  <a className={styles.heroIconLink} href={GITHUB_URL} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><SocialIcon social="github" /></a>
+                  <a className={styles.heroIconLink} href={LINKEDIN_URL} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><SocialIcon social="linkedin" /></a>
+                  <a className={styles.heroIconLink} href={INSTAGRAM_URL} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><SocialIcon social="instagram" /></a>
+                </div>
               </div>
             </div>
             <div className={styles.heroProof}><HomeProof /></div>

@@ -17,33 +17,73 @@
      (padding e gap abaixo ainda medem a faixa inteira, .proof). --v = altura da linha do número em todos. */
   container-type: inline-size;
   --v: clamp(24px, 17cqi, 38px);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px clamp(8px, 1.25cqw, 12px);
+  justify-content: center; /* legendas de 1 ou 2 linhas: conteúdo no meio da altura */
+  gap: 6px;
+  text-align: center;
   padding: 10px clamp(10px, 1.4cqw, 15px);
+  /* visual (pedido do usuário: menos quadrado): cantos suaves, pontas da faixa bem arredondadas (abaixo),
+     degradê leve de cima para baixo, luz fina na borda de cima e sombra macia; sobe um pouco no hover */
+  position: relative;
   border: 1px solid var(--line);
-  border-top-color: var(--blue);
-  border-radius: 4px;
-  background: var(--surface);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgb(var(--tint-rgb) / 0.09), rgb(var(--tint-rgb) / 0) 70%),
+    var(--surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 24px -14px rgb(0 0 0 / 0.55);
+  transition: transform 220ms ease, border-color 220ms ease;
+}
+/* traço de destaque em cima, mais curto que o cartão e com as pontas sumindo */
+.proofList li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+}
+.proofList li:hover { transform: translateY(-2px); border-color: rgb(var(--tint-rgb) / 0.45); }
+@media (prefers-reduced-motion: reduce) {
+  .proofList li { transition: none; }
+  .proofList li:hover { transform: none; }
 }
 
-/* em duas colunas sobra um cartão: o último ("Ex-coordenador") ocupa a linha inteira */
+/* pontas da faixa: PC (uma linha) arredonda o lado de fora do primeiro e do último */
+@container proof (min-width: 730px) {
+  .proofList li:first-child { border-radius: 22px 10px 10px 22px; }
+  .proofList li:last-child { border-radius: 10px 22px 22px 10px; }
+}
+/* celular (2 colunas + 1 larga): os quatro cantos de fora do bloco */
 @container proof (width < 730px) {
-  /* cartão largo: ícone à esquerda, título e legenda ao lado, no meio da altura (sem linha vazia embaixo) */
-  .proofList li:last-child { grid-column: 1 / -1; grid-template-rows: auto auto; align-content: center; }
-  .proofList li:last-child .proofIcon { grid-row: span 2; }
-  .proofList li:last-child p { grid-column: 2; min-height: 0; }
+  .proofList li:nth-child(1) { border-top-left-radius: 22px; }
+  .proofList li:nth-child(2) { border-top-right-radius: 22px; }
+  .proofList li:last-child { border-radius: 10px 10px 22px 22px; }
+}
+
+/* em duas colunas sobra um cartão: o último ocupa a linha inteira */
+@container proof (width < 730px) {
+  .proofList li:last-child { grid-column: 1 / -1; justify-content: center; }
 }
 
 @container proof (min-width: 730px) {
   .proofList { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* PC (pedido do usuário): conteúdo maior para preencher o cartão; número até 44 px e legenda até 15 px */
+  .proofList li { --v: clamp(24px, 20cqi, 44px); }
+  .proofList li p { --p: clamp(13px, 8.5cqi, 15px); }
 }
 
+/* bloco do conteúdo: a linha do ícone com o número e a legenda (sempre 1 linha) ficam cada uma no meio do cartão */
+.proofBody { display: flex; max-width: 100%; flex-direction: column; align-items: center; gap: inherit; text-align: center; }
+
+/* linha do ícone e do número */
+.proofHead { display: flex; max-width: 100%; align-items: center; gap: clamp(8px, 7cqi, 12px); }
+
 .proofList .proofIcon {
+  flex: none;
   width: clamp(22px, 16cqi, 36px);
   height: clamp(22px, 16cqi, 36px);
   color: var(--blue-light);
@@ -52,10 +92,11 @@
 .proofValue, .proofRole {
   color: var(--paper);
 }
+:root[data-lang="en"] .proofRole { --rem: 7.95; }
 
 .proofValue {
   display: flex;
-  align-items: center;
+  align-items: baseline; /* "anos" e "alunos" na base do número, não soltos no alto */
   gap: 8px;
   font-family: var(--font-big);
   font-size: var(--v);
@@ -78,7 +119,11 @@
 .proofRole {
   font-family: var(--font-big);
   /* nunca quebra: o tamanho sai da largura do cartão (menos o ícone), até 23px */
-  font-size: clamp(13px, calc((100cqi - 50px) / 7.2), 23px);
+  /* --rem = largura medida do cargo mais longo ("Ex-coordenador" 6,34 em; "Former coordinator" 7,75 em) + folga;
+     100cqi - 44px = cartão menos ícone e espaço. "Full stack" usa o mesmo tamanho, para os dois cargos ficarem iguais.
+     Nunca maior que ~3/4 do número (--v), senão no celular largo fica maior que "+4" e "+50". */
+  --rem: 6.5;
+  font-size: clamp(11px, calc((100cqi - 44px) / var(--rem)), min(28px, calc(var(--v) * 0.76)));
   white-space: nowrap;
   display: flex;
   min-height: var(--v); /* mesma altura da linha dos números: as legendas começam alinhadas */
@@ -87,29 +132,31 @@
   line-height: 1.05;
 }
 
+/* legenda curta (duas ou três palavras, modelo do usuário); se quebrar, as linhas ficam equilibradas */
 .proofList p {
+  max-width: 100%;
   color: var(--muted);
-  font-size: clamp(12px, 7cqi, 14px);
+  --p: clamp(12px, 7cqi, 14px);
+  /* nunca passa da largura do cartão: --em (no JS) é a largura daquela legenda, então só ela diminui */
+  font-size: min(var(--p), calc(100cqi / var(--em, 12)));
   line-height: 1.3;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
-
-/* legenda embaixo do ícone e do número, na largura do cartão: linhas equilibradas (sem palavra sozinha
-   na linha de baixo) e sempre o espaço de 2 linhas, para todos os cartões ficarem alinhados */
-.proofList p { grid-column: 1 / -1; align-self: start; min-height: calc(2em * 1.3); text-wrap: balance; }
+/* todas as legendas cabem numa linha: sem espaço reservado, os cartões ficam baixos e iguais */
+.proofList p { white-space: nowrap; }
 
 @container proof (width < 310px) {
   .proofList li { padding-inline: 8px; }
-  .proofList p { font-size: 11px; }
+  .proofList p { --p: 11px; }
 }
 
 /* celular (duas colunas): cartões mais baixos, para caberem na primeira tela com o título e os botões */
 @container proof (width < 730px) {
   .proofList { gap: 8px; }
-  .proofList li { gap: 4px 8px; padding: 8px 10px; }
+  .proofList li { gap: 4px; padding: 8px 10px; }
   .proofList .proofIcon { width: 24px; height: 24px; }
   .proofList li { --v: 28px; }
-  .proofList p { font-size: 12px; line-height: 1.25; }
+  .proofList p { --p: 12px; line-height: 1.25; }
 }
 
 .section {
@@ -288,10 +335,10 @@
 /* Celular pequeno/baixo: cartões ainda mais baixos (o topo compacto está em page.module.css) */
 @media (max-width: 760px) and (max-height: 780px) {
   .proofList { gap: 6px; }
-  .proofList li { gap: 2px 6px; padding: 6px 8px; }
+  .proofList li { gap: 2px; padding: 6px 8px; }
   .proofList .proofIcon { width: 20px; height: 20px; }
   .proofList li { --v: 24px; }
   .proofValue { gap: 6px; }
   .proofValue small { font-size: 11px; }
-  .proofList p { font-size: 11.5px; line-height: 1.2; }
+  .proofList p { --p: 11.5px; line-height: 1.2; }
 }

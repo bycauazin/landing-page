@@ -97,7 +97,24 @@
 .contactSection h2 em, .sectionIntro h2 em, .sectionHeading h2 em, .aboutCopy h2 em, .techSection h2 em, .socialsHeading h2 em, .casesSection h2 em { color: var(--blue); font-family: inherit; font-style: normal; font-weight: inherit; }
 .heroText { max-width: 540px; margin: 30px 0 36px; color: var(--muted); font-size: 18px; font-weight: 430; line-height: 1.6; }
 /* Botões do topo: "Ver projetos" (cheio), "Falar no WhatsApp" (contorno) e os ícones do GitHub e do LinkedIn */
-.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* botões do topo numa linha só em qualquer largura (pedido do usuário): se faltar espaço, "Falar no WhatsApp"
+   vira "WhatsApp" (o link mantém o nome inteiro no aria-label). .heroActions é o container das regras abaixo. */
+.heroActions { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; container: actions / inline-size; }
+.waShort { display: none; }
+/* limites medidos: "Falar no WhatsApp" cabe a partir de ~345 px e "Message on WhatsApp" a partir de ~375 px */
+@container actions (width < 350px) {
+  .waLong { display: none; }
+  .waShort { display: inline; }
+}
+@container actions (width < 380px) {
+  :root[data-lang="en"] .waLong { display: none; }
+  :root[data-lang="en"] .waShort { display: inline; }
+}
+@container actions (width < 300px) {
+  .heroActions .heroPrimary, .heroActions .heroSecondary { padding-inline: 12px; gap: 6px; }
+}
+/* GitHub, LinkedIn e Instagram embaixo de "Ensino na prática", alinhados à direita como o texto */
+.heroSocials { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .heroPrimary, .heroSecondary { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 18px; border-radius: 999px; font-size: 14px; font-weight: 650; white-space: nowrap; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
 .heroPrimary { color: var(--on-accent); background: var(--blue); }
 .heroPrimary:hover { transform: translateY(-1px); }
@@ -581,7 +598,14 @@
 .heroCenter { align-items: center; }
 /* folga embaixo à direita para o botão flutuante do WhatsApp não cobrir a linha das aulas */
 .heroRight { justify-content: flex-end; padding-bottom: 16px; }
-.heroTop { width: 100%; }
+/* .heroTop é container: no PC o título limita a letra pela largura da coluna (--title-em = largura medida
+   da linha mais longa, "sites, sistemas" ~6,35 em; "websites, systems" ~7,6 em, + folga) */
+.heroTop { width: 100%; container-type: inline-size; }
+.hero .heroDisplay { --title-em: 6.6; }
+:root[data-lang="en"] .hero .heroDisplay { --title-em: 8; }
+@media (min-width: 761px) {
+  .heroLine { white-space: nowrap; } /* as linhas são as do HTML, mesmo sem a animação (movimento reduzido) */
+}
 .hero .heroDisplay, .heroStatement {
   position: relative;
   z-index: 0;
@@ -598,16 +622,21 @@
   text-transform: uppercase;
 }
 /* o tamanho também olha a altura da tela, para os números caberem no topo em notebooks baixos */
-.hero .heroDisplay { font-size: clamp(47px, min(4.9vw, 7.4svh), 96px); }
+.hero .heroDisplay { font-size: min(clamp(47px, min(4.9vw, 7.4svh), 96px), calc(100cqi / var(--title-em))); }
 .heroLine { display: block; width: max-content; max-width: 100%; }
 /* máscara de cada letra (SplitText): folga em cima para os acentos (Á, Ã) e embaixo para a vírgula */
 .heroLine > div > div { padding: 0.2em 0 0.06em; margin: -0.2em 0 -0.06em; }
 .heroLine > div { white-space: nowrap; }
 .heroLineAccent { color: var(--blue); }
-.hero .eyebrow { align-self: flex-start; margin-bottom: 18px; }
+/* última linha do título em duas peças ("e" + "automações."): ficam lado a lado como uma linha só */
+.heroLineRow { display: block; white-space: nowrap; }
+.heroLineRow .heroLine { display: inline-block; width: auto; }
+/* etiqueta "Cauã · desenvolvedor & professor": só no celular; no PC o notebook do meio já mostra nome e função */
+.hero .eyebrow { display: none; align-self: flex-start; margin-bottom: 18px; }
 .heroTop .heroText { max-width: 400px; margin: 18px 0 22px; font-size: 16.5px; text-wrap: pretty; }
 .heroBottom { align-self: flex-end; text-align: right; }
-.heroStatement { align-items: flex-end; font-size: clamp(49px, min(5.1vw, 9.4svh), 122px); }
+/* "Ensino na prática": ~18% menor que antes, só um pouco maior que o título da esquerda (pedido do usuário) */
+.heroStatement { align-items: flex-end; font-size: clamp(42px, min(4.2vw, 7.7svh), 100px); }
 .heroNote { max-width: 340px; margin: 14px 0 0 auto; color: var(--muted); font-size: 15px; line-height: 1.6; text-wrap: pretty; }
 .heroProof { position: relative; z-index: 1; width: min(100%, 1100px); justify-self: center; }
 @media (min-width: 1070px) and (max-width: 1440px) {
@@ -686,10 +715,12 @@
 .heroMobileBg { display: none; }
 @media (max-width: 760px) {
   .hero { min-height: auto; padding: 94px 20px 36px; }
-  .hero .eyebrow { margin-bottom: 14px; padding-block: 6px; font-size: 13px; }
+  /* letra maior e borda mais justa: a pílula não fica grande para o texto */
+  .hero .eyebrow { display: inline-flex; gap: 8px; margin-bottom: 14px; padding: 5px 12px; font-size: 14px; }
   /* o título quebra entre palavras (3 linhas em vez de 4), para botões e números caberem na primeira tela */
   .hero .heroDisplay { display: block; }
   .hero .heroDisplay .heroLine { display: inline; }
+  .hero .heroDisplay .heroLineRow { display: inline; white-space: normal; }
   .heroCopy { gap: 22px; }
   .heroTop .heroText { margin: 14px 0 18px; }
   .heroActions { gap: 8px; }
@@ -717,7 +748,7 @@
   .hero { padding-top: 100px; padding-bottom: 28px; }
   .heroCopy { row-gap: 12px; }
   .hero .eyebrow { margin-bottom: 10px; padding-block: 6px; }
-  .hero .heroDisplay { font-size: clamp(40px, min(4.9vw, 6.3svh), 96px); }
+  .hero .heroDisplay { font-size: min(clamp(40px, min(4.9vw, 6.3svh), 96px), calc(100cqi / var(--title-em))); }
   .heroTop .heroText { margin: 12px 0 14px; }
   .heroActions { gap: 8px; }
   .heroPrimary, .heroSecondary { min-height: 40px; padding: 0 16px; font-size: 13px; }
@@ -728,7 +759,7 @@
    caberem na primeira tela. Os cartões ficam em home-sections.module.css (mesma regra de altura). */
 @media (max-width: 760px) and (max-height: 780px) {
   .hero { padding-top: 84px; padding-bottom: 24px; }
-  .hero .eyebrow { margin-bottom: 10px; padding-block: 5px; font-size: 12px; }
+  .hero .eyebrow { margin-bottom: 10px; padding: 4px 11px; font-size: 13px; }
   .hero .heroDisplay { font-size: clamp(34px, 10.4vw, 48px); }
   .heroCopy { gap: 14px; }
   .heroTop .heroText { margin: 10px 0 12px; font-size: 14.5px; line-height: 1.45; }
